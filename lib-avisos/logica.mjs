@@ -8,7 +8,7 @@
 //   envio/<id>       una copia guardada por alguien: resumen de sus cambios y quién los tiene ya
 //   hecho/<día>/...  marcas para no repetir un aviso programado
 
-export const PREFS_DEF = { pasos: true, registro: true, dom: true, cambios: true, recordar: true, sinImportes: false, horaManana: 9, horaTarde: 20 };
+export const PREFS_DEF = { paso2: true, paso3: true, paso4: true, registro: true, dom: true, cambios: true, recordar: true, sinImportes: false, horaManana: 9, horaTarde: 20 };
 const DIAS_REGISTRO = [5, 7, 10];
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const MAX_CAMBIOS = 300;
@@ -22,7 +22,9 @@ const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 export function limpiarPrefs(p) {
   const o = Object.assign({}, PREFS_DEF);
   if (p && typeof p === "object") {
-    ["pasos", "registro", "dom", "cambios", "recordar", "sinImportes"].forEach((k) => { if (typeof p[k] === "boolean") o[k] = p[k]; });
+    // «pasos» (versión anterior) valía para los tres días a la vez
+    if (typeof p.pasos === "boolean") o.paso2 = o.paso3 = o.paso4 = p.pasos;
+    ["paso2", "paso3", "paso4", "registro", "dom", "cambios", "recordar", "sinImportes"].forEach((k) => { if (typeof p[k] === "boolean") o[k] = p[k]; });
     ["horaManana", "horaTarde"].forEach((k) => { const h = Math.round(Number(p[k])); if (h >= 0 && h <= 23) o[k] = h; });
   }
   return o;
@@ -118,7 +120,7 @@ export async function manejarApi(req, deps) {
     return { status: ok ? 200 : 502, json: { ok } };
   }
   if (ruta === "agenda") {
-    const limpia = (l, conSin) => (Array.isArray(l) ? l : []).filter((x) => x && okFecha(x.fecha)).slice(0, 200).map((x) => (conSin ? { fecha: x.fecha, texto: txt(x.texto), textoSin: txt(x.textoSin || x.texto) } : { fecha: x.fecha, texto: txt(x.texto), detalle: txt(x.detalle, 200) }));
+    const limpia = (l, conSin) => (Array.isArray(l) ? l : []).filter((x) => x && okFecha(x.fecha)).slice(0, 200).map((x) => (conSin ? { fecha: x.fecha, texto: txt(x.texto), textoSin: txt(x.textoSin || x.texto) } : { fecha: x.fecha, texto: txt(x.texto), detalle: txt(x.detalle, 200), detalleSin: txt(x.detalleSin, 200) }));
     await st.set("agenda", { dom: limpia(b.dom, true), pasos: limpia(b.pasos, false), actualizado: ahora, por: d.persona });
     const prev = (await st.get("registrados")) || { meses: [] };
     const meses = Array.from(new Set([...(prev.meses || []), ...(Array.isArray(b.registrados) ? b.registrados.filter(okMes) : [])])).sort().slice(-36);
@@ -197,8 +199,9 @@ export async function tareaHora(deps) {
   for (const d of disp) {
     const p = limpiarPrefs(d.prefs);
     if (hora === p.horaManana) {
-      const pasos = (agenda.pasos || []).filter((x) => x.fecha === dia);
-      if (p.pasos && pasos.length) await enviar(d, "pasos", { title: pasos.length === 1 ? `Hoy: ${pasos[0].texto}` : "Hoy toca", body: pasos.length === 1 ? pasos[0].detalle || "Mira Mi mes para ver los detalles." : pasos.map((x) => x.texto).join(" · "), tag: "pasos", url: "./#mimes" });
+      // cada día (2, 3 y 4) se activa por separado
+      const pasos = (agenda.pasos || []).filter((x) => x.fecha === dia && p["paso" + Number(x.fecha.slice(8, 10))] !== false);
+      if (pasos.length) await enviar(d, "pasos", { title: pasos.length === 1 ? `Hoy: ${pasos[0].texto}` : "Hoy toca", body: pasos.length === 1 ? (p.sinImportes ? pasos[0].detalleSin : pasos[0].detalle) || "Mira Mi mes para ver los detalles." : pasos.map((x) => x.texto).join(" · "), tag: "pasos", url: "./#mimes" });
       if (p.registro && DIAS_REGISTRO.includes(diaN) && !registrados.includes(mes)) {
         const nm = MESES[Number(mes.slice(5, 7)) - 1];
         await enviar(d, "registro", diaN === 5

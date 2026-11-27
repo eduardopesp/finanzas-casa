@@ -951,3 +951,16 @@ body.bloqueada .app, body.bloqueada #sheet-root, body.bloqueada .toast { visibil
 .av-lista { margin: 10px 0 12px; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
 .av-pend .btn-row { align-items: center; }
 .av-mio { margin: 0; }
+.av-grupo { margin: 14px 0 0; }
+.av-tipo { display: grid; gap: 6px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+.av-tipo:last-child { border-bottom: 0; }
+.av-tipo.off .av-noti { opacity: 0.4; filter: grayscale(1); }
+.av-noti { display: flex; gap: 10px; align-items: flex-start; margin-left: 50px; padding: 10px 12px; border-radius: 16px; background: var(--card-3); border: 1px solid var(--line); }
+.av-noti-i { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: #0f2a22; color: var(--accent); }
+.av-noti-i svg { width: 16px; height: 16px; }
+.av-noti > div { min-width: 0; flex: 1; }
+.av-noti-c { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.av-noti-c b { font-size: 14px; color: var(--ink); }
+.av-noti-c small { flex: none; font-size: 12px; color: var(--ink-3); }
+.av-noti p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+@media (max-width: 420px) { .av-noti { margin-left: 0; } }

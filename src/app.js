@@ -4845,7 +4845,10 @@
    * - Al guardar datos, se sube la agenda (recibos y pasos del mes) y los meses con foto de saldos,
    *   para los avisos programados. El JSON de datos nunca sale del móvil. */
   const AV_K = { cfg: "sff4.av", cola: "sff4.av.cola", estado: "sff4.av.estado", agenda: "sff4.av.agenda" };
-  const AV_PREFS = { pasos: true, registro: true, dom: true, cambios: true, recordar: true, sinImportes: false, horaManana: 9, horaTarde: 20 };
+  const AV_PREFS = { paso2: true, paso3: true, paso4: true, registro: true, dom: true, cambios: true, recordar: true, sinImportes: false, horaManana: 9, horaTarde: 20 };
+  const AV_K_DEMO = "sff4.av.demo";
+  /** Preferencias que se ven: las del móvil dado de alta o, en la vista previa, las de prueba */
+  const avPrefsVista = () => { const c = avCfg(); if (c) return Object.assign({}, AV_PREFS, c.prefs); try { return Object.assign({}, AV_PREFS, JSON.parse(LS.get(AV_K_DEMO) || "{}")); } catch (e) { return Object.assign({}, AV_PREFS); } };
   const AV = { estado: null, faltan: [], ultimo: 0, borrador: { persona: "", codigo: "" }, ocupado: false, tAgenda: 0, tPrefs: 0 };
   const avCfg = () => { try { const x = JSON.parse(LS.get(AV_K.cfg) || "null"); return x && x.id && x.codigo ? x : null; } catch (e) { return null; } };
   const avGuardarCfg = (c) => LS.set(AV_K.cfg, JSON.stringify(c));
@@ -5047,7 +5050,7 @@
         : [[3, "salen las transferencias automáticas", "Lo hace el banco: solo comprueba que ha salido bien."], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]];
       lista.forEach(([k, t, gen]) => {
         const fecha = `${ym}-0${k}`;
-        if (fecha >= hoy && fecha <= hasta) pasos.push({ fecha, texto: t, detalle: det(k) || gen });
+        if (fecha >= hoy && fecha <= hasta) pasos.push({ fecha, texto: t, detalle: det(k) || gen, detalleSin: gen });
       });
     }
     const registrados = Array.from(new Set(d.estados.filter((e) => e.tipo !== "plan").map((e) => C.mesBaseDeFecha(e.fecha)))).sort().slice(-6);
@@ -5115,11 +5118,11 @@
   }
   function avCambiarPref(k, v) {
     const cfg = avCfg();
-    if (!cfg) return;
+    if (!cfg) { LS.set(AV_K_DEMO, JSON.stringify(Object.assign(avPrefsVista(), { [k]: v }))); render(); return; }
     cfg.prefs = Object.assign({}, AV_PREFS, cfg.prefs, { [k]: v });
     avGuardarCfg(cfg);
     clearTimeout(AV.tPrefs);
-    AV.tPrefs = setTimeout(() => avApi("prefs", { id: cfg.id, prefs: cfg.prefs, nombre: avNombre(cfg.persona) }).then(() => toast("Guardado")).catch((e) => { if (!avSinAlta(e)) toast("No se ha podido guardar en el servidor"); }), 600);
+    AV.tPrefs = setTimeout(() => avApi("prefs", { id: cfg.id, prefs: cfg.prefs, nombre: avNombre(cfg.persona) }).then(() => { toast("Guardado"); render(); }).catch((e) => { if (!avSinAlta(e)) toast("No se ha podido guardar en el servidor"); }), 600);
   }
   async function avDesactivar() {
     const cfg = avCfg();
@@ -5156,11 +5159,65 @@
     }
     return out;
   }
+  /** Ejemplos de cada aviso con los datos de ahora (los textos son los mismos que monta el servidor) */
+  function avEjemplos(p) {
+    const N = S.A.nombres;
+    const cfg = avCfg();
+    const yo = cfg ? cfg.persona : "A", otro = avOtro(yo);
+    let ag = { dom: [], pasos: [] };
+    try { ag = avAgenda(); } catch (e) { /* sin datos */ }
+    const dias = Array.from(new Set(ag.dom.map((x) => x.fecha)));
+    const recs = dias.length ? ag.dom.filter((x) => x.fecha === dias[0]) : [{ texto: "Luz ~62 € (Común)", textoSin: "Luz (Común)" }];
+    const paso = (k) => ag.pasos.find((x) => Number(x.fecha.slice(8)) === k);
+    const ord = A_ORD();
+    const def = ord ? { 2: ["cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], 3: ["la Común manda el ahorro", "Una transferencia a Revolut y otra a Trade Republic."], 4: ["toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."] }
+      : { 3: ["salen las transferencias automáticas", "Lo hace el banco: solo comprueba que ha salido bien."], 4: ["toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."] };
+    const hoy0 = C.hoyISO();
+    const mesN = nombreMes(C.diaDe(hoy0) <= 5 ? C.ymDe(hoy0) : C.addMonths(C.ymDe(hoy0), 1)); // el próximo día 5
+    const hM = `${p.horaManana}:00`, hT = `${p.horaTarde}:00`;
+    const cambios = [{ t: "Gasto: Dentista 80 €", ts: "Gasto: Dentista" }, { t: "Transferencia: Vamos justos 200 €", ts: "Transferencia: Vamos justos" }, { t: "Reglas nuevas desde enero de 2027", ts: "Reglas nuevas desde enero de 2027" }];
+    const out = [
+      { k: "dom", t: "Recibos de mañana", s: "La víspera, con el importe y la cuenta", n: [{ cuando: `${hT} · la víspera`, title: recs.length === 1 ? "Mañana se cobra un recibo" : `Mañana se cobran ${recs.length} recibos`, body: recs.map((x) => (p.sinImportes ? x.textoSin : x.texto)).join(" · ") }] },
+    ];
+    [2, 3, 4].filter((k) => def[k]).forEach((k) => {
+      const x = paso(k);
+      out.push({ k: "paso" + k, t: `Día ${k}`, s: capital(def[k][0]), n: [{ cuando: `Día ${k} · ${hM}`, title: `Hoy: ${x ? x.texto : def[k][0]}`, body: p.sinImportes ? def[k][1] : (x && x.detalle) || def[k][1] }] });
+    });
+    out.push(
+      { k: "registro", t: "Foto de saldos", s: "El día 5, y los días 7 y 10 si nadie la ha hecho", n: [{ cuando: `Día 5 · ${hM}`, title: "Hoy toca la foto de saldos", body: `Apuntad lo que hay en cada cuenta para cerrar ${mesN}. Son unos 10 minutos.` }, { cuando: `Días 7 y 10 · ${hM}`, title: `Falta la foto de saldos de ${mesN}`, body: "Todavía nadie ha apuntado los saldos de este mes." }] },
+      { k: "cambios", t: "Cambios del otro", s: `Cuando ${avNombre(otro)} guarda la copia con cambios`, n: [{ cuando: "Al momento", title: `${avNombre(otro)} ha guardado 3 cambios`, body: cambios.map((c) => (p.sinImportes ? c.ts : c.t)).join(" · ") + ". Abre el archivo de iCloud para tenerlos." }] },
+      { k: "recordar", t: "Recordar cambios sin cargar", s: "A la mañana siguiente, una sola vez", n: [{ cuando: `Al día siguiente · ${hM}`, title: `Te faltan 3 cambios de ${avNombre(otro)}`, body: "Abre el archivo de iCloud en la app para tenerlos y no pisarlos al guardar." }] },
+    );
+    return { lista: out, N };
+  }
+  const avNoti = (n) => `<div class="av-noti"><span class="av-noti-i" aria-hidden="true">${ico("evolucion")}</span><div><div class="av-noti-c"><b>${esc(n.title)}</b><small>${esc(n.cuando)}</small></div><p>${esc(n.body)}</p></div></div>`;
+  /** Interruptores con su aviso de ejemplo debajo; con el interruptor apagado, el ejemplo se atenúa */
+  function avListaPrefs(p) {
+    const { lista } = avEjemplos(p);
+    const fila = (x) => `<div class="av-tipo${p[x.k] ? "" : " off"}"><label class="ia-sw av-sw"><input type="checkbox" data-av-pref="${x.k}" ${p[x.k] ? "checked" : ""}><span class="ia-sw-t"></span><span>${esc(x.t)}<small>${esc(x.s)}</small></span></label>${x.n.map(avNoti).join("")}</div>`;
+    const pasos = lista.filter((x) => /^paso/.test(x.k));
+    const resto = lista.filter((x) => !/^paso/.test(x.k));
+    return `<div class="av-prefs">${fila(resto[0])}<p class="kicker av-grupo">Pasos del mes</p>${pasos.map(fila).join("")}<p class="kicker av-grupo">Saldos y cambios</p>${resto.slice(1).map(fila).join("")}
+      <div class="av-tipo"><label class="ia-sw av-sw"><input type="checkbox" data-av-pref="sinImportes" ${p.sinImportes ? "checked" : ""}><span class="ia-sw-t"></span><span>Ocultar importes<small>Para que no se vean en la pantalla bloqueada</small></span></label></div></div>`;
+  }
+  const avHorasHTML = (p) => {
+    const horas = (k, desde, hasta) => `<select class="input" data-av-hora="${k}">${Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((h) => `<option value="${h}"${p[k] === h ? " selected" : ""}>${h}:00</option>`).join("")}</select>`;
+    return `<div class="form-grid two" style="margin-top:12px"><div class="field"><label>Avisos de la mañana</label>${horas("horaManana", 6, 13)}</div><div class="field"><label>Recibos de mañana</label>${horas("horaTarde", 17, 23)}</div></div>`;
+  };
+  /** Cómo se ve en Hoy cuando faltan cambios del otro (para la vista previa) */
+  function avHoyEjemplo() {
+    const otro = S.A.nombres.B;
+    return `<section class="card av-pend"><p class="kicker">Pendiente de actualizar</p><h2 class="h2">Te faltan 3 cambios de ${esc(otro)}</h2><p class="sub">Guardados hoy a las 17:02. Abre el archivo de iCloud para tenerlos; el aviso se quita solo.</p><ul class="av-lista"><li>Gasto: Dentista 80 €</li><li>Transferencia: Vamos justos 200 €</li><li>Reglas nuevas desde enero de 2027</li></ul><div class="btn-row"><span class="btn primary">${ico("upload")}Abrir el archivo de iCloud</span><span class="btn small ghost">Ya los tengo</span></div></section>`;
+  }
   function cardAvisos() {
     const N = S.A.nombres;
-    const cab = cardHead("Avisos en el móvil", "Recibos de mañana, pasos del mes, foto de saldos y cambios del otro");
-    if (!avPosible()) return `<section class="card">${cab}<p class="sub">${enMarco() || window.claude ? "Aquí (artifact) no se puede. Actívalos en la app instalada desde Netlify." : "Este navegador no permite avisos."}</p></section>`;
-    if (!avSoportado()) return `<section class="card">${cab}<p class="sub">${avIOS() && !avInstalada() ? "En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: Compartir › Añadir a pantalla de inicio, y ábrela desde ese icono." : "Este navegador no permite avisos."}</p></section>`;
+    const cab = cardHead("Avisos en el móvil", "Cada uno elige los suyos y a qué hora");
+    if (!avPosible() || !avSoportado()) {
+      const p = avPrefsVista();
+      const motivo = !avPosible() ? "Vista previa: aquí no llegan avisos. Se activan en la app instalada desde Netlify." : avIOS() && !avInstalada() ? "En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: Compartir › Añadir a pantalla de inicio, y ábrela desde ese icono." : "Este navegador no permite avisos. Así serían:";
+      return `<section class="card">${cab}<p class="callout">${esc(motivo)}</p>${avListaPrefs(p)}${avHorasHTML(p)}
+        ${nvFold("Cómo se ve en Hoy cuando te faltan cambios", avHoyEjemplo(), false)}</section>`;
+    }
     const cfg = avCfg();
     const denegado = Notification.permission === "denied";
     if (!cfg) {
@@ -5170,11 +5227,10 @@
         <div class="stack-m"><div class="field"><span class="lbl">¿Quién eres en este móvil?</span><div class="seg block" role="group" aria-label="Quién eres"><button type="button" data-act="av-persona" data-v="A" aria-pressed="${B.persona === "A"}">${esc(N.A)}</button><button type="button" data-act="av-persona" data-v="B" aria-pressed="${B.persona === "B"}">${esc(N.B)}</button></div></div>
         <div class="field"><label for="av-codigo">Código de familia</label><input id="av-codigo" class="input" data-av-codigo value="${esc(B.codigo)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="El mismo en los dos móviles"></div>
         <button type="button" class="btn primary" data-act="av-activar"${AV.ocupado ? " disabled" : ""}>${ico("check")}Activar avisos</button></div>
-        <p class="note" style="margin-top:10px">${ico("info")}<span>Se activan en cada móvil por separado. Si borras el icono de la app, hay que volver a activarlos.</span></p></section>`;
+        <p class="note" style="margin-top:10px">${ico("info")}<span>Se activan en cada móvil por separado. Si borras el icono de la app, hay que volver a activarlos.</span></p>
+        ${nvFold("Ver qué avisos hay", avListaPrefs(avPrefsVista()), false)}</section>`;
     }
     const p = Object.assign({}, AV_PREFS, cfg.prefs);
-    const sw = (k, t, s) => `<label class="ia-sw av-sw"><input type="checkbox" data-av-pref="${k}" ${p[k] ? "checked" : ""}><span class="ia-sw-t"></span><span>${t}<small>${s}</small></span></label>`;
-    const horas = (k, desde, hasta) => `<select class="input" data-av-hora="${k}">${Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((h) => `<option value="${h}"${p[k] === h ? " selected" : ""}>${h}:00</option>`).join("")}</select>`;
     const otro = avOtro(cfg.persona);
     const mio = AV.estado && (AV.estado.mios || [])[0];
     const estadoMio = mio ? `<p class="sub">Tu último envío: ${mio.n} ${plural(mio.n, "cambio", "cambios")} el ${esc(C.fechaCorta(avDia(mio.fecha)))}. ${(mio.visto || {})[otro] ? `${esc(avNombre(otro))} ya los tiene ✓` : `${esc(avNombre(otro))} todavía no los ha cargado.`}</p>` : "";
@@ -5183,33 +5239,26 @@
     return `<section class="card">${cab}
       <p class="sub">Activados en este móvil para <b>${esc(avNombre(cfg.persona))}</b>.</p>
       ${denegado ? `<p class="callout warn">Las notificaciones están bloqueadas: actívalas en Ajustes del iPhone › Notificaciones.</p>` : ""}
-      <div class="av-prefs">
-        ${sw("dom", "Recibos de mañana", "La víspera, con el importe y la cuenta")}
-        ${sw("pasos", "Pasos del mes", A_ORD() ? "Días 2, 3 y 4: órdenes y reparto del ahorro" : "Días 3 y 4: órdenes y reparto del ahorro")}
-        ${sw("registro", "Foto de saldos", "El día 5, y los días 7 y 10 si nadie la ha hecho")}
-        ${sw("cambios", "Cambios del otro", `Cuando ${esc(avNombre(otro))} guarda la copia con cambios`)}
-        ${sw("recordar", "Recordar cambios sin cargar", "A la mañana siguiente, una vez")}
-        ${sw("sinImportes", "Ocultar importes", "Para que no se vean en la pantalla bloqueada")}
-      </div>
-      <div class="form-grid two" style="margin-top:12px"><div class="field"><label>Avisos de la mañana</label>${horas("horaManana", 6, 13)}</div><div class="field"><label>Recibos de mañana</label>${horas("horaTarde", 17, 23)}</div></div>
+      ${avListaPrefs(p)}${avHorasHTML(p)}
       ${estadoMio}${otroSin}${cola}
       <div class="btn-row" style="margin-top:12px"><button type="button" class="btn" data-act="av-prueba">Enviar aviso de prueba</button><button type="button" class="btn ghost" data-act="av-baja" data-2step="Sí, desactivar">Desactivar en este móvil</button></div></section>`;
   }
   const A_ORD = () => !!(S.A && S.A.ordenesComun);
 
   function avIniciar() {
-    if (!avPosible()) return;
-    if (avCfg()) { avComprobar(); avVaciarCola(); avRefrescar(true); setTimeout(() => avSubirAgenda(), 1500); }
-    doc.addEventListener("visibilitychange", () => { if (doc.visibilityState === "visible" && avCfg()) { avRefrescar(); avVaciarCola(); } });
-    window.addEventListener("online", () => { if (avCfg()) { avVaciarCola(); avRefrescar(true); } });
-    try { navigator.serviceWorker.addEventListener("message", (ev) => { if (ev.data && ev.data.tipo === "aviso" && avCfg()) avRefrescar(true); }); } catch (e) { /* sin service worker */ }
-    doc.addEventListener("input", (ev) => { const t = ev.target; if (t.hasAttribute && t.hasAttribute("data-av-codigo")) AV.borrador.codigo = t.value; });
+    // los interruptores también funcionan en la vista previa (artifact)
     doc.addEventListener("change", (ev) => {
       const t = ev.target;
       if (!t.hasAttribute) return;
       if (t.hasAttribute("data-av-pref")) avCambiarPref(t.getAttribute("data-av-pref"), !!t.checked);
       else if (t.hasAttribute("data-av-hora")) avCambiarPref(t.getAttribute("data-av-hora"), Number(t.value));
     });
+    if (!avPosible()) return;
+    if (avCfg()) { avComprobar(); avVaciarCola(); avRefrescar(true); setTimeout(() => avSubirAgenda(), 1500); }
+    doc.addEventListener("visibilitychange", () => { if (doc.visibilityState === "visible" && avCfg()) { avRefrescar(); avVaciarCola(); } });
+    window.addEventListener("online", () => { if (avCfg()) { avVaciarCola(); avRefrescar(true); } });
+    try { navigator.serviceWorker.addEventListener("message", (ev) => { if (ev.data && ev.data.tipo === "aviso" && avCfg()) avRefrescar(true); }); } catch (e) { /* sin service worker */ }
+    doc.addEventListener("input", (ev) => { const t = ev.target; if (t.hasAttribute && t.hasAttribute("data-av-codigo")) AV.borrador.codigo = t.value; });
   }
 
   if (NUEVO) {

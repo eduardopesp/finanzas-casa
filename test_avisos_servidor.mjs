@@ -106,11 +106,15 @@ assert.equal(eM.pendientes.length, 0);
 assert.equal((await api("confirmar", { id: "movil-edu-1", envios: ["env_aaaaaa1"] })).json.confirmados, 0);
 
 // pasos del mes: día 2 a las 9 en horario de verano no aplica; en invierno 8:00 UTC = 9:00 Madrid
-await api("agenda", { id: "movil-edu-1", dom: [], pasos: [{ fecha: "2027-01-02", texto: "órdenes a la Común", detalle: "Edu pasa 1.813 € y María 1.280 €" }], registrados: [] });
+await api("agenda", { id: "movil-edu-1", dom: [], pasos: [{ fecha: "2027-01-02", texto: "órdenes a la Común", detalle: "Edu pasa 1.813 € y María 1.280 €", detalleSin: "Lo hace el banco." }], registrados: [] });
+// María apaga el día 2
+await api("prefs", { id: "movil-maria-1", prefs: { paso2: false } });
+await api("prefs", { id: "movil-edu-1", prefs: { sinImportes: true } });
 reloj = new Date("2027-01-02T08:00:00Z");
 log = await tareaHora(deps);
-assert.equal(log.filter((x) => x.tipo === "pasos").length, 2);
+assert.equal(log.filter((x) => x.tipo === "pasos").length, 1, "solo Edu: María apagó el día 2");
 assert.equal(enviados.find((x) => x.tag === "pasos").title, "Hoy: órdenes a la Común");
+assert.equal(enviados.find((x) => x.tag === "pasos").body, "Lo hace el banco.", "sin importes");
 
 // horario de verano: 9:00 en Madrid son las 7:00 UTC
 assert.deepEqual(enMadrid(new Date("2027-07-02T07:00:00Z")), { dia: "2027-07-02", hora: 9 });
