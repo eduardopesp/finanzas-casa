@@ -1,0 +1,48 @@
+// Bloqueo con Face ID (diseño sencillo) con un autenticador simulado de Chrome. Sirve netlify-nuevo/ en localhost (WebAuthn necesita contexto seguro).
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const http = require('http'), fs = require('fs'), path = require('path');
+const DIR = path.join(__dirname, process.argv[2] || 'netlify-nuevo');
+const srv = http.createServer((q, r) => { const f = path.join(DIR, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' }); r.end(b); }); }).listen(8765);
+(async () => {
+  const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: '' }));
+  await ctx.route('**/sw.js', (r) => r.fulfill({ status: 404, body: '' }));
+  await ctx.addInitScript(() => localStorage.setItem('sff4.bienvenida', '1'));
+  const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send('WebAuthn.enable');
+  const { authenticatorId } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await p.clock.install();
+  await p.goto('http://localhost:8765/'); await p.waitForTimeout(800);
+  console.log('sin bloqueo: cortina', await p.locator('#bloqueo').count());
+  await p.evaluate(() => window.SFFApp.ir('ajustes')); await p.waitForTimeout(500);
+  console.log('tarjeta:', (await p.textContent('#bloq-estado')).trim().slice(0, 70));
+  await p.click('[data-act="bloq-activar"]'); await p.waitForTimeout(800);
+  console.log('activado, guardado:', !!(await p.evaluate(() => localStorage.getItem('sff4.bloqueo'))), '| tarjeta:', (await p.textContent('#bloq-estado')).trim().slice(0, 40));
+  await p.reload(); await p.waitForTimeout(800);
+  console.log('al abrir: cortina', await p.locator('#bloqueo').count(), '| app oculta:', await p.evaluate(() => getComputedStyle(document.querySelector('.app')).visibility));
+  await p.screenshot({ path: '/home/claude/work/bloqueo.png' });
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: false });
+  await p.click('[data-act="desbloquear"]'); await p.waitForTimeout(800);
+  console.log('sin verificar: cortina', await p.locator('#bloqueo').count(), '| mensaje:', (await p.textContent('.bloq-err').catch(() => '')).trim());
+  await cdp.send('WebAuthn.setUserVerified', { authenticatorId, isUserVerified: true });
+  await p.click('[data-act="desbloquear"]'); await p.waitForTimeout(800);
+  console.log('verificado: cortina', await p.locator('#bloqueo').count(), '| app visible:', await p.evaluate(() => getComputedStyle(document.querySelector('.app')).visibility));
+  // salir de la app más de un minuto y volver
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.clock.fastForward(90000);
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.waitForTimeout(300);
+  console.log('vuelve tras 90 s: cortina', await p.locator('#bloqueo').count());
+  await p.click('[data-act="desbloquear"]'); await p.waitForTimeout(800);
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); document.dispatchEvent(new Event('visibilitychange')); });
+  await p.clock.fastForward(20000);
+  await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
+  console.log('vuelve tras 20 s: cortina', await p.locator('#bloqueo').count());
+  await p.evaluate(() => window.SFFApp.ir('ajustes')); await p.waitForTimeout(500);
+  await p.click('[data-act="bloq-quitar"]'); await p.waitForTimeout(800);
+  console.log('quitado, guardado:', !!(await p.evaluate(() => localStorage.getItem('sff4.bloqueo'))));
+  await b.close(); srv.close();
+  console.log(errs.length ? 'ERRORES ' + errs.join(' | ') : 'Sin errores');
+})();

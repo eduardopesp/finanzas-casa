@@ -1,0 +1,798 @@
+{
+ "formato": "sff-datos",
+ "version": 3,
+ "generadoPor": "Sistema Financiero Familiar 4.0",
+ "guardadoEn": "2026-11-16T10:00:00.000Z",
+ "guardadoPor": "Ejemplo",
+ "estados": [
+  {
+   "id": "est_ej_2026_03",
+   "fecha": "2026-03-05",
+   "tipo": "real",
+   "nota": "Primera medición",
+   "guardadoEn": "2026-03-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 400,
+    "fondoPersonalMiembroB": 120,
+    "fondoEmergencia": 1800,
+    "fondoObjetivos": 250,
+    "fondoInversion": 6000
+   },
+   "inversionAportado": 6000,
+   "operativos": {
+    "comun": 2150,
+    "personalA": 380,
+    "personalB": 260
+   }
+  },
+  {
+   "id": "est_ej_2026_04",
+   "fecha": "2026-04-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-04-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 500,
+    "fondoPersonalMiembroB": 220,
+    "fondoEmergencia": 2378,
+    "fondoObjetivos": 378.6,
+    "fondoInversion": 6215.6
+   },
+   "inversionAportado": 6064,
+   "operativos": {
+    "comun": 2240,
+    "personalA": 420,
+    "personalB": 310
+   }
+  },
+  {
+   "id": "est_ej_2026_05",
+   "fecha": "2026-05-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-05-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 600,
+    "fondoPersonalMiembroB": 180,
+    "fondoEmergencia": 2956,
+    "fondoObjetivos": 507.41,
+    "fondoInversion": 6216.8
+   },
+   "inversionAportado": 6128,
+   "operativos": {
+    "comun": 2190,
+    "personalA": 455,
+    "personalB": 285
+   }
+  },
+  {
+   "id": "est_ej_2026_06",
+   "fecha": "2026-06-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-06-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 700,
+    "fondoPersonalMiembroB": 280,
+    "fondoEmergencia": 4244,
+    "fondoObjetivos": 636.43,
+    "fondoInversion": 6418.98
+   },
+   "inversionAportado": 6192,
+   "operativos": {
+    "comun": 2310,
+    "personalA": 410,
+    "personalB": 330
+   }
+  },
+  {
+   "id": "est_ej_2026_07",
+   "fecha": "2026-07-05",
+   "tipo": "real",
+   "nota": "Con la paga de junio de Sergio ya repartida",
+   "guardadoEn": "2026-07-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 800,
+    "fondoPersonalMiembroB": 380,
+    "fondoEmergencia": 5232,
+    "fondoObjetivos": 765.65,
+    "fondoInversion": 6580.22
+   },
+   "inversionAportado": 6256,
+   "operativos": {
+    "comun": 2800,
+    "personalA": 470,
+    "personalB": 400
+   }
+  },
+  {
+   "id": "est_ej_2026_08",
+   "fecha": "2026-08-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-08-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 900,
+    "fondoPersonalMiembroB": 480,
+    "fondoEmergencia": 5810,
+    "fondoObjetivos": 143.88,
+    "fondoInversion": 6511.34
+   },
+   "inversionAportado": 6320,
+   "operativos": {
+    "comun": 2330,
+    "personalA": 440,
+    "personalB": 345
+   }
+  },
+  {
+   "id": "est_ej_2026_09",
+   "fecha": "2026-09-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-09-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 1000,
+    "fondoPersonalMiembroB": 580,
+    "fondoEmergencia": 6433,
+    "fondoObjetivos": 282.33,
+    "fondoInversion": 6810.65
+   },
+   "inversionAportado": 6389,
+   "operativos": {
+    "comun": 2380,
+    "personalA": 360,
+    "personalB": 290
+   },
+   "nominas": {
+    "A": 2115
+   }
+  },
+  {
+   "id": "est_ej_2026_10",
+   "fecha": "2026-10-05",
+   "tipo": "real",
+   "nota": "",
+   "guardadoEn": "2026-10-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 1000,
+    "fondoPersonalMiembroB": 680,
+    "fondoEmergencia": 6981,
+    "fondoObjetivos": 438.03,
+    "fondoInversion": 7025.4
+   },
+   "inversionAportado": 6466,
+   "operativos": {
+    "comun": 2500,
+    "personalA": 357,
+    "personalB": 320
+   },
+   "nominas": {
+    "A": 2112
+   }
+  },
+  {
+   "id": "est_ej_2026_11",
+   "fecha": "2026-11-05",
+   "tipo": "real",
+   "nota": "La bici vendida sigue en la cuenta común",
+   "guardadoEn": "2026-11-05T08:30:00.000Z",
+   "saldos": {
+    "fondoPersonalMiembroA": 400,
+    "fondoPersonalMiembroB": 780,
+    "fondoEmergencia": 7679,
+    "fondoObjetivos": 593.98,
+    "fondoInversion": 6889.33
+   },
+   "inversionAportado": 6543,
+   "operativos": {
+    "comun": 2650,
+    "personalA": 256,
+    "personalB": 355
+   },
+   "nominas": {
+    "A": 2114
+   },
+   "pendientesDeMover": [
+    {
+     "ref": "ing:ing_ej_2",
+     "tipo": "ingreso",
+     "concepto": "Venta de la bici",
+     "cuenta": "comun",
+     "importe": 180,
+     "aFondos": {
+      "fondoEmergencia": 180
+     }
+    }
+   ]
+  }
+ ],
+ "anexo": [
+  {
+   "id": "anx_ej_1",
+   "vigenteDesde": "2026-03-01",
+   "motivo": "Configuración inicial",
+   "guardadoEn": "2026-03-01T09:00:00.000Z",
+   "params": {
+    "familia": {
+     "nombreMiembroA": "Marta",
+     "nombreMiembroB": "Sergio"
+    },
+    "ingresos": {
+     "miembroA": 2090,
+     "miembroB": 1190
+    },
+    "gastoFamiliar": {
+     "total": 1850,
+     "domiciliadoMiembroA": 69,
+     "domiciliadoMiembroB": 0
+    },
+    "dineroPersonal": {
+     "limiteMaximoMayorAportante": 280,
+     "limiteMinimo": 180
+    },
+    "fondosPersonales": {
+     "objetivoMiembroA": 1000,
+     "objetivoMiembroB": 1000,
+     "cuotaMensual": 100
+    },
+    "fondoEmergencia": {
+     "mesesCobertura": 6
+    },
+    "limitesOperativos": {
+     "cuentaComun": 2600,
+     "cuentaPersonal": 500
+    },
+    "porcentajesCapacidadAhorro": {
+     "fase1": {
+      "emergencia": 75,
+      "objetivos": 16.6667,
+      "inversion": 8.3333
+     },
+     "fase2": {
+      "emergencia": 64.2857,
+      "objetivos": 28.5714,
+      "inversion": 7.1429
+     },
+     "fase3": {
+      "objetivos": 57.1429,
+      "inversion": 42.8571
+     }
+    },
+    "pagasExtra": {
+     "miembroA": [],
+     "miembroB": [
+      {
+       "mes": 6,
+       "importe": 1190
+      },
+      {
+       "mes": 12,
+       "importe": 1190
+      }
+     ],
+     "personalPct": 0,
+     "reparto": "fase"
+    }
+   }
+  },
+  {
+   "id": "anx_ej_2",
+   "vigenteDesde": "2026-09-01",
+   "motivo": "Revisión salarial de Marta",
+   "guardadoEn": "2026-08-25T19:12:00.000Z",
+   "params": {
+    "familia": {
+     "nombreMiembroA": "Marta",
+     "nombreMiembroB": "Sergio"
+    },
+    "ingresos": {
+     "miembroA": 2150,
+     "miembroB": 1190
+    },
+    "gastoFamiliar": {
+     "total": 1850,
+     "domiciliadoMiembroA": 69,
+     "domiciliadoMiembroB": 0
+    },
+    "dineroPersonal": {
+     "limiteMaximoMayorAportante": 280,
+     "limiteMinimo": 180
+    },
+    "fondosPersonales": {
+     "objetivoMiembroA": 1000,
+     "objetivoMiembroB": 1000,
+     "cuotaMensual": 100
+    },
+    "fondoEmergencia": {
+     "mesesCobertura": 6
+    },
+    "limitesOperativos": {
+     "cuentaComun": 2600,
+     "cuentaPersonal": 500
+    },
+    "porcentajesCapacidadAhorro": {
+     "fase1": {
+      "emergencia": 75,
+      "objetivos": 16.6667,
+      "inversion": 8.3333
+     },
+     "fase2": {
+      "emergencia": 64.2857,
+      "objetivos": 28.5714,
+      "inversion": 7.1429
+     },
+     "fase3": {
+      "objetivos": 57.1429,
+      "inversion": 42.8571
+     }
+    },
+    "pagasExtra": {
+     "miembroA": [],
+     "miembroB": [
+      {
+       "mes": 6,
+       "importe": 1190
+      },
+      {
+       "mes": 12,
+       "importe": 1190
+      }
+     ],
+     "personalPct": 0,
+     "reparto": "fase"
+    }
+   }
+  }
+ ],
+ "ajustes": {
+  "mesesAProyectar": 36,
+  "margenAproximados": 15,
+  "techoObjetivos": 12000,
+  "escenarioInversion": {
+   "perfil": "global",
+   "rentabilidad": 6,
+   "volatilidad": 15
+  },
+  "ordenesDesdeComun": true,
+  "eventos": [
+   {
+    "mes": 1,
+    "fondo": "objetivos",
+    "importe": 350,
+    "descripcion": "Regalos de Navidad",
+    "imprevistoId": "imp_ej_s2"
+   },
+   {
+    "mes": 4,
+    "fondo": "personalB",
+    "importe": 240,
+    "descripcion": "Gafas de Sergio",
+    "imprevistoId": "imp_ej_s3"
+   },
+   {
+    "mes": 5,
+    "fondo": "emergencia",
+    "importe": 850,
+    "descripcion": "Embrague del coche",
+    "imprevistoId": "imp_ej_s4"
+   }
+  ]
+ },
+ "borrados": [],
+ "imprevistos": [
+  {
+   "id": "imp_ej_r1",
+   "tipo": "real",
+   "fecha": "2026-04-09",
+   "descripcion": "Dentista de Sergio",
+   "importe": 140,
+   "tipoGasto": "individual",
+   "persona": "B",
+   "origen": [
+    {
+     "cuenta": "personalB",
+     "importe": 140
+    }
+   ],
+   "guardadoEn": "2026-04-09T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_r2",
+   "tipo": "real",
+   "fecha": "2026-05-23",
+   "descripcion": "Avería del frigorífico",
+   "importe": 480,
+   "tipoGasto": "familiarSerio",
+   "origen": [
+    {
+     "cuenta": "emergencia",
+     "importe": 480
+    }
+   ],
+   "guardadoEn": "2026-05-23T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_r3",
+   "tipo": "real",
+   "fecha": "2026-07-28",
+   "descripcion": "Vacaciones en Cantabria",
+   "importe": 1050,
+   "tipoGasto": "familiarPrevisto",
+   "metaId": "meta_ej_vac",
+   "metaClave": "2026",
+   "origen": [
+    {
+     "cuenta": "objetivos",
+     "importe": 750
+    },
+    {
+     "cuenta": "comun",
+     "importe": 300
+    }
+   ],
+   "guardadoEn": "2026-07-28T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_r4",
+   "tipo": "real",
+   "fecha": "2026-09-14",
+   "descripcion": "Regalo de boda",
+   "importe": 150,
+   "tipoGasto": "familiarPequeno",
+   "origen": [
+    {
+     "cuenta": "comun",
+     "importe": 150
+    }
+   ],
+   "guardadoEn": "2026-09-14T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_r5",
+   "tipo": "real",
+   "fecha": "2026-10-18",
+   "descripcion": "Portátil nuevo de Marta",
+   "importe": 600,
+   "tipoGasto": "individual",
+   "persona": "A",
+   "origen": [
+    {
+     "cuenta": "personalA",
+     "importe": 600
+    }
+   ],
+   "guardadoEn": "2026-10-18T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_r6",
+   "tipo": "real",
+   "fecha": "2026-11-12",
+   "descripcion": "ITV y ruedas",
+   "importe": 330,
+   "tipoGasto": "familiarSerio",
+   "origen": [
+    {
+     "cuenta": "emergencia",
+     "importe": 330
+    }
+   ],
+   "guardadoEn": "2026-11-12T20:00:00.000Z"
+  },
+  {
+   "id": "imp_ej_s2",
+   "tipo": "simulado",
+   "mes": 2,
+   "mesReferencia": "2026-10",
+   "guardadoEn": "2026-10-10T21:00:00.000Z",
+   "descripcion": "Regalos de Navidad",
+   "importe": 350,
+   "tipoGasto": "familiarPrevisto",
+   "origen": [
+    {
+     "cuenta": "objetivos",
+     "importe": 350
+    }
+   ]
+  },
+  {
+   "id": "imp_ej_s3",
+   "tipo": "simulado",
+   "mes": 4,
+   "mesReferencia": "2026-11",
+   "guardadoEn": "2026-11-06T20:00:00.000Z",
+   "descripcion": "Gafas de Sergio",
+   "importe": 240,
+   "tipoGasto": "individual",
+   "persona": "B",
+   "origen": [
+    {
+     "cuenta": "personalB",
+     "importe": 240
+    }
+   ]
+  },
+  {
+   "id": "imp_ej_s4",
+   "tipo": "simulado",
+   "mes": 5,
+   "mesReferencia": "2026-11",
+   "guardadoEn": "2026-11-06T20:00:00.000Z",
+   "descripcion": "Embrague del coche",
+   "importe": 850,
+   "tipoGasto": "familiarSerio",
+   "origen": [
+    {
+     "cuenta": "emergencia",
+     "importe": 850
+    }
+   ]
+  }
+ ],
+ "domiciliaciones": [
+  {
+   "id": "dom_ej_1",
+   "concepto": "Alquiler",
+   "importe": 780,
+   "dia": 1,
+   "cuenta": "comun",
+   "cadaMeses": 1,
+   "primerMes": 1,
+   "importeTipo": "fijo",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_2",
+   "concepto": "Luz",
+   "importe": 62,
+   "dia": 8,
+   "cuenta": "comun",
+   "cadaMeses": 1,
+   "primerMes": 1,
+   "importeTipo": "aproximado",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_3",
+   "concepto": "Seguro de hogar",
+   "importe": 168,
+   "dia": 10,
+   "cuenta": "personalA",
+   "cadaMeses": 12,
+   "primerMes": 5,
+   "importeTipo": "fijo",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_4",
+   "concepto": "Internet y móvil",
+   "importe": 55,
+   "dia": 12,
+   "cuenta": "personalA",
+   "cadaMeses": 1,
+   "primerMes": 1,
+   "importeTipo": "fijo",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_5",
+   "concepto": "Agua",
+   "importe": 45,
+   "dia": 15,
+   "cuenta": "comun",
+   "cadaMeses": 3,
+   "primerMes": 1,
+   "importeTipo": "aproximado",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_6",
+   "concepto": "Gas",
+   "importe": 88,
+   "dia": 22,
+   "cuenta": "comun",
+   "cadaMeses": 2,
+   "primerMes": 1,
+   "importeTipo": "aproximado",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_8",
+   "concepto": "Préstamo del sofá",
+   "importe": 60,
+   "dia": 18,
+   "cuenta": "comun",
+   "cadaMeses": 1,
+   "primerMes": 1,
+   "importeTipo": "fijo",
+   "desde": "2026-01",
+   "hasta": "2026-08",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  },
+  {
+   "id": "dom_ej_7",
+   "concepto": "Seguro del coche",
+   "importe": 395,
+   "dia": 5,
+   "cuenta": "comun",
+   "cadaMeses": 12,
+   "primerMes": 12,
+   "importeTipo": "fijo",
+   "guardadoEn": "2026-03-01T09:00:00.000Z"
+  }
+ ],
+ "ordenesPermanentes": [
+  {
+   "id": "ord_A_comun",
+   "miembro": "A",
+   "destino": "comun",
+   "importe": 1801,
+   "guardadoEn": "2026-10-30T21:00:00.000Z"
+  },
+  {
+   "id": "ord_B_comun",
+   "miembro": "B",
+   "destino": "comun",
+   "importe": 1010,
+   "guardadoEn": "2026-10-30T21:00:00.000Z"
+  },
+  {
+   "id": "ord_C_revolut",
+   "miembro": "C",
+   "destino": "revolut",
+   "importe": 798,
+   "guardadoEn": "2026-10-30T21:00:00.000Z"
+  },
+  {
+   "id": "ord_C_tradeRepublic",
+   "miembro": "C",
+   "destino": "tradeRepublic",
+   "importe": 232,
+   "guardadoEn": "2026-10-30T21:00:00.000Z"
+  }
+ ],
+ "metas": [
+  {
+   "id": "meta_ej_vac",
+   "nombre": "Vacaciones de verano",
+   "importe": 1500,
+   "fecha": "2026-07",
+   "recurrente": true,
+   "usaInversion": false,
+   "orden": 0,
+   "guardadoEn": "2026-03-01T09:30:00.000Z"
+  },
+  {
+   "id": "meta_ej_coche",
+   "nombre": "Cambiar de coche",
+   "importe": 9000,
+   "fecha": "2029-09",
+   "recurrente": false,
+   "usaInversion": false,
+   "orden": 1,
+   "guardadoEn": "2026-05-10T20:00:00.000Z"
+  },
+  {
+   "id": "meta_ej_piso",
+   "nombre": "Entrada de un piso",
+   "importe": 24000,
+   "fecha": "2029-09",
+   "recurrente": false,
+   "usaInversion": true,
+   "orden": 2,
+   "guardadoEn": "2026-09-21T21:00:00.000Z"
+  }
+ ],
+ "ingresosExtra": [
+  {
+   "id": "ing_ej_1",
+   "tipo": "real",
+   "fecha": "2026-06-28",
+   "concepto": "Devolución de la renta",
+   "importe": 410,
+   "cuenta": "personalB",
+   "destino": "fase",
+   "reparto": [
+    {
+     "destino": "fondoEmergencia",
+     "importe": 310
+    },
+    {
+     "destino": "personalB",
+     "importe": 100
+    }
+   ],
+   "movido": true,
+   "mejora": false,
+   "guardadoEn": "2026-06-28T19:00:00.000Z"
+  },
+  {
+   "id": "ing_ej_2",
+   "tipo": "real",
+   "fecha": "2026-10-24",
+   "concepto": "Venta de la bici",
+   "importe": 180,
+   "cuenta": "comun",
+   "destino": "fase",
+   "reparto": [
+    {
+     "destino": "fondoEmergencia",
+     "importe": 180
+    }
+   ],
+   "movido": false,
+   "mejora": true,
+   "guardadoEn": "2026-10-24T18:30:00.000Z"
+  },
+  {
+   "id": "ing_ej_3",
+   "tipo": "previsto",
+   "mes": 7,
+   "mesReferencia": "2026-11",
+   "concepto": "Devolución de la renta 2026",
+   "importe": 420,
+   "cuenta": "personalB",
+   "destino": "fase",
+   "guardadoEn": "2026-11-06T20:10:00.000Z"
+  }
+ ],
+ "ingresosPeriodicos": [
+  {
+   "id": "ipe_ej_1",
+   "concepto": "Alquiler de la plaza de garaje",
+   "importe": 60,
+   "cuenta": "comun",
+   "dia": 20,
+   "cadaMeses": 1,
+   "primerMes": 9,
+   "desde": "2026-09",
+   "mejora": false,
+   "reparto": [
+    {
+     "destino": "comun",
+     "importe": 60
+    }
+   ],
+   "guardadoEn": "2026-09-01T10:00:00.000Z"
+  }
+ ],
+ "transferencias": [
+  {
+   "guardadoEn": "2026-06-12T20:00:00.000Z",
+   "id": "trf_ej_1",
+   "fecha": "2026-06-12",
+   "origen": "comun",
+   "destino": "fondoEmergencia",
+   "importe": 100,
+   "concepto": "Sobraba en la Común"
+  },
+  {
+   "guardadoEn": "2026-09-25T20:00:00.000Z",
+   "id": "trf_ej_2",
+   "fecha": "2026-09-25",
+   "origen": "fondoEmergencia",
+   "destino": "comun",
+   "importe": 150,
+   "concepto": "Mes justo: seguro y gasolina"
+  },
+  {
+   "guardadoEn": "2026-10-27T20:00:00.000Z",
+   "id": "trf_ej_3",
+   "fecha": "2026-10-27",
+   "origen": "personalA",
+   "destino": "personalB",
+   "importe": 50,
+   "concepto": "Marta le pasa a Sergio para el regalo"
+  },
+  {
+   "guardadoEn": "2026-11-10T20:00:00.000Z",
+   "id": "trf_ej_4",
+   "fecha": "2026-11-10",
+   "origen": "comun",
+   "destino": "fondoObjetivos",
+   "importe": 120,
+   "concepto": "Ahorro extra para las vacaciones"
+  }
+ ],
+ "ejemplo": true
+}

@@ -1,0 +1,83 @@
+# 5. Preguntas frecuentes
+
+## Sobre el plan
+
+**¿Por qué la app dice que estamos en fase 1 si el fondo de emergencia ya tiene dinero?**
+Porque la fase 1 dura hasta que los fondos personales estén completos o el fondo de emergencia llegue a su objetivo. Mientras no se complete ninguno de los dos, se sigue en fase 1.
+
+**¿Qué pasa cuando se completa el fondo de emergencia?**
+Deja de recibir aportaciones. Si los fondos personales también están completos, se pasa a fase 3 y la capacidad de ahorro va a Objetivos e Inversión. Si falta algo en un fondo personal, se pasa a «fase 3 (reposición)». Cambian las órdenes: la app avisará de cuáles cambiar.
+
+**¿Y si gasto dinero del fondo de emergencia?**
+Se apunta como gasto extraordinario (tipo «Familiar imprevisto serio»). Si el fondo baja del objetivo, la app vuelve a la fase que toque y lo repone.
+
+**¿Por qué la proyección no cuenta lo que gana la bolsa?**
+Por prudencia: el plan cuenta Inversión por lo aportado. Lo que puede ganar o perder la bolsa se ve aparte, en la horquilla (Patrimonio y Metas).
+
+**¿Por qué el patrimonio no incluye las cuentas de Santander ni las de los niños?**
+Las de Santander son para gastar en el día a día; las de los niños son de ellos. El patrimonio es la suma de los cinco fondos.
+
+**¿Qué es «capacidad de ahorro» y por qué no coincide con lo que ahorramos de verdad?**
+La capacidad de ahorro es lo que marca el plan (nóminas − gasto familiar − dinero personal). Lo ahorrado de verdad suma además pagas extra, excedentes, ingresos extra a fondos y aportaciones a los niños, y resta gastos extraordinarios. Se ve en la pantalla Ahorro.
+
+**¿Dónde veo cuánto ahorramos al mes de media?**
+En Ahorro → «Ingresos y ahorro» (mes a mes o por años) y en el Resumen → «Capacidad de ahorro» (el % real de los últimos 12 meses). Con dos mediciones o más ya es ahorro real; antes, lo que marca el plan.
+
+**¿Dónde veo cuándo llegaremos a una cifra de patrimonio?**
+En Patrimonio: la gráfica y la tabla «Proyección mes a mes». El asistente, con «Consultar mis datos», lo busca directamente.
+
+**¿Por qué «lo esperado» no coincide con mi saldo?**
+Porque ha pasado algo que la app no sabe: un gasto o ingreso extra sin apuntar, una transferencia entre cuentas, un recibo distinto o una nómina diferente. Mirad «Cómo se calcula» junto al campo y la lista «Apuntado en el periodo». Si falta algo, apuntadlo con los botones del aviso.
+
+## Sobre los datos
+
+**He cambiado cosas en el móvil y no las veo en el otro.**
+Cada dispositivo guarda sus datos aparte. Descargad la copia en el móvil donde hicisteis los cambios y abridla en el otro con «Juntar».
+
+**¿Qué pasa si borro el navegador o cambio de móvil?**
+Se pierden los datos de ese navegador. Por eso hay que guardar la copia en iCloud: al abrirla, vuelve todo.
+
+**¿Qué significa «Copia pendiente»?**
+Hay cambios que todavía no están en ningún archivo descargado. Pulsad el botón para descargar la copia y guardadla en iCloud.
+
+**¿Qué son los «borrados (lápidas)»?**
+Marcas de lo que se ha borrado, para que al juntar dos copias no vuelva a aparecer.
+
+## Sobre el asistente
+
+**¿El asistente ve mis datos?**
+Solo si activas «Consultar mis datos». Entonces envía a Google tu archivo de datos y un resumen calculado por la app. Con el plan gratuito de Google, lo enviado puede usarse para mejorar sus productos.
+
+**¿Por qué el asistente no funciona en el artifact?**
+El artifact privado bloquea las llamadas a otros servidores. Hay que usar la versión instalable (Netlify).
+
+**Dice que he llegado al límite.**
+El plan gratuito de Google tiene un máximo de peticiones por minuto y por día. Esperad un minuto o elegid un modelo «Flash-Lite» en Ajustes del asistente.
+
+## Avisos que puede mostrar la app («Lo que toca»)
+
+| Aviso | Qué significa y qué hacer |
+|---|---|
+| Configura el Anexo I | No hay reglas. Configuración → Nueva versión. |
+| Registra tu primera medición / Toca registrar saldos | Falta la medición de este mes. Registrar. |
+| Cambia N órdenes antes del día X | Las órdenes de Santander no coinciden con lo que toca. Cambiadlas en el banco y pulsad «Ya las he cambiado». |
+| Apunta tus órdenes permanentes | Para que la app compare. Configuración → Órdenes permanentes. |
+| En [mes] cambian N órdenes | Un cambio futuro (de fase, de sueldo…). Preparadlo. |
+| N saldos distintos de lo previsto | La medición no cuadra con lo esperado. Revisad si falta apuntar algo. |
+| Faltan X € en [cuenta] | Una cuenta de Santander no llega para los recibos que quedan este mes. Pasad dinero. |
+| Mueve X € de dinero extra a los fondos | Ingresos extra pendientes de mover. Movedlos y confirmadlo. |
+| Os sobraron X € del día a día: muévelos… | Excedente sobre el límite de la cuenta. Movedlo al fondo indicado. |
+| La nómina de X lleva 3 meses unos Y € por debajo/encima del Anexo | Conviene una nueva versión del Anexo con la nómina real. |
+| Vais X € por debajo/encima del plan | Resultado del plan frente a real. Mirad la cascada en Ahorro. |
+| Proteger «meta» de la bolsa | Toca empezar a proteger una meta. Aplicar o Ahora no. |
+| Meta «X»: vended Y € de Inversión | Venta prevista por la protección. Hacedla y marcad Hecho. |
+| ¿Habéis cambiado la orden de Inversión a Objetivos? | Tras aplicar una protección, hay que cambiar la orden en el banco. |
+| La meta «X» no llega a tiempo / N metas no llegan | Faltará dinero. Aportad más, cambiad la fecha o el importe. |
+| Objetivos pasa del techo: podéis mover X € a Inversión | Hay más en Objetivos de lo necesario. |
+| La meta «X» era para [mes] | Si ya la pagasteis, marcadla como pagada. |
+| Este mes toca un gasto extraordinario | Hay un simulado para este mes. Cuando pase, marcadlo como ocurrido. |
+| «X» ya debería haber pasado | Un simulado de un mes pasado. Marcadlo como ocurrido o borradlo. |
+| Paga extra: el día 3 de [mes] mueve X € | Transferencia puntual de la paga extra. |
+| En [mes] hay un recibo que no es mensual | Ojo con el saldo de esa cuenta. |
+| Domiciliaciones y Anexo no coinciden | Los recibos en cuentas personales no cuadran con el Anexo. Revisad uno de los dos. |
+| Sube el gasto familiar X € para las cuentas de los niños | La aportación a los niños ha subido y el Anexo no. Nueva versión del Anexo o «Ya está incluido». |

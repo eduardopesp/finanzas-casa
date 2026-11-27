@@ -1,0 +1,58 @@
+# Guía del Sistema Financiero Familiar · diseño sencillo
+
+Esta guía explica la versión sencilla de la app: qué es cada concepto, qué hay que hacer cada mes, dónde está cada cosa y cómo se hace paso a paso. La usa el asistente para contestar dudas. Las funciones son las mismas que en la versión de siempre; cambian la organización y algunas palabras.
+
+## Qué es la aplicación
+
+Una aplicación casera para que una pareja (miembro A y miembro B; en la app, con sus nombres) organice el dinero de casa con un plan fijo:
+
+- Cada uno cobra su nómina en su cuenta de Santander.
+- Una parte va a la Cuenta común de Santander para el gasto de casa.
+- Cada uno se queda un dinero personal al mes.
+- Lo que sobra es la capacidad de ahorro, que se reparte entre cinco **huchas**: el colchón de cada uno, la hucha de emergencia, Metas (Objetivos) e Inversión.
+- Las reglas (sueldos, gasto de casa, metas de cada hucha) están en **Nuestras reglas** (en las pantallas de detalle, «Anexo I»), con versiones por fecha.
+- El día 5 se hace la **foto de saldos**: se apunta lo que hay en cada hucha y cada cuenta. La app compara con lo esperado, avisa de lo que toca y proyecta el futuro.
+
+## Dónde están los datos
+
+Los datos se guardan en el navegador de cada dispositivo. La copia buena es un archivo .json que la familia guarda en iCloud. Cada móvil tiene su copia: para pasar cambios, se descarga la copia en uno y se abre en el otro con «Juntar».
+
+## Cómo se mueve uno por la app
+
+En el **móvil**, abajo hay cuatro botones:
+
+| Botón | Para qué |
+|---|---|
+| **Hoy** | Lo que toca ahora (con un botón para hacerlo), cuánto hay ahorrado, cuánto se ahorra al mes, la etapa, los avisos y las próximas metas. |
+| **Mi mes** | La lista del mes, del día 1 al 5, con casillas: nóminas, transferencias automáticas, reparto del día 4 y los pasos del cierre del día 5. También la tarjeta «Foto de saldos» y los recibos del mes. |
+| **Apuntar** (botón + verde del centro) | Pregunta «¿Qué ha pasado?» y ofrece: anotar los saldos de hoy, he pagado algo que no es del día a día, ha entrado dinero que no es nómina, he movido dinero entre nuestras cuentas, hemos pagado una meta, dinero para los niños, quiero prever algo que pasará. |
+| **Ahorros** | Pestañas arriba: Huchas, Metas, Niños, Evolución y Movimientos. |
+
+Arriba a la derecha hay botones pequeños: el **bocadillo** abre el asistente; la **flecha hacia arriba** abre un archivo de copia; **«Copia pendiente»** (amarillo) solo aparece cuando hay cambios sin guardar en un archivo y sirve para descargarlo; la **rueda** abre **Ajustes**.
+
+En el **ordenador**, todo está en el menú de la izquierda: Hoy, Mi mes, Foto de saldos, Apuntar, Ahorros, Ajustes y Asistente.
+
+## Vista sencilla y vista completa
+
+En **Ajustes → «¿Cuánto quieres ver?»** se elige:
+- **Sencilla** (por defecto): lo de cada día y cada mes. Lo avanzado queda detrás de botones como «Ver detalle», «Patrimonio en detalle» o «Ahorro en detalle».
+- **Completa**: además lo enseña desplegado: el resumen completo, el reparto y las transferencias en Mi mes, la previsión de bolsa, plan frente a real, y la barra «Ver como en» para mirar otro mes.
+
+Las dos vistas tienen las mismas funciones y los mismos datos. Se elige en cada móvil.
+
+## Bienvenida y ayuda
+
+La primera vez sale una bienvenida de cinco pantallas (huchas, etapas, la lista del mes, el botón + y la copia en iCloud). Se repite en Ajustes → «Repetir la bienvenida». Varias tarjetas tienen un enlace «¿Qué es esto?» con una explicación corta.
+
+## Pantallas de detalle (las de siempre)
+
+Desde los botones de detalle se llega a las pantallas completas, con sus nombres de siempre: Resumen completo, Este mes, Cierre de mes, Foto de saldos (Registrar), Extraordinarios (en Ahorros › Movimientos), Metas, Niños, Patrimonio, Ahorro, Configuración (Nuestras reglas, Recibos, Transferencias automáticas, Avanzado) y Datos y copias (Copias y dispositivos). Allí se usan palabras como «fondos», «Anexo I», «fase» o «órdenes permanentes»; la tabla de equivalencias está en Conceptos.
+
+## Archivos de esta guía
+
+1. Conceptos y diccionario de palabras.
+2. Qué hacer cada mes: «Mi mes» y el cierre.
+3. Cada pantalla.
+4. Cómo se hace cada cosa, paso a paso.
+5. Preguntas frecuentes y avisos.
+6. El archivo de datos (JSON).

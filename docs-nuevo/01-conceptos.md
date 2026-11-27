@@ -1,0 +1,180 @@
+# 1. Conceptos
+
+En esta versión de la app (diseño sencillo) se usan palabras de casa. Algunas pantallas de detalle conservan las palabras de antes; son lo mismo:
+
+| Palabra en la app sencilla | También aparece como |
+|---|---|
+| Huchas | Fondos |
+| Colchón de A / de B | Fondo personal de A / de B |
+| Hucha de emergencia | Fondo de emergencia (Revolut Común) |
+| Metas (Objetivos) | Objetivos |
+| Cuentas para gastar | Cuentas del día a día, operativas (Santander) |
+| Nuestras reglas | Anexo I |
+| Etapa 1, 2, 3 | Fase 1, 2, 3 |
+| Foto de saldos | Registrar saldos, medición |
+| Lo que sobra | Excedente |
+| Transferencias automáticas | Órdenes permanentes |
+| Gasto previsto | Gasto extraordinario simulado |
+| Movimientos | Extraordinarios (gastos, ingresos y transferencias) |
+
+## Las cuentas
+
+La app trabaja con dos tipos de cuentas.
+
+### Cuentas del día a día (Santander)
+
+Se llaman «operativas» o «cuentas del día a día». Son tres:
+- **Santander Común** (o «Cuenta común»): para el gasto familiar. Aquí se cargan los recibos comunes.
+- **Santander personal del miembro A** y **Santander personal del miembro B**: donde cobra cada uno su nómina y de donde sale su dinero personal. También pueden tener recibos domiciliados.
+
+El dinero de estas cuentas **no cuenta como patrimonio**: es para gastar. Cada una tiene un **límite** (en el Anexo I, «Límite de las cuentas del día a día»: por ejemplo 2.600 € la común y 500 € cada personal). Lo que pase de ese límite al registrar es un **excedente** que hay que mover a los fondos.
+
+### Fondos (el patrimonio)
+
+Son cinco y su suma es el **patrimonio**:
+
+| Fondo | Dónde está | Para qué |
+|---|---|---|
+| Fondo personal del miembro A | Revolut Personal de A | Colchón propio de cada uno para sus gastos personales imprevistos (un móvil roto, un regalo caro). |
+| Fondo personal del miembro B | Revolut Personal de B | Igual, para el miembro B. |
+| Fondo de emergencia | Revolut Común | Para imprevistos serios de la familia (una avería grande, quedarse sin trabajo). |
+| Objetivos | Trade Republic (cuenta remunerada) | Para las metas con fecha: vacaciones, coche, entrada de un piso. |
+| Inversión | Trade Republic (fondo indexado VWCE, FTSE All-World) | Ahorro a largo plazo en bolsa. Su valor sube y baja con el mercado. |
+
+En la app, «Revolut Personal» son los dos fondos personales, «Revolut Común» es el fondo de emergencia y «Trade Republic» guarda Objetivos e Inversión.
+
+### Cuentas de los niños
+
+Aparte, cada hijo puede tener su cuenta de inversión (por defecto en Trade Republic). **No cuentan en el patrimonio de la familia** ni en el plan frente a real, pero **sí cuentan como ahorro** en la pantalla de Ahorro. Ver la sección de Niños.
+
+## El Anexo I (las reglas)
+
+El Anexo I guarda las reglas del plan. Tiene **versiones**: cada versión tiene una fecha «Vigente desde» y un «Motivo». La app usa en cada mes la versión vigente en ese momento, así el histórico no cambia cuando subís un sueldo.
+
+Campos del Anexo I:
+- **Nóminas netas al mes**: nómina de A y nómina de B (lo que llega cada mes, sin pagas extra si no van prorrateadas).
+- **Gasto familiar**: gasto familiar mensual total, recibos en la cuenta de A y recibos en la cuenta de B (lo domiciliado en las cuentas personales que en realidad es gasto familiar).
+- **Dinero personal**: máximo (para quien más gana) y mínimo.
+- **Fondos personales**: objetivo de A, objetivo de B y cuota al mes por persona.
+- **Fondo de emergencia**: meses de cobertura.
+- **Límite de las cuentas del día a día**: cuenta común y cada cuenta personal.
+- **Reparto de la capacidad de ahorro** por fase (porcentajes para Emergencia, Objetivos e Inversión). Se pueden escribir en % o en euros; el último campo se queda con el resto para que sume 100 %.
+- **Pagas extra**: para cada miembro, en qué mes llega cada paga y de cuánto es; qué % se queda cada uno para sí; y adónde va el resto («Destino de la fase» o «% de la fase»).
+
+## Cálculos básicos
+
+### Participación de cada uno
+
+Cada miembro pone según lo que gana. Si A gana 2.295 € y B 1.500 €, A pone el 60,5 % y B el 39,5 % del gasto familiar y de los fondos comunes.
+
+### Dinero personal
+
+- Quien más gana se queda el **máximo** del Anexo (por ejemplo, 330 €).
+- Quien menos gana se queda una cantidad **proporcional**: máximo × (su nómina ÷ nómina mayor), pero nunca menos que el **mínimo** del Anexo.
+- Ejemplo: máximo 330 €, mínimo 220 €, nóminas 2.295 € y 1.500 € → A 330 €, B max(220, 330 × 1.500 ÷ 2.295 = 216) = 220 €. Total 550 €.
+
+### Nivel de vida y fondo de emergencia
+
+- **Nivel de vida** = gasto familiar + dinero personal de los dos. Ejemplo: 1.800 + 550 = 2.350 € al mes.
+- **Objetivo del fondo de emergencia** = meses de cobertura × nivel de vida. Ejemplo: 6 × 2.350 = 14.100 €.
+- La cobertura que muestra Hoy (tarjeta de la etapa) es cuántos meses de nivel de vida cubre hoy el fondo de emergencia.
+
+### Capacidad de ahorro
+
+**Capacidad de ahorro** = nóminas de los dos − gasto familiar − dinero personal de los dos. Ejemplo: 3.795 − 1.800 − 550 = 1.445 € al mes. Es lo que se reparte cada mes entre los fondos según la fase. Las pagas extra van aparte.
+
+## Las fases del plan
+
+La app decide sola la fase según los saldos:
+
+| Fase | Cuándo | Qué se hace con la capacidad de ahorro |
+|---|---|---|
+| **Fase 1** · Completar fondos personales | Ni los fondos personales ni el de emergencia están completos. | Primero la **cuota mensual** de cada fondo personal (por ejemplo 100 € cada uno). El resto se reparte con los % de la fase 1 (por defecto 75 % Emergencia, 16,67 % Objetivos, 8,33 % Inversión). |
+| **Fase 2** · Fondo de emergencia | Los fondos personales están completos, pero el de emergencia no. | Todo con los % de la fase 2 (por defecto 64,29 % Emergencia, 28,57 % Objetivos, 7,14 % Inversión). |
+| **Fase 3** · Objetivos e inversión | Todo completo. | Con los % de la fase 3 (por defecto 57,14 % Objetivos y 42,86 % Inversión). Emergencia ya no recibe. |
+| **Fase 3 (reposición)** | El de emergencia está completo pero falta algo en un fondo personal (por ejemplo, porque se gastó). | Se repone el fondo personal a la cuota mensual, quitando la mitad a Objetivos y la mitad a Inversión. |
+
+El reparto de cada fondo entre A y B se hace según la participación (lo que gana cada uno). Los redondeos se ajustan siempre en Inversión para que cada uno aporte exactamente su nómina.
+
+Hitos que muestra la app: «Fondos personales completos», «Fondo de emergencia completo» y el próximo cambio de fase, con el mes previsto.
+
+## El ciclo del mes
+
+Las fechas del mes son siempre las mismas:
+- **Final del mes anterior (o día 1)**: llega la nómina. La nómina del mes M llega a finales de M−1.
+- **Día 2** (solo en el modo «Todo por la Común»): cada uno pasa a la Santander Común todo lo que le toca poner (gasto familiar y su parte de los fondos).
+- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y otra a Trade Republic.
+- **Día 4**: dentro de Revolut y de Trade Republic se reparte el dinero recibido a cada fondo (fondos personales, emergencia, Objetivos, Inversión).
+- **Día 5**: se **registran los saldos** y se hace el **cierre de mes**.
+
+Un «mes de ciclo» va del día 3 de un mes al día 2 del siguiente: lo que se registra a partir del día 3 cuenta como ese mes.
+
+## Lo esperado al registrar
+
+Al registrar, la app calcula cuánto **debería** haber en cada cuenta: saldo de la medición anterior + nómina − órdenes − recibos − dinero personal + ajustes (nómina real distinta, pagas extra, ingresos extra, gastos extraordinarios, excedentes movidos, transferencias). Si hay más de lo esperado, habéis gastado menos de lo previsto; si hay menos, más. En cada campo hay un desglose «Cómo se calcula».
+
+## Lo que sobra del día a día
+
+Entre dos mediciones, la app calcula cuánto os sobró (o gastasteis de más) en cada cuenta de Santander, sin contar ingresos extra, gastos extraordinarios ni recibos que no son mensuales. Si una cuenta pasa de su límite, el **excedente** se mueve a un fondo según la fase: Fase 1 → Emergencia, Fase 2 → Objetivos, Fase 3 → Inversión.
+
+## Plan frente a real
+
+Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **sin contar la bolsa** (Inversión cuenta por lo aportado, no por lo que vale). Se ve en Ahorros › Evolución → «Ahorro en detalle» («Real frente al plan») y, en la vista completa, en el resumen completo de Hoy. La diferencia se explica en una cascada: gastos extraordinarios, ingresos extra que cuentan como mejora, pagas que se quedaron en Santander, lo que sobró del día a día, ahorro extra, sacado de los ahorros y otras diferencias. Necesita al menos dos mediciones en meses distintos.
+
+## La bolsa y la horquilla
+
+Inversión está en bolsa, así que su valor cambia. El plan y las proyecciones cuentan Inversión **por lo aportado** (sin ganar ni perder). Aparte, la app dibuja una **horquilla**: simula muchos caminos posibles de la bolsa y muestra un escenario malo (1 de cada 10 sale peor), uno medio y uno bueno (1 de cada 10 sale mejor). No es una previsión, es un rango orientativo. Los supuestos (rentabilidad media y volatilidad) se cambian en Ajustes → Avanzado → «Inversión: supuestos para la horquilla». Por defecto: bolsa global, 6 % al año y 15 % de volatilidad.
+
+Perfiles disponibles: Bolsa global (6 % y 15 %), Mixto (4 % y 9 %), Conservador (2,5 % y 4 %) y Personalizado.
+
+## Metas
+
+Una meta es un gasto futuro con fecha e importe (vacaciones cada verano, la entrada de un piso). Se paga primero desde **Objetivos** y, si la meta lo permite («Objetivos e Inversión»), después desde **Inversión**. La proyección ya las descuenta. Ver la pantalla de Metas.
+
+## Gastos extraordinarios
+
+Gastos que no son del día a día. Pueden estar **ocurridos** (ya pagados) o **simulados** (futuros, para ver cómo afectan al plan). Tipos:
+
+| Tipo | De dónde sale (en este orden, si no llega) |
+|---|---|
+| Individual | Fondo personal de quien lo gasta → Emergencia → Inversión |
+| Familiar pequeño | Cuenta común → Emergencia |
+| Familiar imprevisto serio | Emergencia → Objetivos → Inversión |
+| Familiar previsto | Objetivos → Inversión → Emergencia |
+
+La app propone de qué cuentas sale y cada importe se puede cambiar.
+
+## Ingresos extra
+
+Dinero que no es nómina: devoluciones, ventas, regalos, bonus. Pueden ser **ocurridos**, **previstos** (la proyección los suma) o **periódicos** (una ayuda o un cobro fijo cada mes, trimestre…). La app propone a qué fondo va según el plan. Lo que va a fondos hay que moverlo y confirmarlo; lo que se queda en Santander es dinero para gastar y no cuenta como ahorro. Además, se elige si cuenta como **mejora** frente al plan (una venta) o **como nómina** (una paga o bonus que ya contabais).
+
+## Transferencias entre cuentas
+
+Movimientos de dinero entre vuestras cuentas fuera de las órdenes del día 3. La app los clasifica sola según el origen y el destino:
+
+| Tipo | Ejemplo | Cómo cuenta |
+|---|---|---|
+| Ahorro extra | 100 € que sobran de Santander a Emergencia | Suma al ahorro; no es gasto del mes. |
+| Sacado de los ahorros | 200 € de Emergencia a Santander porque vais justos | Desvío del plan: resta al ahorro. |
+| Entre fondos | De Objetivos a Inversión | No cambia el patrimonio; si toca Inversión, ajusta lo aportado. |
+| Entre cuentas del día a día | De la Común a la personal de A | No cambia nada para la familia; corrige lo que sobra de cada cuenta. |
+| Aportación extra a los niños | De la Común a la cuenta de un hijo | Suma a lo aportado en su cuenta; cuenta como ahorro. |
+
+Para pagar algo concreto (una avería) no se usa una transferencia, sino un gasto extraordinario.
+
+## Domiciliaciones y órdenes permanentes
+
+- **Domiciliaciones**: los recibos que se cargan en las cuentas de Santander (luz, seguro, gimnasio). Cada uno tiene importe (fijo o aproximado), día, periodicidad (mensual, bimestral, trimestral, semestral, anual), cuenta y, opcionalmente, fechas de inicio y fin. Sirven para calcular lo esperado, excedentes y descubiertos.
+- **Órdenes permanentes**: las transferencias periódicas programadas en Santander para el día 2/3. Se apuntan las que tenéis puestas y la app avisa cuando hay que cambiarlas (por ejemplo, al cambiar de fase o de sueldo).
+
+## Ahorro (definiciones de Ahorros › Evolución)
+
+- **Ahorrado** = lo que va a los fondos (aportaciones del plan, pagas a fondos, excedentes movidos, ingresos extra a fondos, transferencias de ahorro) + lo que va a las cuentas de los niños.
+- **A patrimonio** = lo ahorrado sin los niños.
+- **Gastado** = lo que entra − lo ahorrado.
+- **Capacidad de ahorro (%)** = ahorrado ÷ lo que entra.
+- Los gastos extraordinarios pagados desde fondos y lo sacado de los ahorros se muestran por debajo de cero.
+
+## Deshacer
+
+La app guarda los 15 últimos cambios en el navegador. Tras cada cambio sale un aviso con el botón **«Deshacer»**, y en Ajustes → Copias y dispositivos → «Últimos cambios» se puede deshacer cualquiera (deja los datos como estaban justo antes de ese cambio y quita los posteriores).

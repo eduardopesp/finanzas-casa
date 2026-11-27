@@ -1,0 +1,15 @@
+# dependencias y salidas del build
+node_modules/
+dist/
+dist-nuevo/
+netlify/index.html
+netlify-nuevo/index.html
+.netlify/
+# datos reales: nunca al repositorio (solo van al artifact)
+data/real.json
+# secretos y zips
+secretos*.txt
+*.zip
+# capturas de las pruebas
+capturas/
+*.png.tmp

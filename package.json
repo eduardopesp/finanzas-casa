@@ -1,0 +1,13 @@
+{
+  "name": "sistema-financiero-familiar",
+  "private": true,
+  "description": "App web de finanzas familiares (diseño sencillo en Netlify, con avisos en el móvil)",
+  "scripts": {
+    "build": "node build.js netlify nuevo"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "web-push": "^3.6.7"
+  }
+}

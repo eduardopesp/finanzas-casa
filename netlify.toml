@@ -1,0 +1,21 @@
+# Sitio de Netlify del DISEÑO SENCILLO (el de producción).
+# Netlify lo publica solo cada vez que se sube un cambio a GitHub.
+# La versión original (carpeta netlify/) sigue siendo una copia que se sube a mano con su zip.
+[build]
+  command = "node build.js netlify nuevo"
+  publish = "netlify-nuevo"
+  functions = "funciones"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+    X-Robots-Tag = "noindex"
