@@ -149,6 +149,21 @@ Ajustes → Copias y dispositivos → «Empezar vacío» → Vaciar. Borra todo 
 ### Bloquear la app con Face ID
 Ajustes → **Bloquear con Face ID** → **Activar** → aceptar Face ID. Desde entonces la app pide Face ID al abrirse y al volver a ella tras más de un minuto fuera: se pulsa «Desbloquear con Face ID». Si Face ID falla, el iPhone ofrece su código de desbloqueo (el mismo del móvil; la app no lo ve ni lo guarda). Para quitarlo: Ajustes → Bloquear con Face ID → **Quitar el bloqueo** (pide Face ID). Cada persona lo activa en su móvil. Solo funciona en la app instalada desde Netlify.
 
+### Activar los avisos en el móvil
+Abrir la app **desde el icono de la pantalla de inicio** (en Safari no se puede) → Ajustes → **Avisos en el móvil** → elegir quién eres → escribir el código de familia (el mismo en los dos móviles) → **Activar avisos** → Permitir. Llega un aviso de prueba. Se hace en cada móvil; si se borra el icono de la app, hay que volver a activarlos.
+
+### Elegir qué avisos recibo y a qué hora
+Ajustes → Avisos en el móvil → interruptores y horas. Cada persona elige los suyos:
+- **Recibos de mañana**: la víspera, con importe y cuenta («Mañana: Luz ~62 € (Común)»). Hora por defecto, 20:00.
+- **Pasos del mes**: día 2 (cada uno a la Común), día 3 (la Común manda el ahorro) y día 4 (repartir en las huchas). Hora por defecto, 9:00.
+- **Foto de saldos**: el día 5, y los días 7 y 10 si nadie la ha hecho todavía.
+- **Cambios del otro**: cuando el otro guarda la copia con cambios (gastos, ingresos, transferencias, reglas, recibos, metas…).
+- **Recordar cambios sin cargar**: a la mañana siguiente, una sola vez.
+- **Ocultar importes**: los avisos no enseñan cantidades en la pantalla bloqueada.
+
+### Me ha llegado «Edu ha guardado N cambios»
+Abrir la app → en Hoy sale «Te faltan N cambios» → **Abrir el archivo de iCloud** → elegir el archivo más reciente → si pregunta, «Juntar con lo de la app». El aviso se quita solo y el número del icono también. Si de verdad ya los tienes, «Ya los tengo». Mientras falten, al guardar la copia la app frena con «Te faltan cambios» para no pisar el archivo de iCloud.
+
 ### Cambiar la vista (sencilla o completa)
 Ajustes → «¿Cuánto quieres ver?» → Sencilla o Completa. Se guarda en ese móvil.
 

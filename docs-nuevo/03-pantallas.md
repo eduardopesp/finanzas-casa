@@ -3,6 +3,7 @@
 ## Hoy
 
 - Saludo y titular («Esto es lo que toca hoy»).
+- **Pendiente de actualizar** (solo con los avisos activados y si falta algo): «Te faltan N cambios de Edu», con la lista de esos cambios, el botón **Abrir el archivo de iCloud** y «Ya los tengo». Se quita sola en cuanto esos cambios están en los datos de este móvil. Si es al revés (el otro aún no ha cargado tus cambios), sale una nota pequeña.
 - **Lo que toca ahora**: una sola tarea con su botón. Por orden: cerrar un mes que quedó sin cerrar; el cierre del día 5 si toca («Día 5: cerrar diciembre», botón Empezar/Seguir); si no, el siguiente paso del calendario (día 4: repartir el ahorro; días 2-3: transferencias automáticas, que no requieren nada; la nómina). Debajo, el botón pequeño «Anotar los saldos de hoy».
 - **Ahorrado en las huchas** (patrimonio) y **Ahorráis cada mes** (capacidad de ahorro del plan).
 - **Etapa N de 3** con su nombre (Llenar los colchones y la hucha de emergencia / Llenar la hucha de emergencia / Reponer un colchón / Ahorrar para metas e invertir), la barra de progreso, el próximo hito con su mes y cuántos meses de gastos cubre la hucha de emergencia. «¿Qué es esto?».
@@ -47,6 +48,7 @@ Pestañas arriba:
   - Recibos → Configuración, Domiciliaciones.
   - Transferencias automáticas → Configuración, Órdenes permanentes y «Camino del dinero».
   - Copias y dispositivos → Datos y copias (descargar, copiar, abrir, juntar, últimos cambios para deshacer, ejemplos, empezar vacío, historial de mediciones).
+- **Avisos en el móvil**: sin activar, «¿Quién eres en este móvil?» (los dos nombres), «Código de familia» y **Activar avisos** (el iPhone pide permiso). Activados: interruptores para Recibos de mañana, Pasos del mes, Foto de saldos, Cambios del otro, Recordar cambios sin cargar y Ocultar importes; la hora de los avisos de la mañana y la de los recibos; tu último envío y si el otro ya lo tiene; **Enviar aviso de prueba** y **Desactivar en este móvil**. Solo en la app instalada desde Netlify y abierta desde el icono de inicio.
 - **Bloquear con Face ID**: «Activar» crea una llave de acceso en ese móvil. Desde entonces, al abrir la app (o al volver a ella tras más de un minuto fuera) sale una pantalla «Bloqueado con Face ID» con el botón «Desbloquear con Face ID». Si Face ID no reconoce a la persona, el iPhone ofrece su propio código de desbloqueo (el del móvil, no uno de la app). «Quitar el bloqueo» pide Face ID antes. Se activa en cada móvil por separado y solo en la app instalada desde Netlify (en el artifact no se puede). Es una cortina de privacidad: los datos no se cifran.
 - **Ayuda y avanzado**: Repetir la bienvenida; Asistente; Avanzado → Configuración (supuestos de la bolsa, meses a proyectar, quién guarda las copias, margen de recibos aproximados, tema).
 

@@ -177,6 +177,7 @@
     S.ultimoSerial = txt;
     LS.set(S.modo === "ejemplo" ? claveEj(ejemploActual().id) : K.real, txt);
     if (S.modo === "real") actualizarPendiente();
+    if (NUEVO && S.modo === "real") avTrasGuardar();
   }
   /* Copia pendiente = lo que hay en la app es distinto de lo que tiene tu archivo (el último cargado o descargado) */
   function firmaDatos(d) { const o = C.serializar(d); delete o.guardadoEn; delete o.guardadoPor; delete o.generadoPor; return C.hash(JSON.stringify(o)); }
@@ -3152,7 +3153,8 @@
     } catch (e) { S.importar = { error: e.message, nombre }; }
     render();
   }
-  async function copiar() {
+  async function copiar(forzar) {
+    if (!forzar && NUEVO && S.modo === "real" && avFrenar(() => copiar(true))) return;
     const txt = JSON.stringify(C.serializar(datosCompletos(), S.ui.quien || undefined), null, 2);
     let ok = false;
     try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
@@ -3188,13 +3190,15 @@
   /** Nombre con el que se descarga: el base más la fecha y la hora, para que cada copia diga de cuándo es */
   const nombreDescarga = () => nombreArchivo().replace(/\.json$/i, "") + "_" + marcaHora() + ".json";
   function marcarCopiado() {
+    if (NUEVO && S.modo === "real") avAlGuardarCopia(); // antes de recordar el archivo: compara con el anterior
     if (S.modo === "real") { recordarArchivo(datosCompletos()); cerrarSheet(true); S.sinCopiar = false; LS.del(K.pend); LS.set(K.copia, C.nowISO()); }
     pintarShell();
     if (S.ruta === "datos") render();
   }
   const descargaDirecta = () => !window.claude;
   const puedeDescargar = () => !!S.dl || descargaDirecta();
-  async function descargar() {
+  async function descargar(forzar) {
+    if (!forzar && NUEVO && S.modo === "real" && avFrenar(() => descargar(true))) return;
     const txt = JSON.stringify(C.serializar(datosCompletos(), S.ui.quien || undefined), null, 2);
     if (!S.dl && descargaDirecta()) {
       try {
@@ -4586,7 +4590,7 @@
     const metas = A.metas && A.metas.conFecha ? `<section class="card">${cardHead("Próximas metas", "")}${lineaMetas(A, 3)}<button type="button" class="btn small" data-act="nv-ah" data-v="metas">Ver todas las metas</button></section>` : "";
     const av = avisos.length ? `<section class="card">${cardHead("Avisos", `${avisos.length} ${plural(avisos.length, "aviso", "avisos")}`)}<div class="avisos">${avisos.slice(0, maxAv).map((a, i) => avisoHTML(a, i, maxAv)).join("")}</div>${avisos.length > maxAv ? `<p class="sub">Y ${avisos.length - maxAv} más en la vista completa.</p>` : ""}</section>` : "";
     const extra = completa() ? `<section class="card">${cardHead("Todo de un vistazo", "El resumen detallado de siempre: plan frente a real, bolsa, recibos, lo que sobró…")}<button type="button" class="btn" data-act="ir" data-r="resumen">Ver el resumen completo</button></section>` : "";
-    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${tocaHTML}${cifras}${etapa}${av}${metas}${extra}</div>`;
+    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${tocaHTML}${cifras}${etapa}${av}${metas}${extra}</div>`;
   }
 
   /* ---------- Mi mes ---------- */
@@ -4672,7 +4676,7 @@
       ${item("nv-bienvenida", "", "Repetir la bienvenida", "Cinco pantallas para entender la app")}
       ${item("ir", "asistente", "Asistente", "Pregúntale cómo se hace algo o por vuestras cifras")}
       ${item("nv-cfg", "sec-escenario", "Avanzado", "Supuestos de la bolsa, meses de previsión, margen de recibos, tema")}</div></section>`;
-    return head("Ajustes", "Vuestras reglas y la app", "") + `<div class="stack-l nv-col">${vista}${familia}${cardBloqueo()}${ayuda}</div>`;
+    return head("Ajustes", "Vuestras reglas y la app", "") + `<div class="stack-l nv-col">${vista}${familia}${cardAvisos()}${cardBloqueo()}${ayuda}</div>`;
   }
 
   /* ---------- Apuntar (+) ---------- */
@@ -4833,6 +4837,381 @@
     return `<section class="card">${cardHead("Bloquear con Face ID", "Para que nadie cotillee si coge tu móvil desbloqueado")}<div id="${id}"><p class="sub">Comprobando…</p></div><p class="note" style="margin-top:10px">${ico("info")}<span>Es una cortina de privacidad: los datos del navegador no se cifran.</span></p></section>`;
   }
 
+  /* ================= AVISOS EN EL MÓVIL (solo diseño sencillo, en Netlify) =================
+   * - Cada móvil se da de alta con «quién es» (A o B) y el código de familia.
+   * - Al guardar la copia (descargar o copiar), se manda al servidor un resumen de lo que ha cambiado
+   *   desde el último archivo: al otro le llega un aviso y le queda «pendiente de actualizar».
+   * - Lo pendiente se confirma solo: la app comprueba que esos cambios ya están en sus datos.
+   * - Al guardar datos, se sube la agenda (recibos y pasos del mes) y los meses con foto de saldos,
+   *   para los avisos programados. El JSON de datos nunca sale del móvil. */
+  const AV_K = { cfg: "sff4.av", cola: "sff4.av.cola", estado: "sff4.av.estado", agenda: "sff4.av.agenda" };
+  const AV_PREFS = { pasos: true, registro: true, dom: true, cambios: true, recordar: true, sinImportes: false, horaManana: 9, horaTarde: 20 };
+  const AV = { estado: null, faltan: [], ultimo: 0, borrador: { persona: "", codigo: "" }, ocupado: false, tAgenda: 0, tPrefs: 0 };
+  const avCfg = () => { try { const x = JSON.parse(LS.get(AV_K.cfg) || "null"); return x && x.id && x.codigo ? x : null; } catch (e) { return null; } };
+  const avGuardarCfg = (c) => LS.set(AV_K.cfg, JSON.stringify(c));
+  const avIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const avInstalada = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
+  const avPosible = () => NUEVO && !window.claude && !enMarco() && window.isSecureContext && "serviceWorker" in navigator;
+  const avSoportado = () => avPosible() && "PushManager" in window && "Notification" in window;
+  const avNombre = (p) => (p === "B" ? S.A.nombres.B : S.A.nombres.A);
+  const avOtro = (p) => (p === "A" ? "B" : "A");
+  const avIdNuevo = (pre) => pre + Array.from(azar(9), (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 14);
+
+  async function avApi(ruta, cuerpo, codigo) {
+    const c = codigo || (avCfg() || {}).codigo || "";
+    const op = cuerpo === undefined ? { headers: { "x-familia": c } } : { method: "POST", headers: { "content-type": "application/json", "x-familia": c }, body: JSON.stringify(cuerpo) };
+    const r = await fetch(`/api/avisos/${ruta}`, Object.assign({ cache: "no-store" }, op));
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* sin cuerpo */ }
+    if (!r.ok) { const e = new Error(j.error || `Error ${r.status}`); e.status = r.status; e.sinAlta = !!j.sinAlta; throw e; }
+    return j;
+  }
+  /** Si el servidor ya no conoce este móvil (suscripción caducada), se quita la configuración local */
+  function avSinAlta(e) {
+    if (e && e.sinAlta) { LS.del(AV_K.cfg); AV.estado = null; AV.faltan = []; avInsignia(); if (S.ruta === "ajustes" || S.ruta === "hoy") render(); return true; }
+    return false;
+  }
+
+  /* ---------- qué ha cambiado desde el último archivo ---------- */
+  const AV_COLS = ["estados", "anexo", "imprevistos", "domiciliaciones", "ordenesPermanentes", "metas", "ingresosExtra", "ingresosPeriodicos", "transferencias", "ninos"];
+  const avAjustes = (d) => { const a = Object.assign({}, d.ajustes || {}); delete a.eventos; return a; };
+  function avTexto(col, x, acc, d) {
+    const P = C.paramsCiclo(d, C.ymDe(C.hoyISO()));
+    const imp = x && C.num(x.importe) ? ` ${eur2(C.num(x.importe))}` : "";
+    const nom = x ? x.concepto || x.descripcion || x.nombre || "" : "";
+    const v = acc === "borrado" ? " borrado" : acc === "cambio" ? " cambiado" : "";
+    const va = acc === "borrado" ? " borrada" : acc === "cambio" ? " cambiada" : "";
+    const conImp = (base, n) => ({ t: `${base}${n ? ": " + n : ""}${acc === "borrado" ? "" : imp}`, ts: `${base}${n ? ": " + n : ""}` });
+    switch (col) {
+      case "estados": { const f = x && x.fecha ? C.fechaCorta(x.fecha) : ""; const s = `Foto de saldos${va}${f ? " del " + f : ""}`; return { t: s, ts: s }; }
+      case "anexo": { const s = acc === "nuevo" ? `Reglas nuevas desde ${C.mesLargo(x.vigenteDesde)}` : `Reglas${va} (desde ${C.mesLargo(x.vigenteDesde)})`; return { t: s, ts: s }; }
+      case "imprevistos": return conImp(`Gasto${v}`, nom);
+      case "ingresosExtra": return conImp(`Ingreso${v}`, nom);
+      case "ingresosPeriodicos": return conImp(`Ingreso periódico${v}`, nom);
+      case "domiciliaciones": return conImp(`Recibo${v}`, nom);
+      case "metas": return conImp(`Meta${va}`, nom);
+      case "ninos": { const s = `Cuenta de ${nom || "un niño"}${va}`; return { t: s, ts: s }; }
+      case "ordenesPermanentes": { const s = `Transferencia automática${va}`; return { t: s, ts: s }; }
+      case "transferencias": {
+        const ruta = x && x.origen && x.destino ? `${C.nombreCuentaT(x.origen, P, d)} → ${C.nombreCuentaT(x.destino, P, d)}` : "";
+        return conImp(`Transferencia${va}`, x && x.concepto ? x.concepto : ruta);
+      }
+      default: return { t: "Cambio", ts: "Cambio" };
+    }
+  }
+  /** Diferencias entre el último archivo (antes) y los datos de ahora: lo que ha hecho este móvil */
+  function avDiferencias(antes, ahora) {
+    const out = [];
+    const borrAntes = new Set(antes.borrados || []);
+    AV_COLS.forEach((col) => {
+      const m = new Map((antes[col] || []).map((x) => [x.id, x]));
+      (ahora[col] || []).forEach((x) => {
+        const p = m.get(x.id);
+        if (!p) { if (!borrAntes.has(x.id)) out.push(Object.assign({ col, id: x.id, ge: x.guardadoEn || "", acc: "nuevo" }, avTexto(col, x, "nuevo", ahora))); }
+        else if (JSON.stringify(p) !== JSON.stringify(x)) out.push(Object.assign({ col, id: x.id, ge: x.guardadoEn || "", acc: "cambio" }, avTexto(col, x, "cambio", ahora)));
+      });
+      (ahora.borrados || []).forEach((id) => { if (!borrAntes.has(id) && m.has(id)) out.push(Object.assign({ col, id, ge: "", acc: "borrado" }, avTexto(col, m.get(id), "borrado", antes))); });
+    });
+    const a0 = avAjustes(antes), a1 = avAjustes(ahora);
+    const claves = Array.from(new Set([...Object.keys(a0), ...Object.keys(a1)])).filter((k) => JSON.stringify(a0[k]) !== JSON.stringify(a1[k]));
+    // los ajustes se comprueban uno a uno, pero en los avisos cuentan como un único cambio (solo el primero lleva texto)
+    claves.forEach((k, i) => out.push({ col: "ajustes", id: k, ge: "", acc: "cambio", h: C.hash(JSON.stringify(a1[k] === undefined ? null : a1[k])), t: i ? "" : "Ajustes cambiados", ts: i ? "" : "Ajustes cambiados" }));
+    return out;
+  }
+  /** ¿Este cambio ya está en los datos de este móvil? */
+  function avTiene(d, c) {
+    const borr = new Set(d.borrados || []);
+    if (c.acc === "borrado") return borr.has(c.id);
+    if (c.col === "ajustes") { const a = avAjustes(d); return C.hash(JSON.stringify(a[c.id] === undefined ? null : a[c.id])) === c.h; }
+    const x = (d[c.col] || []).find((y) => y.id === c.id);
+    if (!x) return borr.has(c.id); // si después se borró, también cuenta como cargado
+    return (x.guardadoEn || "") >= (c.ge || "");
+  }
+  const avDatosReales = () => (S.modo === "real" ? datosCompletos() : leerSlot0("real"));
+
+  /* ---------- al guardar la copia: avisar al otro ---------- */
+  function avAlGuardarCopia() {
+    const cfg = avCfg();
+    if (!cfg || S.modo !== "real") return;
+    const snap = LS.get(K.snap);
+    if (!snap) return;
+    let antes;
+    try { antes = C.normalizar(snap).datos; } catch (e) { return; }
+    const cambios = avDiferencias(antes, datosCompletos());
+    if (!cambios.length) return;
+    const cola = avCola();
+    cola.push({ id: avIdNuevo("env_"), archivo: C.nowISO(), cambios });
+    LS.set(AV_K.cola, JSON.stringify(cola.slice(-20)));
+    avVaciarCola();
+  }
+  function avCola() { try { const x = JSON.parse(LS.get(AV_K.cola) || "[]"); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+  async function avVaciarCola() {
+    const cfg = avCfg();
+    if (!cfg || AV.enviando) return;
+    AV.enviando = true;
+    try {
+      let cola = avCola();
+      while (cola.length) {
+        const env = cola[0];
+        try { await avApi("envio", { id: cfg.id, envio: env }); }
+        catch (e) { if (avSinAlta(e)) return; if (e.status === 400) { /* envío mal formado: se descarta */ } else break; }
+        cola = avCola().filter((x) => x.id !== env.id);
+        LS.set(AV_K.cola, JSON.stringify(cola));
+      }
+      avRefrescar(true);
+    } finally { AV.enviando = false; }
+  }
+
+  /* ---------- lo que falta por cargar del otro ---------- */
+  async function avRefrescar(forzar) {
+    const cfg = avCfg();
+    if (!cfg || !navigator.onLine) { avComprobar(); return; }
+    if (!forzar && Date.now() - AV.ultimo < 20000) return;
+    AV.ultimo = Date.now();
+    try {
+      AV.estado = await avApi(`estado?id=${encodeURIComponent(cfg.id)}`);
+      LS.set(AV_K.estado, JSON.stringify(AV.estado));
+    } catch (e) { if (avSinAlta(e)) return; }
+    avComprobar(true);
+  }
+  /** Mira qué envíos del otro ya están en los datos de este móvil: esos se confirman solos */
+  function avComprobar(pintar) {
+    if (!AV.estado) { try { AV.estado = JSON.parse(LS.get(AV_K.estado) || "null"); } catch (e) { AV.estado = null; } }
+    if (!AV.estado || !avCfg()) { AV.faltan = []; avInsignia(); return; }
+    const d = avDatosReales();
+    const antes = AV.faltan.map((e) => e.id).join();
+    const listos = [];
+    AV.faltan = (AV.estado.pendientes || []).filter((e) => {
+      const ok = (e.cambios || []).every((c) => avTiene(d, c));
+      if (ok) listos.push(e.id);
+      return !ok;
+    });
+    if (listos.length) {
+      AV.estado.pendientes = AV.faltan.slice();
+      LS.set(AV_K.estado, JSON.stringify(AV.estado));
+      avApi("confirmar", { id: avCfg().id, envios: listos }).catch(() => {});
+    }
+    avInsignia();
+    const escribiendo = doc.activeElement && doc.activeElement.closest && doc.activeElement.closest("#view input, #view select, #view textarea");
+    if ((pintar || listos.length || antes !== AV.faltan.map((e) => e.id).join()) && (S.ruta === "hoy" || S.ruta === "ajustes") && !escribiendo) render();
+  }
+  const avVisibles = (e) => (e.cambios || []).filter((c) => c.t);
+  const avNumFaltan = () => AV.faltan.reduce((a, e) => a + avVisibles(e).length, 0);
+  const avDia = (iso) => C.hoyISO(new Date(iso));
+  function avInsignia() {
+    try {
+      const n = avNumFaltan();
+      if (n && navigator.setAppBadge) navigator.setAppBadge(n).catch(() => {});
+      else if (!n && navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {});
+    } catch (e) { /* sin insignia */ }
+  }
+  /** Antes de guardar una copia: si faltan cambios del otro, avisar (al sustituir el archivo de iCloud se perderían) */
+  function avFrenar(seguir) {
+    if (!avCfg() || !AV.faltan.length) return false;
+    const quien = Array.from(new Set(AV.faltan.map((e) => e.nombre || avNombre(e.autor)))).join(" y ");
+    S.avSeguir = seguir;
+    abrirSheet({
+      titulo: "Te faltan cambios",
+      cuerpo: `<p class="callout warn"><b>${esc(quien)} ha guardado ${avNumFaltan()} ${plural(avNumFaltan(), "cambio", "cambios")} que aún no tienes.</b> Si guardas ahora y sustituyes el archivo de iCloud, se perderán.</p>
+        <p class="sub">Abre primero el archivo de iCloud: la app junta sus cambios con los tuyos y luego guardas la copia.</p>
+        <div class="stack-m"><label class="btn primary">${ico("upload")}Abrir el archivo de iCloud<input type="file" accept=".json,application/json,text/plain" data-file-rapido class="hidden"></label>
+        <button type="button" class="btn" data-act="av-seguir" data-2step="Sí, guardar sin sus cambios">Guardar igualmente</button></div>`,
+      onClose: () => (S.avSeguir = null),
+    });
+    return true;
+  }
+
+  /* ---------- agenda para los avisos programados ---------- */
+  function avAgenda() {
+    const d = S.datos;
+    const A = S.A;
+    const hoy = C.hoyISO();
+    const hasta = (() => { const x = new Date(hoy + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + 62); return x.toISOString().slice(0, 10); })();
+    const mes0 = C.ymDe(hoy);
+    const dom = [], pasos = [];
+    let cal = null;
+    try { cal = calendarioMes(); } catch (e) { cal = null; }
+    for (let i = 0; i < 3; i++) {
+      const ym = C.addMonths(mes0, i);
+      const P = C.paramsCiclo(d, ym);
+      C.recibosMes(d, ym).forEach((x) => {
+        const fecha = `${ym}-${String(x.dia).padStart(2, "0")}`;
+        if (fecha < hoy || fecha > hasta) return;
+        const cuenta = (C.nombreOperativa(x.cuenta, P) || "").replace("Santander ", "");
+        const nom = x.concepto || "Recibo";
+        dom.push({ fecha, texto: `${nom} ${x.importeTipo === "aproximado" ? "~" : ""}${eur(x.importe)} (${cuenta})`, textoSin: `${nom} (${cuenta})` });
+      });
+      const det = (k) => { const it = cal && cal.CM === ym ? cal.items.find((y) => y.k === k) : null; return it && it.s ? it.s : ""; };
+      const lista = A.ordenesComun
+        ? [[2, "cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], [3, "la Común manda el ahorro", "Una transferencia a Revolut y otra a Trade Republic."], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]]
+        : [[3, "salen las transferencias automáticas", "Lo hace el banco: solo comprueba que ha salido bien."], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]];
+      lista.forEach(([k, t, gen]) => {
+        const fecha = `${ym}-0${k}`;
+        if (fecha >= hoy && fecha <= hasta) pasos.push({ fecha, texto: t, detalle: det(k) || gen });
+      });
+    }
+    const registrados = Array.from(new Set(d.estados.filter((e) => e.tipo !== "plan").map((e) => C.mesBaseDeFecha(e.fecha)))).sort().slice(-6);
+    return { dom, pasos, registrados };
+  }
+  async function avSubirAgenda(forzar) {
+    const cfg = avCfg();
+    if (!cfg || S.modo !== "real" || enViaje() || S.A.vacio || !navigator.onLine) return;
+    let ag;
+    try { ag = avAgenda(); } catch (e) { return; }
+    const firma = C.hash(JSON.stringify(ag));
+    let prev = {};
+    try { prev = JSON.parse(LS.get(AV_K.agenda) || "{}"); } catch (e) { prev = {}; }
+    if (!forzar && prev.f === firma && Date.now() - (prev.t || 0) < 12 * 3600 * 1000) return;
+    try {
+      await avApi("agenda", Object.assign({ id: cfg.id }, ag));
+      LS.set(AV_K.agenda, JSON.stringify({ f: firma, t: Date.now() }));
+    } catch (e) { avSinAlta(e); }
+  }
+  /** Después de cada guardado de datos (lo llama persistir) */
+  function avTrasGuardar() {
+    if (!avCfg()) return;
+    avComprobar();
+    clearTimeout(AV.tAgenda);
+    AV.tAgenda = setTimeout(() => avSubirAgenda(), 3000);
+  }
+
+  /* ---------- alta, preferencias y baja ---------- */
+  async function avSuscripcion(clave) {
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    const nueva = deB64u(clave);
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const k = new Uint8Array(sub.options.applicationServerKey);
+      if (k.length !== nueva.length || k.some((b, i) => b !== nueva[i])) { await sub.unsubscribe(); sub = null; }
+    }
+    return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: nueva });
+  }
+  async function avActivar() {
+    const B = AV.borrador;
+    const codigo = String(B.codigo || "").trim();
+    if (!B.persona) { toast("Elige quién eres en este móvil"); return; }
+    if (!codigo) { toast("Escribe el código de familia"); return; }
+    if (AV.ocupado) return;
+    AV.ocupado = true;
+    try {
+      // el permiso se pide lo primero, todavía dentro del toque (iOS lo exige)
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted") { toast(perm === "denied" ? "Notificaciones bloqueadas: actívalas en Ajustes del iPhone › Notificaciones" : "Sin permiso para avisar"); return; }
+      const { clave } = await avApi("clave", undefined, codigo);
+      const sub = await avSuscripcion(clave);
+      const prev = avCfg();
+      const cfg = { id: (prev && prev.id) || avIdNuevo("m"), persona: B.persona, codigo, prefs: Object.assign({}, AV_PREFS, prev && prev.prefs), alta: C.nowISO() };
+      await avApi("alta", { id: cfg.id, persona: cfg.persona, nombre: avNombre(cfg.persona), sub: sub.toJSON(), prefs: cfg.prefs }, codigo);
+      avGuardarCfg(cfg);
+      AV.borrador = { persona: "", codigo: "" };
+      toast("Avisos activados: te llega uno de prueba");
+      avApi("prueba", { id: cfg.id }).catch(() => {});
+      avSubirAgenda(true);
+      avRefrescar(true);
+      render();
+    } catch (e) {
+      toast(e.status === 401 ? "El código de familia no es correcto" : e.status === 503 ? "Faltan las claves de los avisos en Netlify" : `No se han podido activar: ${e.message}`);
+    } finally { AV.ocupado = false; }
+  }
+  function avCambiarPref(k, v) {
+    const cfg = avCfg();
+    if (!cfg) return;
+    cfg.prefs = Object.assign({}, AV_PREFS, cfg.prefs, { [k]: v });
+    avGuardarCfg(cfg);
+    clearTimeout(AV.tPrefs);
+    AV.tPrefs = setTimeout(() => avApi("prefs", { id: cfg.id, prefs: cfg.prefs, nombre: avNombre(cfg.persona) }).then(() => toast("Guardado")).catch((e) => { if (!avSinAlta(e)) toast("No se ha podido guardar en el servidor"); }), 600);
+  }
+  async function avDesactivar() {
+    const cfg = avCfg();
+    if (!cfg) return;
+    try { await avApi("baja", { id: cfg.id }); } catch (e) { /* aunque falle, se quita de este móvil */ }
+    try { const reg = await navigator.serviceWorker.ready; const s = await reg.pushManager.getSubscription(); if (s) await s.unsubscribe(); } catch (e) { /* sin suscripción */ }
+    LS.del(AV_K.cfg); LS.del(AV_K.estado); LS.del(AV_K.agenda); LS.del(AV_K.cola);
+    AV.estado = null; AV.faltan = [];
+    avInsignia();
+    toast("Avisos desactivados en este móvil");
+    render();
+  }
+
+  /* ---------- pantallas ---------- */
+  /** Aviso en Hoy: cambios del otro que aún no tienes, y si el otro ya tiene los tuyos */
+  function avHoyHTML() {
+    const cfg = avCfg();
+    if (!cfg) return "";
+    let out = "";
+    if (AV.faltan.length) {
+      const quien = Array.from(new Set(AV.faltan.map((e) => e.nombre || avNombre(e.autor)))).join(" y ");
+      const todos = AV.faltan.flatMap(avVisibles);
+      const lineas = todos.slice(0, 5).map((c) => `<li>${esc(c.t)}</li>`).join("") + (todos.length > 5 ? `<li>y ${todos.length - 5} más</li>` : "");
+      const cuando = AV.faltan[AV.faltan.length - 1].fecha;
+      out += `<section class="card av-pend"><p class="kicker">Pendiente de actualizar</p><h2 class="h2">Te ${plural(todos.length, "falta", "faltan")} ${todos.length} ${plural(todos.length, "cambio", "cambios")} de ${esc(quien)}</h2>
+        <p class="sub">Guardados el ${esc(C.fechaCorta(avDia(cuando)))} a las ${esc(new Date(cuando).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }))}. Abre el archivo de iCloud para tenerlos; el aviso se quita solo.</p>
+        <ul class="av-lista">${lineas}</ul>
+        <div class="btn-row"><label class="btn primary">${ico("upload")}Abrir el archivo de iCloud<input type="file" accept=".json,application/json,text/plain" data-file-rapido class="hidden"></label>
+        <button type="button" class="btn small ghost" data-act="av-ya" data-2step="Sí, ya los tengo">Ya los tengo</button></div></section>`;
+    }
+    const mio = AV.estado && AV.estado.otroActivo && (AV.estado.mios || [])[0];
+    if (mio && !(mio.visto || {})[avOtro(cfg.persona)] && Date.now() - new Date(mio.fecha).getTime() < 14 * 864e5) {
+      out += `<p class="note av-mio">${ico("info")}<span>${esc(avNombre(avOtro(cfg.persona)))} todavía no ha cargado tus cambios del ${esc(C.fechaCorta(avDia(mio.fecha)))}. ¿Has sustituido el archivo de iCloud?</span></p>`;
+    }
+    return out;
+  }
+  function cardAvisos() {
+    const N = S.A.nombres;
+    const cab = cardHead("Avisos en el móvil", "Recibos de mañana, pasos del mes, foto de saldos y cambios del otro");
+    if (!avPosible()) return `<section class="card">${cab}<p class="sub">${enMarco() || window.claude ? "Aquí (artifact) no se puede. Actívalos en la app instalada desde Netlify." : "Este navegador no permite avisos."}</p></section>`;
+    if (!avSoportado()) return `<section class="card">${cab}<p class="sub">${avIOS() && !avInstalada() ? "En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: Compartir › Añadir a pantalla de inicio, y ábrela desde ese icono." : "Este navegador no permite avisos."}</p></section>`;
+    const cfg = avCfg();
+    const denegado = Notification.permission === "denied";
+    if (!cfg) {
+      const B = AV.borrador;
+      return `<section class="card">${cab}
+        ${denegado ? `<p class="callout warn">Las notificaciones están bloqueadas para esta app. Actívalas en Ajustes del iPhone › Notificaciones y vuelve aquí.</p>` : ""}
+        <div class="stack-m"><div class="field"><span class="lbl">¿Quién eres en este móvil?</span><div class="seg block" role="group" aria-label="Quién eres"><button type="button" data-act="av-persona" data-v="A" aria-pressed="${B.persona === "A"}">${esc(N.A)}</button><button type="button" data-act="av-persona" data-v="B" aria-pressed="${B.persona === "B"}">${esc(N.B)}</button></div></div>
+        <div class="field"><label for="av-codigo">Código de familia</label><input id="av-codigo" class="input" data-av-codigo value="${esc(B.codigo)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="El mismo en los dos móviles"></div>
+        <button type="button" class="btn primary" data-act="av-activar"${AV.ocupado ? " disabled" : ""}>${ico("check")}Activar avisos</button></div>
+        <p class="note" style="margin-top:10px">${ico("info")}<span>Se activan en cada móvil por separado. Si borras el icono de la app, hay que volver a activarlos.</span></p></section>`;
+    }
+    const p = Object.assign({}, AV_PREFS, cfg.prefs);
+    const sw = (k, t, s) => `<label class="ia-sw av-sw"><input type="checkbox" data-av-pref="${k}" ${p[k] ? "checked" : ""}><span class="ia-sw-t"></span><span>${t}<small>${s}</small></span></label>`;
+    const horas = (k, desde, hasta) => `<select class="input" data-av-hora="${k}">${Array.from({ length: hasta - desde + 1 }, (_, i) => desde + i).map((h) => `<option value="${h}"${p[k] === h ? " selected" : ""}>${h}:00</option>`).join("")}</select>`;
+    const otro = avOtro(cfg.persona);
+    const mio = AV.estado && (AV.estado.mios || [])[0];
+    const estadoMio = mio ? `<p class="sub">Tu último envío: ${mio.n} ${plural(mio.n, "cambio", "cambios")} el ${esc(C.fechaCorta(avDia(mio.fecha)))}. ${(mio.visto || {})[otro] ? `${esc(avNombre(otro))} ya los tiene ✓` : `${esc(avNombre(otro))} todavía no los ha cargado.`}</p>` : "";
+    const otroSin = AV.estado && !AV.estado.otroActivo ? `<p class="note">${ico("info")}<span>${esc(avNombre(otro))} aún no ha activado los avisos en su móvil.</span></p>` : "";
+    const cola = avCola().length ? `<p class="note warn">${ico("alert")}<span>Hay ${avCola().length} ${plural(avCola().length, "envío", "envíos")} sin mandar (sin conexión). Se mandarán solos.</span></p>` : "";
+    return `<section class="card">${cab}
+      <p class="sub">Activados en este móvil para <b>${esc(avNombre(cfg.persona))}</b>.</p>
+      ${denegado ? `<p class="callout warn">Las notificaciones están bloqueadas: actívalas en Ajustes del iPhone › Notificaciones.</p>` : ""}
+      <div class="av-prefs">
+        ${sw("dom", "Recibos de mañana", "La víspera, con el importe y la cuenta")}
+        ${sw("pasos", "Pasos del mes", A_ORD() ? "Días 2, 3 y 4: órdenes y reparto del ahorro" : "Días 3 y 4: órdenes y reparto del ahorro")}
+        ${sw("registro", "Foto de saldos", "El día 5, y los días 7 y 10 si nadie la ha hecho")}
+        ${sw("cambios", "Cambios del otro", `Cuando ${esc(avNombre(otro))} guarda la copia con cambios`)}
+        ${sw("recordar", "Recordar cambios sin cargar", "A la mañana siguiente, una vez")}
+        ${sw("sinImportes", "Ocultar importes", "Para que no se vean en la pantalla bloqueada")}
+      </div>
+      <div class="form-grid two" style="margin-top:12px"><div class="field"><label>Avisos de la mañana</label>${horas("horaManana", 6, 13)}</div><div class="field"><label>Recibos de mañana</label>${horas("horaTarde", 17, 23)}</div></div>
+      ${estadoMio}${otroSin}${cola}
+      <div class="btn-row" style="margin-top:12px"><button type="button" class="btn" data-act="av-prueba">Enviar aviso de prueba</button><button type="button" class="btn ghost" data-act="av-baja" data-2step="Sí, desactivar">Desactivar en este móvil</button></div></section>`;
+  }
+  const A_ORD = () => !!(S.A && S.A.ordenesComun);
+
+  function avIniciar() {
+    if (!avPosible()) return;
+    if (avCfg()) { avComprobar(); avVaciarCola(); avRefrescar(true); setTimeout(() => avSubirAgenda(), 1500); }
+    doc.addEventListener("visibilitychange", () => { if (doc.visibilityState === "visible" && avCfg()) { avRefrescar(); avVaciarCola(); } });
+    window.addEventListener("online", () => { if (avCfg()) { avVaciarCola(); avRefrescar(true); } });
+    try { navigator.serviceWorker.addEventListener("message", (ev) => { if (ev.data && ev.data.tipo === "aviso" && avCfg()) avRefrescar(true); }); } catch (e) { /* sin service worker */ }
+    doc.addEventListener("input", (ev) => { const t = ev.target; if (t.hasAttribute && t.hasAttribute("data-av-codigo")) AV.borrador.codigo = t.value; });
+    doc.addEventListener("change", (ev) => {
+      const t = ev.target;
+      if (!t.hasAttribute) return;
+      if (t.hasAttribute("data-av-pref")) avCambiarPref(t.getAttribute("data-av-pref"), !!t.checked);
+      else if (t.hasAttribute("data-av-hora")) avCambiarPref(t.getAttribute("data-av-hora"), Number(t.value));
+    });
+  }
+
   if (NUEVO) {
     Object.assign(RUTAS, {
       hoy: { t: "Hoy", f: () => vHoy() },
@@ -4856,6 +5235,18 @@
       desbloquear: () => desbloquear(),
       "bloq-activar": () => activarBloqueo(),
       "bloq-quitar": () => quitarBloqueo(),
+      "av-persona": (el) => { AV.borrador.persona = el.getAttribute("data-v"); render(); },
+      "av-activar": () => avActivar(),
+      "av-prueba": () => { const c = avCfg(); if (c) avApi("prueba", { id: c.id }).then(() => toast("Aviso de prueba enviado")).catch((e) => { if (!avSinAlta(e)) toast(`No se ha podido enviar: ${e.message}`); }); },
+      "av-baja": (el) => { if (armar(el)) avDesactivar(); },
+      "av-ya": (el) => {
+        if (!armar(el)) return;
+        const c = avCfg(), ids = AV.faltan.map((e) => e.id);
+        if (c && ids.length) avApi("confirmar", { id: c.id, envios: ids }).catch(() => {});
+        if (AV.estado) { AV.estado.pendientes = []; LS.set(AV_K.estado, JSON.stringify(AV.estado)); }
+        AV.faltan = []; avInsignia(); render();
+      },
+      "av-seguir": (el) => { if (!armar(el)) return; const f = S.avSeguir; S.avSeguir = null; cerrarSheet(true); if (f) f(); },
     });
   }
 
@@ -4876,7 +5267,8 @@
   S.ruta = rutaHash();
   pintarShell();
   render();
+  if (NUEVO) avIniciar();
   if (NUEVO && !LS.get("sff4.bienvenida") && !bloqueoGuardado()) setTimeout(() => abrirBienvenida(0), 400);
   if (!iniciarDescargas()) window.addEventListener("load", () => { if (!iniciarDescargas()) setTimeout(iniciarDescargas, 1500); }, { once: true });
-  window.SFFApp = { S, C, ir, recalcular, render };
+  window.SFFApp = { S, C, ir, recalcular, render, cambiar };
 }

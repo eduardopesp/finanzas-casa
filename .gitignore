@@ -13,3 +13,4 @@ secretos*.txt
 # capturas de las pruebas
 capturas/
 *.png.tmp
+shots/

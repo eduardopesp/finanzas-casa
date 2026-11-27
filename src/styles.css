@@ -939,3 +939,15 @@ body.bloqueada .app, body.bloqueada #sheet-root, body.bloqueada .toast { visibil
 .bloq-err { color: var(--warn); font-size: 14px; margin: 4px 0 0; }
 .bloq-ayuda { margin-top: 14px; text-align: left; font-size: 14px; color: var(--ink-2); }
 .bloq-ayuda summary { cursor: pointer; text-align: center; color: var(--ink-3); font-weight: 600; }
+
+/* ---------- avisos en el móvil (diseño sencillo) ---------- */
+.av-prefs { display: grid; gap: 4px; margin-top: 10px; }
+.av-sw { display: flex; align-items: flex-start; padding: 8px 2px; }
+.av-sw > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.av-sw small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
+.av-sw .ia-sw-t { margin-top: 1px; }
+.av-pend { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn) 7%, var(--card)); }
+.av-pend .kicker { color: var(--warn); }
+.av-lista { margin: 10px 0 12px; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.av-pend .btn-row { align-items: center; }
+.av-mio { margin: 0; }

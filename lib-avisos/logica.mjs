@@ -55,7 +55,9 @@ async function envios(st) {
 }
 /** Cambios de otros que esta persona aún no tiene cargados */
 const pendientesDe = (lista, persona) => lista.filter((e) => e.autor !== persona && !(e.visto && e.visto[persona]));
-const numPendientes = (lista, persona) => pendientesDe(lista, persona).reduce((a, e) => a + (e.cambios || []).length, 0);
+// los cambios sin texto (ajustes después del primero) se comprueban pero no se cuentan
+const visibles = (e) => (e.cambios || []).filter((c) => c.t);
+const numPendientes = (lista, persona) => pendientesDe(lista, persona).reduce((a, e) => a + visibles(e).length, 0);
 
 /** Manda un aviso; si el móvil ya no existe (desinstalado, permiso quitado), lo borra */
 async function mandar(deps, d, payload) {
@@ -127,7 +129,7 @@ export async function manejarApi(req, deps) {
   }
   if (ruta === "envio") {
     const e = b.envio || {};
-    const cambios = (Array.isArray(e.cambios) ? e.cambios : []).slice(0, MAX_CAMBIOS).map((c) => ({ col: txt(c.col, 30), id: txt(c.id, 80), ge: txt(c.ge, 40), acc: ["nuevo", "cambio", "borrado"].includes(c.acc) ? c.acc : "cambio", h: txt(c.h, 40), t: txt(c.t), ts: txt(c.ts || c.t) }));
+    const cambios = (Array.isArray(e.cambios) ? e.cambios : []).slice(0, MAX_CAMBIOS).map((c) => ({ col: txt(c.col, 30), id: txt(c.id, 80), ge: txt(c.ge, 40), acc: ["nuevo", "cambio", "borrado"].includes(c.acc) ? c.acc : "cambio", h: txt(c.h, 40), t: txt(c.t), ts: txt(c.t ? c.ts || c.t : "") }));
     if (!okId(e.id) || !cambios.length) return { status: 400, json: { error: "Envío vacío" } };
     if (await st.get(`envio/${e.id}`)) return { status: 200, json: { ok: true, repetido: true } };
     const env1 = { id: e.id, autor: d.persona, nombre: d.nombre, fecha: ahora, archivo: txt(e.archivo, 40), cambios, visto: {}, recordado: {} };
@@ -137,17 +139,18 @@ export async function manejarApi(req, deps) {
     let enviados = 0;
     for (const x of otros) {
       const sin = limpiarPrefs(x.prefs).sinImportes;
-      const lineas = cambios.slice(0, 3).map((c) => (sin ? c.ts : c.t));
-      const resto = cambios.length - lineas.length;
+      const vis = visibles(env1);
+      const lineas = vis.slice(0, 3).map((c) => (sin ? c.ts : c.t));
+      const resto = vis.length - lineas.length;
       const body = lineas.join(" · ") + (resto > 0 ? ` · y ${plural(resto, "cambio más", "cambios más")}` : "") + ". Abre el archivo de iCloud para tenerlos.";
-      if (await mandar(deps, x, { title: `${d.nombre || "Alguien"} ha guardado ${plural(cambios.length, "cambio", "cambios")}`, body, tag: "cambios", url: "./#hoy", badge: numPendientes(lista, x.persona) })) enviados++;
+      if (await mandar(deps, x, { title: `${d.nombre || "Alguien"} ha guardado ${plural(visibles(env1).length, "cambio", "cambios")}`, body, tag: "cambios", url: "./#hoy", badge: numPendientes(lista, x.persona) })) enviados++;
     }
     return { status: 200, json: { ok: true, avisados: enviados } };
   }
   if (ruta === "estado") {
     const lista = await envios(st);
     const pend = pendientesDe(lista, d.persona).slice(-30);
-    const mios = lista.filter((e) => e.autor === d.persona).slice(-5).reverse().map((e) => ({ id: e.id, fecha: e.fecha, n: e.cambios.length, visto: e.visto || {} }));
+    const mios = lista.filter((e) => e.autor === d.persona).slice(-5).reverse().map((e) => ({ id: e.id, fecha: e.fecha, n: visibles(e).length, visto: e.visto || {} }));
     const otrosDisp = (await dispositivos(st)).filter((x) => x.persona !== d.persona).length;
     return { status: 200, json: { persona: d.persona, prefs: limpiarPrefs(d.prefs), pendientes: pend, mios, otroActivo: otrosDisp > 0 } };
   }
@@ -205,7 +208,7 @@ export async function tareaHora(deps) {
       if (p.recordar) {
         const viejos = pendientesDe(lista, d.persona).filter((e) => enMadrid(new Date(e.fecha)).dia < dia && !(e.recordado && e.recordado[d.persona]));
         if (viejos.length) {
-          const n = viejos.reduce((a, e) => a + e.cambios.length, 0);
+          const n = viejos.reduce((a, e) => a + visibles(e).length, 0);
           const quien = Array.from(new Set(viejos.map((e) => e.nombre || "el otro"))).join(" y ");
           await enviar(d, "recordar", { title: `Te faltan ${plural(n, "cambio", "cambios")} de ${quien}`, body: "Abre el archivo de iCloud en la app para tenerlos y no pisarlos al guardar.", tag: "cambios", url: "./#hoy" });
           recordarA.add(d.persona);

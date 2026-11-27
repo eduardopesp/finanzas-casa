@@ -52,6 +52,12 @@ La llave está en Ajustes del iPhone → Contraseñas. Si se borró, hay que bor
 **¿El bloqueo protege los datos?**
 Impide que alguien con tu móvil desbloqueado abra la app. Los datos del navegador no se cifran: es una cortina de privacidad, no una caja fuerte.
 
+**¿Por qué no me llegan los avisos en el móvil?**
+Tienen que estar activados en ese móvil (Ajustes → Avisos en el móvil) y la app tiene que estar abierta desde el icono de la pantalla de inicio. Si en Ajustes del iPhone → Notificaciones están bloqueadas, no llegan. Si se borró el icono de la app y se volvió a añadir, hay que activarlos otra vez. Los avisos de cambios solo se mandan al **guardar la copia** (descargar), no con cada cambio, porque hasta entonces el otro no puede tenerlos.
+
+**¿Qué sabe el servidor de los avisos?**
+No tiene el archivo de datos. Solo guarda los recibos y pasos de los próximos dos meses (con su importe), qué meses tienen foto de saldos y un resumen de cada copia guardada (por ejemplo «Gasto: Dentista 80 €»), para avisar al otro y saber si ya lo tiene.
+
 ## Sobre el asistente
 
 **¿El asistente ve mis datos?**
