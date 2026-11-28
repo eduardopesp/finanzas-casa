@@ -55,6 +55,13 @@ Con un uso familiar, cero. Si tu cuenta de Netlify funciona por créditos, cada 
 15 de los 300 gratis del mes (unas 20 publicaciones); conviene juntar cambios antes de subirlos.
 Si se acaban los créditos del plan gratis, el sitio se pausa hasta el mes siguiente.
 
+## Guardado automático cifrado (desde el 28 nov 2026)
+No necesita nada nuevo en Netlify: usa el mismo `FAMILIA_CODIGO` de los avisos. Se publica con el resto
+(función `datos` en `/api/datos/*`, almacén de Blobs `datos`). Después, en la app instalada:
+Ajustes → **Guardado automático** → Empezar en el móvil con los datos al día → guardar la hoja de
+recuperación → en el otro móvil, «Unirme con la llave del otro».
+
 ## Comprobar que funciona
 - Netlify → **Logs › Functions**: `avisos` (peticiones de la app) y `avisos-hora` (cada hora).
 - Netlify → **Blobs** → almacén `avisos`: móviles dados de alta (`disp/…`), agenda, envíos.
+- Netlify → **Logs › Functions** → `datos` y **Blobs** → almacén `datos`: `llave` (solo una huella), `actual` y `hist/…` (texto cifrado).

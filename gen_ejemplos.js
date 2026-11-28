@@ -39,6 +39,8 @@ const mesesEntre = (a, b) => { const out = []; for (let m = a; m <= b; m = C.add
 function simular(sp) {
   const rnd = rng(sp.seed);
   const d = C.vacio();
+  // los intereses de las huchas entran en la historia simulada (proyectarMeses los lee de los ajustes)
+  if (sp.ajustes && sp.ajustes.intereses) d.ajustes.intereses = sp.ajustes.intereses;
   d.guardadoPor = 'Ejemplo';
   d.extra = { ejemplo: true, ejemploId: sp.id };
   const G0 = sp.inicio + '-01T09:00:00.000Z';
@@ -56,7 +58,7 @@ function simular(sp) {
   d.ingresosExtra = (sp.ingresos || []).map((x, i) => Object.assign({ id: `ing_${sp.id}_${i + 1}`, destino: 'fase', movido: true, guardadoEn: (x.fecha || '2026-11-01') + 'T19:00:00.000Z' }, x));
   d.ingresosPeriodicos = (sp.periodicos || []).map((x, i) => Object.assign({ id: `ipe_${sp.id}_${i + 1}`, cadaMeses: 1, primerMes: 1, mejora: false, movidoHasta: '2026-11', guardadoEn: x.desde + '-01T10:00:00.000Z' }, x));
   // cuentas de los niños (Trade Republic) y transferencias puntuales entre cuentas
-  const kids = (sp.ninos || []).map((k) => C.normNino(Object.assign({ entidad: 'Trade Republic' }, k)));
+  const kids = (sp.ninos || []).map((k) => C.normNino(Object.assign({ entidad: (sp.ajustes && sp.ajustes.bancos && sp.ajustes.bancos.metas) || 'Trade Republic' }, k)));
   const trfs = (sp.transf || []).map((x, i) => C.normTransferencia(Object.assign({ id: `trf_${sp.id}_${i + 1}`, guardadoEn: x.fecha + 'T20:00:00.000Z' }, x)));
   const kv = {};
   const reales = (sp.reales || []).map((x, i) => Object.assign({ id: `imp_${sp.id}_r${i + 1}`, tipo: 'real' }, x));
@@ -202,6 +204,7 @@ ESPECS.push({
     { fecha: '2026-11-12', origen: 'comun', destino: 'fondoObjetivos', importe: 100, concepto: 'Ahorro extra para la boda' },
   ],
   notas: { '2026-08': 'Ya estamos en el piso nuevo' },
+  ajustes: { bancos: { diario: 'BBVA', colchones: 'N26', metas: 'MyInvestor' }, intereses: { fondoEmergencia: 2, fondoObjetivos: 2 } },
 });
 
 // 3. Tres años, a punto de comprar casa: meta protegida y ventas hechas
@@ -257,7 +260,7 @@ ESPECS.push({
     { fecha: '2026-09-30', origen: 'fondoObjetivos', destino: 'comun', importe: 250, concepto: 'Seguro del coche y gastos de la mudanza' },
     { fecha: '2026-11-10', origen: 'comun', destino: 'fondoEmergencia', importe: 150, concepto: 'Sobraba en la Común' },
   ],
-  ajustes: { techoObjetivos: 15000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 } },
+  ajustes: { techoObjetivos: 15000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 }, bancos: { diario: 'ING', colchones: 'Revolut', metas: 'MyInvestor' }, intereses: { fondoEmergencia: 2, fondoObjetivos: 2 }, inversionTitular: 'AB' },
   notas: { '2024-06': 'Protegemos la entrada del piso: lo de Inversión va a Objetivos', '2025-12': 'Empezamos a vender 350 € al mes del fondo' },
 });
 
@@ -317,7 +320,7 @@ ESPECS.push({
     { fecha: '2026-03-12', origen: 'fondoEmergencia', destino: 'comun', importe: 250, concepto: 'Revisión del coche y seguro' },
     { fecha: '2026-10-14', origen: 'personalA', destino: 'personalB', importe: 80, concepto: 'Nuria le pasa para sus gastos' },
   ],
-  ajustes: { techoObjetivos: 20000, escenarioInversion: { perfil: 'mixto', rentabilidad: 4, volatilidad: 9 } },
+  ajustes: { techoObjetivos: 20000, escenarioInversion: { perfil: 'mixto', rentabilidad: 4, volatilidad: 9 }, bancos: { diario: 'Ibercaja', colchones: 'Revolut', metas: 'Indexa Capital' }, intereses: { fondoEmergencia: 1.75 }, inversionTitular: 'A' },
   notas: { '2024-09': 'Empieza el comedor escolar' },
 });
 
@@ -400,7 +403,7 @@ ESPECS.push({
     { fecha: '2026-09-18', origen: 'fondoObjetivos', destino: 'comun', importe: 400, concepto: 'Guardería: matrícula y material' },
     { fecha: '2026-11-14', origen: 'personalB', destino: 'comun', importe: 60, concepto: 'Para la compra del mes' },
   ],
-  ajustes: { techoObjetivos: 15000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 } },
+  ajustes: { techoObjetivos: 15000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 }, bancos: { diario: 'Sabadell', colchones: 'Trade Republic', metas: 'Trade Republic' }, intereses: { fondoPersonalMiembroA: 2, fondoPersonalMiembroB: 2, fondoEmergencia: 2, fondoObjetivos: 2 }, inversionTitular: 'AB' },
   notas: { '2020-04': 'Confinamiento: la bolsa ha caído', '2023-06': 'Ya vivimos en la casa nueva', '2025-05': 'Ha nacido Martina', '2026-11': 'Lo de la trona sigue en la Común' },
 });
 
@@ -453,7 +456,7 @@ ESPECS.push({
     { fecha: '2026-09-14', origen: 'fondoEmergencia', destino: 'fondoObjetivos', importe: 1000, concepto: 'Emergencia ya sobrada: a la reforma' },
     { fecha: '2026-10-08', origen: 'fondoObjetivos', destino: 'comun', importe: 300, concepto: 'Luis cobró tarde este mes' },
   ],
-  ajustes: { techoObjetivos: null },
+  ajustes: { techoObjetivos: null, bancos: { diario: 'CaixaBank', colchones: 'Openbank', metas: 'Openbank' }, intereses: { fondoEmergencia: 1.5, fondoObjetivos: 1.5 } },
 });
 
 /* ===================== Generar ===================== */

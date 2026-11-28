@@ -40,6 +40,9 @@ Se pierden los datos de ese navegador. Por eso hay que guardar la copia en iClou
 **¿Qué significa «Copia pendiente»?**
 Hay cambios que todavía no están en ningún archivo descargado. Pulsad el botón para descargar la copia y guardadla en iCloud.
 
+**¿Hay guardado automático entre móviles?**
+Solo en el diseño sencillo (la app instalada «Finanzas+»). En esta versión los datos se pasan con el archivo de iCloud.
+
 **¿Qué son los «borrados (lápidas)»?**
 Marcas de lo que se ha borrado, para que al juntar dos copias no vuelva a aparecer.
 

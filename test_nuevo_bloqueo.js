@@ -16,7 +16,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIR, q.url.split('
   await p.clock.install();
   await p.goto('http://localhost:8765/'); await p.waitForTimeout(800);
   console.log('sin bloqueo: cortina', await p.locator('#bloqueo').count());
-  await p.evaluate(() => window.SFFApp.ir('ajustes')); await p.waitForTimeout(500);
+  await p.evaluate(() => window.SFFApp.ir('aj-bloqueo')); await p.waitForTimeout(500);
   console.log('tarjeta:', (await p.textContent('#bloq-estado')).trim().slice(0, 70));
   await p.click('[data-act="bloq-activar"]'); await p.waitForTimeout(800);
   console.log('activado, guardado:', !!(await p.evaluate(() => localStorage.getItem('sff4.bloqueo'))), '| tarjeta:', (await p.textContent('#bloq-estado')).trim().slice(0, 40));
@@ -40,7 +40,7 @@ const srv = http.createServer((q, r) => { const f = path.join(DIR, q.url.split('
   await p.clock.fastForward(20000);
   await p.evaluate(() => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' }); document.dispatchEvent(new Event('visibilitychange')); });
   console.log('vuelve tras 20 s: cortina', await p.locator('#bloqueo').count());
-  await p.evaluate(() => window.SFFApp.ir('ajustes')); await p.waitForTimeout(500);
+  await p.evaluate(() => window.SFFApp.ir('aj-bloqueo')); await p.waitForTimeout(500);
   await p.click('[data-act="bloq-quitar"]'); await p.waitForTimeout(800);
   console.log('quitado, guardado:', !!(await p.evaluate(() => localStorage.getItem('sff4.bloqueo'))));
   await b.close(); srv.close();

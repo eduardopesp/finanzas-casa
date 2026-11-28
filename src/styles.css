@@ -964,3 +964,46 @@ body.bloqueada .app, body.bloqueada #sheet-root, body.bloqueada .toast { visibil
 .av-noti-c small { flex: none; font-size: 12px; color: var(--ink-3); }
 .av-noti p { margin: 2px 0 0; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
 @media (max-width: 420px) { .av-noti { margin-left: 0; } }
+
+/* ¿Y si…? */
+.ysi-lista .ysi-f + .ysi-f { border-top: 1px solid var(--line); }
+.ysi-f > span:first-child { font-weight: 600; }
+.ysi-f > span:last-child b { font-size: 15px; }
+@media (min-width: 980px) { .ysi-ver { display: none; } }
+
+/* Guardado automático */
+.sy-cam { position: relative; border-radius: 14px; overflow: hidden; background: var(--card-2); min-height: 60px; }
+.sy-cam video { display: block; width: 100%; max-height: 52vh; object-fit: cover; }
+.sy-cam video:not([src]):not([srcObject]) { min-height: 0; }
+.sy-cam .note { margin: 0; padding: 10px 12px; }
+.sy-qr-caja { display: flex; justify-content: center; padding: 6px 0 10px; }
+.sy-qr { width: min(260px, 70vw); height: auto; border-radius: 10px; background: #fff; }
+.sy-letras { font-family: ui-monospace, Menlo, monospace; font-size: 16px; letter-spacing: .04em; line-height: 1.7; text-align: center; margin: 4px 0 10px; word-spacing: .35em; }
+
+/* Ajustes: volver a la lista */
+.aj-volver { margin: 4px auto 12px; }
+.ia-volver { margin: 0 0 10px; }
+
+/* Ingresos y ahorro: desde y hasta */
+.ah-rango { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin: 10px 0 4px; }
+.ah-rango label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 140px; min-width: 0; }
+.ah-rango .input { min-height: 40px; }
+.ah-rango .btn { flex: 0 0 auto; }
+
+.toast.on { pointer-events: auto; cursor: pointer; }
+.toast.corto { padding: 6px 14px; font-size: 13px; border-radius: 12px; min-height: 0; line-height: 1.2; }
+.nv-recibos { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.nv-recibos .nv-fila + .nv-fila { margin-top: 4px; align-items: baseline; }
+
+.gc-f { align-items: flex-start; gap: 10px; }
+.gc-t { flex: 1; min-width: 0; cursor: default; }
+.gc-t[data-act] { cursor: pointer; }
+.gc-s { overflow-wrap: anywhere; }
+.gc-s s { opacity: .65; }
+.gc-s b { font-weight: 800; color: var(--ink); }
+.gc-mas { display: inline-block; margin-top: 2px; font-size: 13px; font-weight: 700; color: var(--accent); }
+.gc-det { display: grid; gap: 2px; }
+.gc-d { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line, rgba(128,128,128,.25)); }
+.gc-dk { color: var(--ink-3); font-size: 14px; }
+.gc-dv { text-align: right; font-size: 14px; overflow-wrap: anywhere; }
+.gc-dv s { opacity: .65; }

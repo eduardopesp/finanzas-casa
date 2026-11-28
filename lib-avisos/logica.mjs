@@ -134,7 +134,8 @@ export async function manejarApi(req, deps) {
     const cambios = (Array.isArray(e.cambios) ? e.cambios : []).slice(0, MAX_CAMBIOS).map((c) => ({ col: txt(c.col, 30), id: txt(c.id, 80), ge: txt(c.ge, 40), acc: ["nuevo", "cambio", "borrado"].includes(c.acc) ? c.acc : "cambio", h: txt(c.h, 40), t: txt(c.t), ts: txt(c.t ? c.ts || c.t : "") }));
     if (!okId(e.id) || !cambios.length) return { status: 400, json: { error: "Envío vacío" } };
     if (await st.get(`envio/${e.id}`)) return { status: 200, json: { ok: true, repetido: true } };
-    const env1 = { id: e.id, autor: d.persona, nombre: d.nombre, fecha: ahora, archivo: txt(e.archivo, 40), cambios, visto: {}, recordado: {} };
+    // sinc: los cambios ya están en el guardado automático; el otro los tiene en cuanto abre la app
+    const env1 = Object.assign({ id: e.id, autor: d.persona, nombre: txt(e.nombre, 40) || d.nombre, fecha: ahora, archivo: txt(e.archivo, 40), cambios, visto: {}, recordado: {} }, e.sinc ? { sinc: true } : {});
     await st.set(`envio/${e.id}`, env1);
     const lista = await envios(st);
     const otros = (await dispositivos(st)).filter((x) => x.persona !== d.persona && limpiarPrefs(x.prefs).cambios);
@@ -144,8 +145,8 @@ export async function manejarApi(req, deps) {
       const vis = visibles(env1);
       const lineas = vis.slice(0, 3).map((c) => (sin ? c.ts : c.t));
       const resto = vis.length - lineas.length;
-      const body = lineas.join(" · ") + (resto > 0 ? ` · y ${plural(resto, "cambio más", "cambios más")}` : "") + ". Abre el archivo de iCloud para tenerlos.";
-      if (await mandar(deps, x, { title: `${d.nombre || "Alguien"} ha guardado ${plural(visibles(env1).length, "cambio", "cambios")}`, body, tag: "cambios", url: "./#hoy", badge: numPendientes(lista, x.persona) })) enviados++;
+      const body = lineas.join(" · ") + (resto > 0 ? ` · y ${plural(resto, "cambio más", "cambios más")}` : "") + (env1.sinc ? ". Ya están guardados: los tendrás al abrir la app." : ". Abre el archivo de iCloud para tenerlos.");
+      if (await mandar(deps, x, { title: `${env1.nombre || "Alguien"} ha guardado ${plural(visibles(env1).length, "cambio", "cambios")}`, body, tag: "cambios", url: "./#hoy", badge: numPendientes(lista, x.persona) })) enviados++;
     }
     return { status: 200, json: { ok: true, avisados: enviados } };
   }
@@ -209,7 +210,8 @@ export async function tareaHora(deps) {
           : { title: `Falta la foto de saldos de ${nm}`, body: "Todavía nadie ha apuntado los saldos de este mes.", tag: "registro", url: "./#mimes" });
       }
       if (p.recordar) {
-        const viejos = pendientesDe(lista, d.persona).filter((e) => enMadrid(new Date(e.fecha)).dia < dia && !(e.recordado && e.recordado[d.persona]));
+        // con el guardado automático no hay nada que cargar a mano: no se recuerda
+        const viejos = pendientesDe(lista, d.persona).filter((e) => !e.sinc && enMadrid(new Date(e.fecha)).dia < dia && !(e.recordado && e.recordado[d.persona]));
         if (viejos.length) {
           const n = viejos.reduce((a, e) => a + visibles(e).length, 0);
           const quien = Array.from(new Set(viejos.map((e) => e.nombre || "el otro"))).join(" y ");
@@ -229,7 +231,7 @@ export async function tareaHora(deps) {
   // el recordatorio de cambios pendientes se manda una sola vez por envío
   for (const persona of recordarA) {
     for (const e of pendientesDe(lista, persona)) {
-      if (e.recordado && e.recordado[persona]) continue;
+      if (e.sinc || (e.recordado && e.recordado[persona])) continue;
       e.recordado = Object.assign({}, e.recordado, { [persona]: dia });
       await st.set(`envio/${e.id}`, e);
     }

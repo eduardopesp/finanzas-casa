@@ -115,7 +115,7 @@ d.imprevistos = [...reales.map((x) => ({ ...x, guardadoEn: x.fecha + 'T20:00:00.
 const oct = d.estados[7];
 const nov = C.ordenesDe(C.paramsCiclo(d, '2026-11'), oct.saldos).mapa;
 d.ordenesPermanentes = Object.entries(nov).map(([k, v]) => ({ id: 'ord_' + k.replace('.', '_'), miembro: k[0], destino: k.slice(2), importe: k === 'B.trInversion' ? v + 5 : v, guardadoEn: '2026-10-30T21:00:00.000Z' }));
-d.ajustes = { mesesAProyectar: 36, margenAproximados: 15, techoObjetivos: 12000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 }, ordenesDesdeComun: true };
+d.ajustes = { mesesAProyectar: 36, margenAproximados: 15, techoObjetivos: 12000, escenarioInversion: { perfil: 'global', rentabilidad: 6, volatilidad: 15 }, ordenesDesdeComun: true, bancos: { diario: 'Santander', colchones: 'Revolut', metas: 'Trade Republic' } };
 // todo por la Común: mismos totales, otro camino
 { const m = C.convertirOrdenesGuardadas(d.ordenesPermanentes, true); if (m) d.ordenesPermanentes = Object.entries(m).map(([k, v]) => ({ id: 'ord_' + k.replace('.', '_'), miembro: k[0], destino: k.slice(2), importe: C.r2(v), guardadoEn: '2026-10-30T21:00:00.000Z' })); }
 const out = C.serializar(d, 'Ejemplo');

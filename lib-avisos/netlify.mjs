@@ -27,3 +27,19 @@ export function depsNetlify() {
   };
   return { store, push, env: e, log: (m) => console.log(m) };
 }
+
+/** Almacén «datos» del guardado automático cifrado, con escrituras condicionadas (ETag) */
+export function depsDatos() {
+  const e = env();
+  let s0 = null;
+  const s = () => (s0 = s0 || getStore({ name: "datos", consistency: "strong" }));
+  const store = {
+    get: (k) => s().get(k, { type: "json" }),
+    set: (k, v) => s().setJSON(k, v),
+    del: (k) => s().delete(k),
+    list: async (prefix) => (await s().list({ prefix })).blobs.map((b) => b.key),
+    getEtag: async (k) => { const r = await s().getWithMetadata(k, { type: "json" }); return r ? { valor: r.data, etag: r.etag } : { valor: null, etag: null }; },
+    setSi: async (k, v, c) => (await s().setJSON(k, v, c && c.nuevo ? { onlyIfNew: true } : { onlyIfMatch: c.etag })).modified,
+  };
+  return { store, env: e };
+}

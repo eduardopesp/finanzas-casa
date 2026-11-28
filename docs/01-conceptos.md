@@ -4,6 +4,8 @@
 
 La app trabaja con dos tipos de cuentas.
 
+Los nombres de banco de esta guía (Santander para el día a día, Revolut para los colchones y la emergencia, Trade Republic para Objetivos e Inversión) son los que trae la app. Cada familia puede poner los suyos en Configuración → «Bancos, intereses e impuestos», y la app los usa en todas las pantallas.
+
 ### Cuentas del día a día (Santander)
 
 Se llaman «operativas» o «cuentas del día a día». Son tres:
@@ -86,7 +88,7 @@ Hitos que muestra la app: «Fondos personales completos», «Fondo de emergencia
 Las fechas del mes son siempre las mismas:
 - **Final del mes anterior (o día 1)**: llega la nómina. La nómina del mes M llega a finales de M−1.
 - **Día 2** (solo en el modo «Todo por la Común»): cada uno pasa a la Santander Común todo lo que le toca poner (gasto familiar y su parte de los fondos).
-- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y otra a Trade Republic.
+- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y dos a Trade Republic: una a Objetivos y otra a Inversión, que son dos cuentas distintas (desde el 28 nov 2026; la app avisa de quitar la orden única de antes).
 - **Día 4**: dentro de Revolut y de Trade Republic se reparte el dinero recibido a cada fondo (fondos personales, emergencia, Objetivos, Inversión).
 - **Día 5**: se **registran los saldos** y se hace el **cierre de mes**.
 
@@ -109,6 +111,18 @@ Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **s
 Inversión está en bolsa, así que su valor cambia. El plan y las proyecciones cuentan Inversión **por lo aportado** (sin ganar ni perder). Aparte, la app dibuja una **horquilla**: simula muchos caminos posibles de la bolsa y muestra un escenario malo (1 de cada 10 sale peor), uno medio y uno bueno (1 de cada 10 sale mejor). No es una previsión, es un rango orientativo. Los supuestos (rentabilidad media y volatilidad) se cambian en Configuración → «Inversión: supuestos para la horquilla». Por defecto: bolsa global, 6 % al año y 15 % de volatilidad.
 
 Perfiles disponibles: Bolsa global (6 % y 15 %), Mixto (4 % y 9 %), Conservador (2,5 % y 4 %) y Personalizado.
+
+## Intereses de las huchas
+
+Si el banco paga interés por el dinero de un colchón, de la hucha de emergencia o de Objetivos, se apunta el % bruto al año en Configuración → «Bancos, intereses e impuestos». La app le quita el 19 % de IRPF (los intereses tributan desde el primer euro) y suma cada mes el interés neto sobre lo que había al empezar el ciclo: en la previsión, en las fechas de las metas y en lo esperado de la foto de saldos. No cuenta como ahorro del mes (no sale de las nóminas). Inversión no lleva interés: es bolsa.
+
+## Impuestos al vender bolsa
+
+Vender Inversión con ganancias paga IRPF de la base del ahorro, en la renta de junio del año siguiente. Tramos (2026, toda España salvo País Vasco y Navarra): 19 % hasta 6.000 € de ganancia, 21 % de 6.000 a 50.000 €, 23 % de 50.000 a 200.000 €, 27 % de 200.000 a 300.000 € y 30 % por encima. Es por persona: si la cuenta es de los dos, cada uno declara la mitad y se paga algo menos. El titular se elige en Configuración → «Bancos, intereses e impuestos» (por defecto, A).
+- La ganancia de cada venta se estima con el valor y lo aportado de la última foto de saldos anterior (si no se apuntó lo aportado, no se puede calcular).
+- El plan no cuenta lo que gana la bolsa, así que en el plan no hay impuesto: el impuesto siempre es menor que la ganancia que lo provoca.
+- Sí cuenta: (1) en las metas que salen de Inversión, si la bolsa va como en el caso normal: para sacar el importe limpio hay que vender algo más y apartar el IRPF hasta junio; (2) en las ventas que propone la protección; (3) en lo ya vendido (gastos pagados con Inversión, transferencias desde Inversión y ventas de la protección): la app lo resta de Objetivos en junio del año siguiente y avisa desde enero.
+- No se tienen en cuenta otras ganancias o pérdidas del año ni los intereses.
 
 ## Metas
 

@@ -11,6 +11,7 @@
   const $$ = (s, r) => Array.from((r || doc).querySelectorAll(s));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const eur = C.eur;
+  const BN = C.BN; // nombres de los bancos de los datos que se ven (C.fijarBancos)
   const eur2 = C.eur2;
   const NS = "http://www.w3.org/2000/svg";
   const pctEnt = (x) => `${Math.round((x || 0) * 100)} %`;
@@ -182,8 +183,12 @@
   /* Copia pendiente = lo que hay en la app es distinto de lo que tiene tu archivo (el último cargado o descargado) */
   function firmaDatos(d) { const o = C.serializar(d); delete o.guardadoEn; delete o.guardadoPor; delete o.generadoPor; return C.hash(JSON.stringify(o)); }
   function actualizarPendiente() {
+    // con el guardado automático, lo pendiente es lo que difiere de la última copia subida
+    if (NUEVO && syActivo()) { const b = syBase(); S.sinCopiar = !b || syFirma(datosCompletos()) !== syFirma(b); if (S.sinCopiar) LS.set(K.pend, "1"); else LS.del(K.pend); return; }
     const f = LS.get(K.firma);
     S.sinCopiar = f == null ? true : firmaDatos(datosCompletos()) !== f;
+    // diseño sencillo: si ya no queda ningún cambio en la lista, no hay nada que guardar
+    if (NUEVO && S.sinCopiar) { const l = cambiosSinGuardar(); if (l && !l.length) S.sinCopiar = false; }
     if (S.sinCopiar) LS.set(K.pend, "1"); else LS.del(K.pend);
   }
   function recordarArchivo(datos, nombre) {
@@ -212,7 +217,9 @@
     recalcular();
     pintarShell();
     render();
-    if (msg) toast(msg, [{ t: "Deshacer", act: "deshacer" }].concat(S.modo === "real" && puedeDescargar() ? [{ t: "Descargar", act: "descargar" }] : []));
+    // diseño sencillo: solo un «Guardado» pequeño de 1 segundo (se revisa y se descarta en «Guardar cambios», arriba)
+    if (msg && NUEVO) toast("Guardado", null, 1000);
+    if (msg && !NUEVO) toast(msg, [{ t: "Deshacer", act: "deshacer" }].concat(S.modo === "real" && puedeDescargar() ? [{ t: "Descargar", act: "descargar" }] : []));
   }
 
   /* ---------------- tema ---------------- */
@@ -242,6 +249,7 @@
     datos: { t: "Datos y copias", f: () => vDatos() },
     cierre: { t: "Cierre de mes", f: () => vCierre() },
     asistente: { t: "Asistente", f: () => vAsistente() },
+    ysi: { t: "¿Y si…?", f: () => vYsi() },
   };
   const MAS = ["metas", "ninos", "patrimonio", "ahorro", "configuracion", "datos"];
   const ALIAS = { imprevistos: "extraordinarios", "gastos-extra": "extraordinarios", ingresos: "extraordinarios", transferencias: "extraordinarios", evolucion: "patrimonio" };
@@ -251,13 +259,19 @@
     if (tab) S.ui.extraTab = tab;
     r = ALIAS[r] || r;
     if (!RUTAS[r]) r = INICIO;
+    const alVolverAj = NUEVO && S.volverAjustes && r === "ajustes" && S.ajY != null;
+    const yAj = S.ajY;
+    if (r !== "ajustes") { if (!S.volverSig) S.ajY = null; } else S.ajY = null;
+    S.volverAjustes = !!S.volverSig && r !== "ajustes"; S.volverSig = false;
+    if (!S.cfgSig) S.cfgSolo = null; S.cfgSig = false;
     cerrarSheet(true);
     if (S.ruta === r) { if (tab) render(); window.scrollTo(0, 0); return; }
     S.ruta = r;
     try { if (location.hash !== "#" + r) history.replaceState(null, "", "#" + r); } catch (e) { /* hash no disponible */ }
     pintarShell();
     render(true);
-    window.scrollTo(0, 0);
+    window.scrollTo(0, alVolverAj ? yAj : 0);
+    if (alVolverAj) [60, 200].forEach((ms) => setTimeout(() => { if (S.ruta === "ajustes") window.scrollTo(0, yAj); }, ms));
     irAncla();
   }
   function irAncla() {
@@ -280,13 +294,15 @@
     const CORTO = { metas: ["metas", "Metas"], ninos: ["ninos", "Niños"], patrimonio: ["patrimonio", "Patrim."], ahorro: ["ahorro", "Ahorro"], configuracion: ["configuracion", "Ajustes"], datos: ["datos", "Datos"] };
     $$(".tab[data-nav=mas]").forEach((b) => { const c = CORTO[S.ruta]; b.innerHTML = `<span class="ico-wrap">${ico(c ? c[0] : "mas")}</span>${c ? c[1] : "Más"}`; });
     const pills = [];
-    if (!enViaje()) pills.push(`<label class="pill" title="Abrir un archivo .json" aria-label="Abrir archivo">${ico("upload")}<span class="pill-t">Abrir</span><input type="file" accept=".json,application/json,text/plain" data-file-rapido class="hidden"></label>`);
+    if (!enViaje() && !NUEVO) pills.push(`<label class="pill" title="Abrir un archivo .json" aria-label="Abrir archivo">${ico("upload")}<span class="pill-t">Abrir</span><input type="file" accept=".json,application/json,text/plain" data-file-rapido class="hidden"></label>`);
     if (S.modo === "ejemplo") pills.push(`<a class="pill accent" href="#datos" data-act="ir" data-r="datos"><span class="dot"></span>Ejemplo</a>`);
     const accion = puedeDescargar() ? `data-act="descargar"` : `data-act="ir" data-r="datos"`;
-    if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="copia-menu" title="${puedeDescargar() ? "Descargar el archivo .json" : "Ir a Datos y copias"}"><span class="dot"></span>Copia pendiente${puedeDescargar() ? ico("download") : ""}</button>`);
+    if (NUEVO && S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="guardar-cambios" title="Ver lo que has cambiado y guardarlo"><span class="dot"></span>Guardar cambios</button>`);
+    else if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="copia-menu" title="${puedeDescargar() ? "Descargar el archivo .json" : "Ir a Datos y copias"}"><span class="dot"></span>Copia pendiente${puedeDescargar() ? ico("download") : ""}</button>`);
     else if (puedeDescargar() && !NUEVO) pills.push(`<button type="button" class="pill" data-act="descargar" aria-label="Descargar copia" title="Descargar el archivo .json">${ico("download")}Copia</button>`);
+    if (NUEVO) { const sp = syPildora(); if (sp) pills.push(sp); }
     if (NUEVO) pills.push(`<a class="pill pill-aj${grupoDe(S.ruta) === "ajustes" && S.ruta !== "asistente" ? " accent" : ""}" href="#ajustes" data-act="ir" data-r="ajustes" aria-label="Ajustes" title="Ajustes">${ico("configuracion")}</a>`);
-    pills.unshift(`<a class="pill pill-ia${S.ruta === "asistente" ? " accent" : ""}" href="#asistente" data-act="ir" data-r="asistente" aria-label="Asistente" title="Asistente"${S.ruta === "asistente" ? ' aria-current="page"' : ""}>${ico("ia")}</a>`);
+    pills.unshift(`<a class="pill pill-ia${S.ruta === "asistente" ? " accent" : ""}" href="#asistente" data-act="ia-alternar" aria-label="${S.ruta === "asistente" ? "Cerrar el asistente y volver" : "Asistente"}" title="Asistente"${S.ruta === "asistente" ? ' aria-current="page"' : ""}>${ico("ia")}</a>`);
     $$("[data-pills]").forEach((el) => (el.innerHTML = pills.join("")));
   }
 
@@ -297,10 +313,11 @@
     ocultarHtip();
   }
   function render(anim) {
+    C.fijarBancos(S.datos);
     limpiarGraficas();
     const v = $("#view");
     let html;
-    try { html = RUTAS[S.ruta].f(); }
+    try { html = RUTAS[S.ruta].f(); if (NUEVO && S.volverAjustes && !/^aj-/.test(S.ruta) && S.ruta !== "ajustes") html = `<div class="nv-col aj-volver"><button type="button" class="btn small ghost" data-act="ir" data-r="ajustes">${ico("left")}Ajustes</button></div>` + html; }
     catch (e) { console.error(e); html = `<div class="card"><p class="err">Algo ha fallado al pintar esta pantalla: ${esc(e.message)}</p></div>`; }
     v.innerHTML = banners() + html;
     if (anim) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
@@ -502,8 +519,8 @@
         <div class="kpi-v num ${cls(sb.total)}">${eur(sb.total, { signo: true })}<small>${sb.meses > 1 ? "/mes" : ""}</small></div>
         ${C.OPERATIVOS.map(filaC).join("")}
         ${sb.nomina && Math.abs(sb.nomina.total) + Math.abs(sb.nomina.A) >= 0.5 ? `<div class="kpi-s kpi-nom">Aparte, nóminas frente al Anexo: ${["A", "B"].filter((m) => Math.abs(sb.nomina[m]) >= 0.5).map((m) => `${esc(A.nombres[m])} <b class="${cls(sb.nomina[m])}">${eur(sb.nomina[m], { signo: true })}</b>`).join(" · ")}. No cuenta como ahorro ni gasto.</div>` : ""}
-        <div class="kpi-s">${media}Del ${C.fechaCorta(sb.desde)} al ${C.fechaCorta(sb.hasta)}, en Santander. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.</div></div>`;
-    } else kSob = kpi("El mes pasado", "—", "Con la próxima medición verás cuánto os sobró o gastasteis de más en cada cuenta de Santander.", "", "kpi-dos");
+        <div class="kpi-s">${media}Del ${C.fechaCorta(sb.desde)} al ${C.fechaCorta(sb.hasta)}, en ${BN.d}. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.</div></div>`;
+    } else kSob = kpi("El mes pasado", "—", `Con la próxima medición verás cuánto os sobró o gastasteis de más en cada cuenta de ${BN.d}.`, "", "kpi-dos");
 
     // recibos del mes en curso y del siguiente, en la misma tarjeta
     const mesA = C.ymDe(A.hoy), mesB = C.addMonths(mesA, 1);
@@ -677,7 +694,9 @@
     const nuevas = [];
     if (!vacias) C.MIEMBROS_ORDEN(dc).forEach((m) => C.destinosDe(m, dc).forEach((dst) => {
       const prev = d.ordenesPermanentes.find((o) => o.miembro === m && o.destino === dst.key);
-      nuevas.push({ id: prev ? prev.id : C.genId("ord"), miembro: m, destino: dst.key, importe: valor(`${m}.${dst.key}`), guardadoEn: now });
+      const imp = valor(`${m}.${dst.key}`);
+      // si el importe no cambia, la orden se queda tal cual (no aparece como cambiada al guardar)
+      nuevas.push(prev && Math.abs(C.num(prev.importe) - C.num(imp)) < 0.005 ? prev : { id: prev ? prev.id : C.genId("ord"), miembro: m, destino: dst.key, importe: imp, guardadoEn: now });
     }));
     const quedan = new Set(nuevas.map((o) => o.id));
     d.ordenesPermanentes.forEach((o) => { if (!quedan.has(o.id) && !d.borrados.includes(o.id)) d.borrados.push(o.id); });
@@ -712,13 +731,13 @@
         const mv = ord ? ord.mapaVista : {};
         const ri = ord ? ord.reparto : null;
         return [
-          { k: 2, d: "2", f: `${CM}-02`, t: "Órdenes a la Común", s: (ord ? `${N.A} pasa ${eur(mv["A.comun"] || 0)} y ${N.B} ${eur(mv["B.comun"] || 0)} a la Santander Común` : "Cada uno, desde su cuenta personal de Santander") + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
-          { k: 3, d: "3", f: `${CM}-03`, t: "De la Común a los fondos", s: ord ? `${eur(mv["C.revolut"] || 0)} a Revolut · ${eur(mv["C.tradeRepublic"] || 0)} a Trade Republic` : "Una transferencia a Revolut y otra a Trade Republic", clave: 1 },
-          { k: 4, d: "4", f: `${CM}-04`, t: "Reparto en Revolut y Trade Republic", s: ri ? `${eur(ri.revolut.personalA + ri.revolut.personalB)} a fondos personales · ${eur(ri.revolut.emergencia)} a emergencia · ${eur(ri.tradeRepublic.objetivos)} a Objetivos · ${eur(ri.tradeRepublic.inversion)} a Inversión` : "Mover lo recibido a cada fondo", clave: 1 },
+          { k: 2, d: "2", f: `${CM}-02`, t: "Órdenes a la Común", s: (ord ? `${N.A} pasa ${eur(mv["A.comun"] || 0)} y ${N.B} ${eur(mv["B.comun"] || 0)} a la ${BN.d} Común` : `Cada uno, desde su cuenta personal de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
+          { k: 3, d: "3", f: `${CM}-03`, t: "De la Común a los fondos", s: ord ? `${eur(mv["C.revolut"] || 0)} a ${BN.c} · ${eur(mv["C.trObjetivos"] || 0)} a ${BN.m} Objetivos · ${eur(mv["C.trInversion"] || 0)} a ${BN.m} Inversión` : `Una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión)`, clave: 1 },
+          { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ri ? `${eur(ri.revolut.personalA + ri.revolut.personalB)} a fondos personales · ${eur(ri.revolut.emergencia)} a emergencia` : "Mover lo recibido a cada fondo", clave: 1 },
         ];
       })() : [
-        { k: 3, d: "3", f: `${CM}-03`, t: "Órdenes permanentes", s: (ord ? `Salen ${eur(ord.totalA)} de ${N.A} y ${eur(ord.totalB)} de ${N.B}` : "Desde las cuentas personales de Santander") + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
-        { k: 4, d: "4", f: `${CM}-04`, t: "Reparto en Revolut", s: ap ? `${eur(ap.aportacionPersonalA + ap.aportacionPersonalB)} a fondos personales · ${eur(ap.fondoEmergencia.total)} a emergencia` : "Mover lo recibido a cada fondo", clave: 1 },
+        { k: 3, d: "3", f: `${CM}-03`, t: "Órdenes permanentes", s: (ord ? `Salen ${eur(ord.totalA)} de ${N.A} y ${eur(ord.totalB)} de ${N.B}` : `Desde las cuentas personales de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
+        { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ap ? `${eur(ap.aportacionPersonalA + ap.aportacionPersonalB)} a fondos personales · ${eur(ap.fondoEmergencia.total)} a emergencia` : "Mover lo recibido a cada fondo", clave: 1 },
       ]),
       { k: 5, d: "5", f: `${CM}-05`, t: "Registrar saldos", s: registrado ? "Ya registrado" : "Fondos y cuentas del día a día", ruta: "registrar", clave: 1, hecho: registrado },
     ];
@@ -744,7 +763,7 @@
       const fechaTxt = sig.k === 0 ? `el ${+d} de ${mesN(`${y}-${m}`)} o el 1 de ${mesN(CM)}` : `el ${+d} de ${mesN(`${y}-${m}`)}`;
       titular = `Lo siguiente: ${sig.k === 0 ? "la nómina" : sig.t.toLowerCase()}, ${fechaTxt}`;
     }
-    const lede = cmp.hayConf && nCamb ? `Antes del día ${diaOrd()}, cambia ${nCamb} ${plural(nCamb, "orden", "órdenes")} en Santander.` : `Ciclo de ${C.mesLargo(CM)}. Hoy es ${C.fechaLarga(hoy)}.`;
+    const lede = cmp.hayConf && nCamb ? `Antes del día ${diaOrd()}, cambia ${nCamb} ${plural(nCamb, "orden", "órdenes")} en ${BN.d}.` : `Ciclo de ${C.mesLargo(CM)}. Hoy es ${C.fechaLarga(hoy)}.`;
 
     const tl = `<ol class="tl">${items.map((it) => `<li class="${it.hecho ? "hecho" : ""} ${it.hoy ? "hoy" : ""} ${it.clave ? "clave" : ""}"><div class="tl-d">${it.d}${it.d2 ? `<small>${it.d2}</small>` : ""}</div><div><div class="tl-t">${esc(it.t)}</div><div class="tl-s">${esc(it.s)}</div></div><div class="tl-v">${it.ruta && !it.hecho ? `<a class="btn small" href="#${it.ruta}" data-act="ir" data-r="${it.ruta}">Ir</a>` : esc(it.v || "")}</div></li>`).join("")}</ol>`;
     // domiciliaciones pendientes del mes en curso (si el calendario muestra el próximo)
@@ -754,7 +773,7 @@
       const aprox = rest.some((x) => x.importeTipo === "aproximado");
       if (rest.length) pendHoy = fold(`Quedan ${aprox ? "≈ " : ""}${eur2(rest.reduce((a, x) => a + x.importe, 0))} en recibos este mes`, `<div class="rows">${rest.map((x) => `<div class="row"><div><div class="row-t">${esc(x.concepto)}</div><div class="row-s">Día ${x.dia} · ${C.nombreOperativa(x.cuenta, P)}</div></div><div class="row-v">${impDom(x)}</div></div>`).join("")}</div>`);
     }
-    const calCard = `<section class="card">${cardHead(`Calendario de ${C.mesLargo(CM)}`, "Nómina, órdenes, Revolut, registro y recibos")}${tl}${pendHoy}</section>`;
+    const calCard = `<section class="card">${cardHead(`Calendario de ${C.mesLargo(CM)}`, `Nómina, órdenes, ${BN.c}, registro y recibos`)}${tl}${pendHoy}</section>`;
     return head("Este mes", esc(titular), lede) + cardCierre() + `<div class="grid-2 mes-lay">${calCard}<div class="stack-l">${cardOrdenes()}${cardRevolut()}</div></div>`;
   }
 
@@ -766,16 +785,16 @@
     const nC = cmp.cambios.length;
     const dO = diaOrd();
     const tit = cmp.hayConf ? (nC ? `Cambia ${nC} ${plural(nC, "orden", "órdenes")} antes del ${dO} de ${mesTxt}` : `Tus órdenes ya sirven para el ${dO} de ${mesTxt}`) : `Órdenes para el ${dO} de ${mesTxt}`;
-    const sub = A.ordenesProyectadas ? "Calculadas con la proyección: falta registrar saldos." : A.ordenesComun ? "Día 2: cada uno a la Común. Día 3: la Común a Revolut y a Trade Republic. Día 4: reparto dentro de cada una." : cmp.hayConf ? "Transferencias periódicas de Santander: lo que tenéis puesto frente a lo que toca." : "Las transferencias periódicas que salen de vuestras cuentas de Santander el día 3. Marca cuáles tenéis puestas para que la app compare cada mes.";
+    const sub = A.ordenesProyectadas ? "Calculadas con la proyección: falta registrar saldos." : A.ordenesComun ? `Día 2: cada uno a la Común. Día 3: la Común a ${BN.c} y a ${BN.m} Objetivos e Inversión. Día 4: reparto dentro de ${BN.c}.` : cmp.hayConf ? `Transferencias periódicas de ${BN.d}: lo que tenéis puesto frente a lo que toca.` : `Las transferencias periódicas que salen de vuestras cuentas de ${BN.d} el día 3. Marca cuáles tenéis puestas para que la app compare cada mes.`;
     const P = A.params;
     const grupo = (m) => {
       const fs = cmp.filas.filter((f) => f.miembro === m);
       if (m === "C") {
         const ri = A.ordenes.reparto;
         const totC = fs.reduce((a, f) => a + f.toca, 0);
-        return `<div class="ord-g"><div class="ord-h"><b>Santander Común · día 3</b><span class="muted num">${eur(totC)} en total</span></div>
+        return `<div class="ord-g"><div class="ord-h"><b>${BN.d} Común · día 3</b><span class="muted num">${eur(totC)} en total</span></div>
         ${fs.map((f) => `<div class="ord ${f.cambia ? "cambia" : ""}"><div><div class="ord-d">${esc(f.nombre)}</div><div class="ord-m">${f.corto}${f.cambia ? ` · ${deltaHTML(f.toca - f.configurada)}` : cmp.hayConf ? " · bien" : ""}</div></div><div class="ord-v">${f.cambia ? `<s>${eur(f.configurada)}</s>` : ""}${eur(f.toca)}</div></div>`).join("")}
-        <p class="note">Día 4, dentro de Revolut: ${esc(N.A)} ${eur(ri.revolut.personalA)} · ${esc(N.B)} ${eur(ri.revolut.personalB)} · Emergencia ${eur(ri.revolut.emergencia)}. Dentro de Trade Republic: Objetivos ${eur(ri.tradeRepublic.objetivos)} · Inversión ${eur(ri.tradeRepublic.inversion)}.</p></div>`;
+        <p class="note">Día 4, dentro de ${BN.c}: ${esc(N.A)} ${eur(ri.revolut.personalA)} · ${esc(N.B)} ${eur(ri.revolut.personalB)} · Emergencia ${eur(ri.revolut.emergencia)}. A ${BN.m} llega ya separado en Objetivos e Inversión.</p></div>`;
       }
       const tot = m === "A" ? A.ordenes.totalA : A.ordenes.totalB;
       const queda = m === "A" ? A.ordenes.quedaA : A.ordenes.quedaB;
@@ -785,18 +804,18 @@
         <p class="note">${A.ordenes.ayuda && A.ordenes.ayuda[m] ? `Su nómina no llega para su dinero personal${dom ? " y sus recibos" : ""}: recibe ${eur(A.ordenes.ayuda[m])} de ${esc(N[m === "A" ? "B" : "A"])} el día ${dO}. ` : ""}${A.ordenesComun ? (() => { const mp = A.ordenes.mapa; const g = mp[`${m}.comun`] || 0; const fo = C.r2(["revolutPersonal", "revolutComun", "trObjetivos", "trInversion"].reduce((a, k) => a + (mp[`${m}.${k}`] || 0), 0)); return `Día 2, a la Común: ${eur(g)} de gasto familiar + ${eur(fo)} para los fondos. `; })() : ""}Quedan en su cuenta ${eur(queda)} de dinero personal${dom ? ` y ${eur(dom)} para recibos domiciliados` : ""}.</p></div>`;
     };
     void P;
-    const btn = !cmp.hayConf || nC ? `<button class="btn ${cmp.hayConf ? "" : "primary"} block" data-act="ord-marcar">${ico("check")}Ya las he puesto así en Santander</button>` : "";
-    const NF = { fondoEmergencia: "Emergencia (Revolut Común)", fondoObjetivos: "Objetivos (Trade Republic)", fondoInversion: "Inversión (Trade Republic)" };
+    const btn = !cmp.hayConf || nC ? `<button class="btn ${cmp.hayConf ? "" : "primary"} block" data-act="ord-marcar">${ico("check")}Ya las he puesto así en ${BN.d}</button>` : "";
+    const NF = { fondoEmergencia: `Emergencia (${BN.c} Común)`, fondoObjetivos: `Objetivos (${BN.m})`, fondoInversion: `Inversión (${BN.m})` };
     const pagaProt = (A.pagasCiclo || []).reduce((a, x) => a + (x.protegido || 0), 0);
     const pagas = (A.pagasCiclo || []).length ? `<div class="callout accent" style="margin-top:14px"><b>Este mes, además, la paga extra</b> (una transferencia puntual, no cambies las periódicas)${pagaProt > 0 ? `<span class="note" style="display:block">${eur(pagaProt)} van a Objetivos en vez de a Inversión por la protección de la meta.</span>` : ""}<ul class="lineas">${A.pagasCiclo.map((x) => Object.keys(x.aFondos).map((f) => `<li><span>${esc(N[x.miembro])} → ${NF[f]}</span><span>${eur(x.aFondos[f])}</span></li>`).join("") + (x.personal ? `<li><span>${esc(N[x.miembro])} se queda para sí</span><span>${eur(x.personal)}</span></li>` : "")).join("")}</ul></div>` : "";
     const mapa = A.ordenes.mapa;
-    const porDest = C.DESTINOS.filter((dst) => dst.key !== "otroMiembro").map((dst) => ({ n: dst.key === "revolutPersonal" ? "Revolut Personal (cada uno el suyo)" : dst.nombre, v: C.r2((mapa[`A.${dst.key}`] || 0) + (mapa[`B.${dst.key}`] || 0)) })).filter((x) => x.v > 0);
+    const porDest = C.DESTINOS.filter((dst) => dst.key !== "otroMiembro").map((dst) => ({ n: dst.key === "revolutPersonal" ? `${BN.c} Personal (cada uno el suyo)` : dst.nombre, v: C.r2((mapa[`A.${dst.key}`] || 0) + (mapa[`B.${dst.key}`] || 0)) })).filter((x) => x.v > 0);
     const ayudas = ["A", "B"].filter((m) => mapa[`${m}.otroMiembro`]).map((m) => ({ n: C.nombreDestino("otroMiembro", m, A.params), v: mapa[`${m}.otroMiembro`] }));
     const totalGen = C.r2(A.ordenes.totalA + A.ordenes.totalB);
     if (A.ordenesComun) {
       const ri = A.ordenes.reparto;
       porDest.length = 0;
-      [["Santander Común (gasto familiar)", C.r2((mapa["A.comun"] || 0) + (mapa["B.comun"] || 0))], ["Revolut Personal (cada uno el suyo)", ri.revolut.personalA + ri.revolut.personalB], ["Revolut Común (emergencia)", ri.revolut.emergencia], ["Trade Republic Objetivos", ri.tradeRepublic.objetivos], ["Trade Republic Inversión", ri.tradeRepublic.inversion]].forEach(([n, v]) => { if (v > 0) porDest.push({ n, v: C.r2(v) }); });
+      [[`${BN.d} Común (gasto familiar)`, C.r2((mapa["A.comun"] || 0) + (mapa["B.comun"] || 0))], [`${BN.c} Personal (cada uno el suyo)`, ri.revolut.personalA + ri.revolut.personalB], [`${BN.c} Común (emergencia)`, ri.revolut.emergencia], [`${BN.m} Objetivos`, ri.tradeRepublic.objetivos], [`${BN.m} Inversión`, ri.tradeRepublic.inversion]].forEach(([n, v]) => { if (v > 0) porDest.push({ n, v: C.r2(v) }); });
     }
     const totales = `<div class="callout" style="margin-top:14px"><b>${A.ordenesComun ? "Al final, lo que llega a cada sitio" : "Total que llega a cada cuenta"}</b><ul class="lineas">${porDest.concat(ayudas).map((x) => `<li><span>${esc(x.n)}</span><span>${eur(x.v)}</span></li>`).join("")}<li class="tot"><span>Total de las órdenes</span><span>${eur(totalGen)}</span></li></ul><span class="note">${esc(N.A)} ${eur(A.ordenes.totalA)} + ${esc(N.B)} ${eur(A.ordenes.totalB)}.</span></div>`;
     const mp = A.ordenes.metasProtegidas || [];
@@ -809,23 +828,18 @@
     const N = A.nombres;
     const ap = A.ordenes.aportaciones;
     const filas = [];
-    if (ap.aportacionPersonalA) filas.push({ t: `Revolut Personal ${N.A}`, s: "Al fondo personal", v: ap.aportacionPersonalA, c: GR.personales.c });
-    if (ap.aportacionPersonalB) filas.push({ t: `Revolut Personal ${N.B}`, s: "Al fondo personal", v: ap.aportacionPersonalB, c: GR.personales.c });
-    if (ap.fondoEmergencia.total) filas.push({ t: "Revolut Común", s: `Al fondo de emergencia (${N.A} ${eur(ap.fondoEmergencia.a)} + ${N.B} ${eur(ap.fondoEmergencia.b)})`, v: ap.fondoEmergencia.total, c: GR.emergencia.c });
+    if (ap.aportacionPersonalA) filas.push({ t: `${BN.c} Personal ${N.A}`, s: "Al fondo personal", v: ap.aportacionPersonalA, c: GR.personales.c });
+    if (ap.aportacionPersonalB) filas.push({ t: `${BN.c} Personal ${N.B}`, s: "Al fondo personal", v: ap.aportacionPersonalB, c: GR.personales.c });
+    if (ap.fondoEmergencia.total) filas.push({ t: `${BN.c} Común`, s: `Al fondo de emergencia (${N.A} ${eur(ap.fondoEmergencia.a)} + ${N.B} ${eur(ap.fondoEmergencia.b)})`, v: ap.fondoEmergencia.total, c: GR.emergencia.c });
     const pagaEm = (A.pagasCiclo || []).reduce((a, x) => a + (x.aFondos.fondoEmergencia || 0), 0);
-    if (pagaEm) filas.push({ t: "Revolut Común · paga extra", s: "Al fondo de emergencia (llega en una transferencia aparte)", v: pagaEm, c: GR.emergencia.c });
-    if (A.ordenesComun) {
-      const ri = A.ordenes.reparto;
-      if (ri.tradeRepublic.objetivos) filas.push({ t: "Trade Republic Objetivos", s: "De lo que llega de la Común", v: ri.tradeRepublic.objetivos, c: GR.objetivos ? GR.objetivos.c : GR.emergencia.c });
-      if (ri.tradeRepublic.inversion) filas.push({ t: "Trade Republic Inversión", s: "De lo que llega de la Común", v: ri.tradeRepublic.inversion, c: GR.inversion ? GR.inversion.c : GR.emergencia.c });
-    }
+    if (pagaEm) filas.push({ t: `${BN.c} Común · paga extra`, s: "Al fondo de emergencia (llega en una transferencia aparte)", v: pagaEm, c: GR.emergencia.c });
     const ex = A.excedentes;
     const tocaExc = ex.total > 0 && A.cicloOrdenes === C.addMonths(A.base, 1);
     const tot = filas.reduce((a, f) => a + f.v, 0);
     const mesTxt = C.mesLargo(A.cicloOrdenes).split(" de ")[0];
-    const dondeR = A.ordenesComun ? "Revolut y Trade Republic" : "Revolut";
+    const dondeR = A.ordenesComun ? `${BN.c} y ${BN.m}` : `${BN.c}`;
     const tit = filas.length ? `Día 4: reparte ${eur(tot)} en ${dondeR}` : `Día 4: nada que repartir en ${dondeR}`;
-    const body = filas.length ? `<div class="rows">${filas.map((f) => `<div class="row"><div><div class="row-t" style="display:flex;gap:8px;align-items:center"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.t)}</div><div class="row-s">${esc(f.s)}</div></div><div class="row-v">${eur(f.v)}</div></div>`).join("")}</div>` : `<p class="note">En esta fase no hay aportaciones a Revolut.</p>`;
+    const body = filas.length ? `<div class="rows">${filas.map((f) => `<div class="row"><div><div class="row-t" style="display:flex;gap:8px;align-items:center"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.t)}</div><div class="row-s">${esc(f.s)}</div></div><div class="row-v">${eur(f.v)}</div></div>`).join("")}</div>` : `<p class="note">En esta fase no hay aportaciones a ${BN.c}.</p>`;
     const exc = tocaExc ? `<div class="callout accent" style="margin-top:12px"><b>Mueve también el excedente: ${eur(ex.total)}</b><br>${ex.filas.filter((f) => f.excedente > 0).map((f) => `${esc(C.nombreOperativa(f.clave, A.params))}: ${eur(f.excedente)}`).join(" · ")} → ${esc(ex.destino.nombre)}</div>` : "";
     // movimientos puntuales: dinero extra por mover, ventas por metas protegidas y exceso de Objetivos
     const NF = C.nombresFondo(A.params);
@@ -849,9 +863,9 @@
         { k: "fondoInversion", n: "Inversión", c: GR.inversion.c },
       ],
       oper: [
-        { k: "comun", n: "Santander Común", c: GR.comun.c },
-        { k: "personalA", n: `Santander ${A}`, c: "var(--ink-3)" },
-        { k: "personalB", n: `Santander ${B}`, c: "var(--ink-3)" },
+        { k: "comun", n: `${BN.d} Común`, c: GR.comun.c },
+        { k: "personalA", n: `${BN.d} ${A}`, c: "var(--ink-3)" },
+        { k: "personalB", n: `${BN.d} ${B}`, c: "var(--ink-3)" },
       ],
     };
   }
@@ -957,7 +971,7 @@
     S.pagaRep = { ref, total: x.total, cuenta: x.cuenta, propuesta: x.propuesta, reparto: x.reparto.map((l) => ({ destino: l.destino, importe: fmtIn(l.importe) })) };
     abrirSheet({
       titulo: `Reparto de la ${x.concepto.toLowerCase()}`,
-      cuerpo: `<p class="note">Llegaron ${eur2(x.total)} a ${esc(C.nombreOperativa(x.cuenta, S.A.params))}. Lo que va a fondos cuenta según el plan; lo que se queda en Santander no cuenta como ahorro del día a día.</p><div class="card" style="padding:6px 14px;background:var(--card-2)"><div data-pr-rep></div></div><p class="note" data-pr-nota></p>`,
+      cuerpo: `<p class="note">Llegaron ${eur2(x.total)} a ${esc(C.nombreOperativa(x.cuenta, S.A.params))}. Lo que va a fondos cuenta según el plan; lo que se queda en ${BN.d} no cuenta como ahorro del día a día.</p><div class="card" style="padding:6px 14px;background:var(--card-2)"><div data-pr-rep></div></div><p class="note" data-pr-nota></p>`,
       pie: `<button class="btn primary" data-act="paga-guardar">Guardar</button>`,
       onClose: () => (S.pagaRep = null),
     });
@@ -970,8 +984,8 @@
     const P = S.A.params;
     const usadas = X.reparto.map((l) => l.destino);
     const libres = C.DESTINOS_ING.filter((k) => !usadas.includes(k));
-    box.innerHTML = X.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo" : "Se queda en Santander"}</div></div><input class="input num-in" inputmode="decimal" data-pr-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="pr-del" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("") +
-      (libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-pr-add aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de Santander">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "");
+    box.innerHTML = X.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-pr-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="pr-del" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("") +
+      (libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-pr-add aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "");
     notaRepPaga();
   }
   function notaRepPaga() {
@@ -1155,7 +1169,7 @@
     } else if (p.id === "ordenes") {
       const cmp = A.comparacion;
       const mesO = C.mesLargo(A.cicloOrdenes).split(" de ")[0];
-      const filas = (cmp.hayConf ? cmp.cambios : cmp.filas).map((f) => `<li><div><b>${esc(N[f.miembro])} → ${esc(f.nombre)}</b><small>${f.cambia ? "Cámbiala en Santander" : "Ponla en Santander"}</small></div><span class="num">${f.cambia ? `<s class="muted">${eur(f.configurada)}</s> ` : ""}${eur(f.toca)}</span></li>`).join("");
+      const filas = (cmp.hayConf ? cmp.cambios : cmp.filas).map((f) => `<li><div><b>${esc(N[f.miembro])} → ${esc(f.nombre)}</b><small>${f.cambia ? `Cámbiala en ${BN.d}` : `Ponla en ${BN.d}`}</small></div><span class="num">${f.cambia ? `<s class="muted">${eur(f.configurada)}</s> ` : ""}${eur(f.toca)}</span></li>`).join("");
       const mp = A.ordenes.metasProtegidas || [];
       const pagas = (A.pagasCiclo || []).length ? `<p class="note">Además, el día 3 llega la paga extra: ${A.pagasCiclo.map((x) => `${esc(N[x.miembro])} mueve ${eur(x.resto)}`).join(" y ")} (una transferencia puntual).</p>` : "";
       cuerpo = X.ordenesPend
@@ -1172,12 +1186,12 @@
       const pend = X.pasos.slice(0, -1).filter((q) => !q.hecho);
       const cerrado = X.est && X.est.cierre;
       const sig = mesesSinCerrar().filter((m) => m !== mes)[0] || (mes !== act ? act : null);
-      cuerpo = `<div class="mini-kpis"><div><span class="lbl">${!sob ? "Lo que sobró" : sob.total >= 0 ? "Os sobró" : "Gastasteis de más"}</span><b class="num ${sob ? (sob.total >= 0 ? "delta-pos" : "delta-neg") : ""}">${sob ? eur(Math.abs(sob.total)) : "—"}</b><small>${sob ? `En Santander, ${esc(nombre)}` : "Con dos mediciones seguidas"}</small></div><div><span class="lbl">Frente al plan</span><b class="num ${pu ? (pu.dif >= 0 ? "delta-pos" : "delta-neg") : ""}">${pu ? eur(pu.dif, { signo: true }) : "—"}</b><small>Sin contar la bolsa</small></div></div>
+      cuerpo = `<div class="mini-kpis"><div><span class="lbl">${!sob ? "Lo que sobró" : sob.total >= 0 ? "Os sobró" : "Gastasteis de más"}</span><b class="num ${sob ? (sob.total >= 0 ? "delta-pos" : "delta-neg") : ""}">${sob ? eur(Math.abs(sob.total)) : "—"}</b><small>${sob ? `En ${BN.d}, ${esc(nombre)}` : "Con dos mediciones seguidas"}</small></div><div><span class="lbl">Frente al plan</span><b class="num ${pu ? (pu.dif >= 0 ? "delta-pos" : "delta-neg") : ""}">${pu ? eur(pu.dif, { signo: true }) : "—"}</b><small>Sin contar la bolsa</small></div></div>
         ${pend.length ? `<p class="note warn">Quedan pasos sin terminar: ${pend.map((q) => q.t.toLowerCase()).join(", ")}. Podéis cerrar igualmente.</p>` : ""}
         <div class="btn-row" style="margin-top:12px">${cerrado ? `<span class="tag ok-t">${ico("check")}${nombre[0].toUpperCase() + nombre.slice(1)} cerrado</span>` : `<button type="button" class="btn primary" data-act="cierre-cerrar">${ico("check")}Cerrar ${esc(nombre)}</button>`}${S.modo === "real" ? `<button type="button" class="btn" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}Guardar copia</button>` : ""}</div>
         ${X.pasado ? `<p class="note">Es un mes ya pasado: lo que quedara por mover, las órdenes y las metas salen en el cierre de ${esc(nombreMes(act))}.</p>` : ""}
         ${cerrado && sig ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn primary" data-act="cierre-mes" data-m="${sig === act ? "" : sig}">Ir al cierre de ${esc(nombreMes(sig))}${ico("chev")}</button></div>` : ""}
-        ${S.modo === "real" ? `<p class="note">Guardad la copia en iCloud al terminar: es el archivo con todo.</p>` : ""}`;
+        ${S.modo === "real" ? `<p class="note">${NUEVO && syActivo() ? "Pulsad «Guardar cambios» (arriba) para que el cierre llegue al otro móvil. Una vez al mes, guardad también la copia en iCloud: es vuestra copia de seguridad." : "Guardad la copia en iCloud al terminar: es el archivo con todo."}</p>` : ""}`;
     }
     const nav = `<ol class="cierre-pasos" style="grid-template-columns:repeat(${X.pasos.length}, minmax(0, 1fr))">${X.pasos.map((q, i) => `<li><button type="button" class="${i === paso ? "act" : ""} ${q.hecho ? "hecho" : ""}" data-act="cierre-paso" data-i="${i}" ${!X.est && i > 0 ? "disabled" : ""}><span>${q.hecho ? ico("check") : i + 1}</span>${esc(q.t)}</button></li>`).join("")}</ol>`;
     const pie = `<div class="btn-row cierre-pie">${paso > 0 ? `<button type="button" class="btn" data-act="cierre-paso" data-i="${paso - 1}">${ico("left")}Anterior</button>` : ""}<span style="flex:1"></span>${paso < X.pasos.length - 1 ? `<button type="button" class="btn ${p.hecho || p.vacio ? "primary" : ""}" data-act="cierre-paso" data-i="${paso + 1}" ${!X.est ? "disabled" : ""}>${p.hecho || p.vacio ? "Siguiente" : "Saltar este paso"}</button>` : `<button type="button" class="btn" data-act="ir" data-r="resumen">Volver al Resumen</button>`}</div>`;
@@ -1341,7 +1355,7 @@
     pintarShell();
     render();
     window.scrollTo(0, 0);
-    toast("Medición guardada", { t: "Deshacer", act: "deshacer" });
+    if (!NUEVO) toast("Medición guardada", { t: "Deshacer", act: "deshacer" });
   }
   function resultadoRegistro() {
     const A = S.A;
@@ -1353,7 +1367,7 @@
       ordenesSinConf = `<div class="aviso accion"><span class="ic">${ico("arrow")}</span><div><div class="aviso-t">Órdenes para el ${diaOrd()} de ${C.mesLargo(A.cicloOrdenes).split(" de ")[0]}</div><div class="aviso-x">Aún no has apuntado las que tienes puestas. Estas son las que tocan:</div><ul class="lineas">${A.comparacion.filas.map((f) => `<li><span>${esc(A.nombres[f.miembro])} → ${esc(f.nombre)}</span><span>${eur(f.toca)}</span></li>`).join("")}</ul></div><span></span></div>`;
     }
     const nota = r.esUltima ? "" : `<p class="note">Esta medición no es la más reciente: los avisos se calculan con la del ${C.fechaLarga(A.ini.ultimo.fecha)}.</p>`;
-    return `<section class="card" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--accent) 40%,transparent)">${cardHead(`Guardado el ${C.fechaLarga(r.fecha)}`, lista.length || ordenesSinConf ? "Esto es lo que hay que hacer ahora:" : "Todo cuadra con lo previsto.", `<button class="icon-btn" data-act="reg-cerrar-res" aria-label="Cerrar">${ico("close")}</button>`)}${nota}<div class="avisos">${ordenesSinConf}${lista.map(avisoHTML).join("")}</div><div class="btn-row" style="margin-top:12px">${!A.comparacion.hayConf ? `<button class="btn" data-act="ord-marcar">${ico("check")}Ya las he puesto así en Santander</button>` : ""}${S.modo === "real" ? `<button class="btn primary" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}${puedeDescargar() ? "Descargar copia" : "Copiar contenido"}</button>` : ""}</div></section>`;
+    return `<section class="card" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--accent) 40%,transparent)">${cardHead(`Guardado el ${C.fechaLarga(r.fecha)}`, lista.length || ordenesSinConf ? "Esto es lo que hay que hacer ahora:" : "Todo cuadra con lo previsto.", `<button class="icon-btn" data-act="reg-cerrar-res" aria-label="Cerrar">${ico("close")}</button>`)}${nota}<div class="avisos">${ordenesSinConf}${lista.map(avisoHTML).join("")}</div><div class="btn-row" style="margin-top:12px">${!A.comparacion.hayConf ? `<button class="btn" data-act="ord-marcar">${ico("check")}Ya las he puesto así en ${BN.d}</button>` : ""}${S.modo === "real" ? `<button class="btn primary" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}${puedeDescargar() ? "Descargar copia" : "Copiar contenido"}</button>` : ""}</div></section>`;
   }
 
   function filaMedicion(e) {
@@ -1734,7 +1748,7 @@
       `<div class="fab-row" style="margin:0 0 16px"><button class="btn primary" data-act="ing-nuevo">${ico("plus")}Añadir ingreso extra</button></div>${callout}
       <div class="grid-2 lay-aside"><div class="stack-m">${cardPer}${cardGrafIng}<section class="card">${cardHead(FI.mes ? `Puntuales de ${C.mesLargo(FI.mes)}` : "Puntuales, por fecha", `${todos.length} en total. Toca uno para editarlo.`)}${filtrosIng}${lista}</section></div>
       <section class="card">${cardHead("Cómo cuentan", "Para que el plan y el ahorro real cuadren")}${resumen}
-        <ul class="puntos"><li><b>A fondos</b>: la propuesta sigue el plan (ahora, ${esc(destino)}). Hay que moverlo y confirmarlo. No suma como ahorro del día a día.</li><li><b>A cuentas de Santander</b>: dinero para gastar. No va a los fondos ni cuenta como ahorro.</li><li><b>Mejora o como nómina</b>: decide si os pone por encima del plan.</li><li><b>Periódicos</b>: una ayuda o un cobro fijo que no es nómina. Cada cobro cuenta como un ingreso, con sus fechas de inicio y fin.</li><li><b>Previstos</b>: la proyección los suma el mes siguiente. Cuando lleguen, márcalos como ocurridos.</li></ul></section></div>`;
+        <ul class="puntos"><li><b>A fondos</b>: la propuesta sigue el plan (ahora, ${esc(destino)}). Hay que moverlo y confirmarlo. No suma como ahorro del día a día.</li><li><b>A cuentas de ${BN.d}</b>: dinero para gastar. No va a los fondos ni cuenta como ahorro.</li><li><b>Mejora o como nómina</b>: decide si os pone por encima del plan.</li><li><b>Periódicos</b>: una ayuda o un cobro fijo que no es nómina. Cada cobro cuenta como un ingreso, con sus fechas de inicio y fin.</li><li><b>Previstos</b>: la proyección los suma el mes siguiente. Cuando lleguen, márcalos como ocurridos.</li></ul></section></div>`;
   }
   function claveOrdenIng(i, base) { return i.tipo === "real" ? i.fecha : C.mesIngreso(i, base) + "-15"; }
   function filaIng(i, base) {
@@ -1802,7 +1816,7 @@
   const DEST_ING_COLOR = { fondoEmergencia: GR.emergencia.c, fondoObjetivos: GR.objetivos.c, fondoInversion: GR.inversion.c, fondoPersonalMiembroA: GR.personales.c, fondoPersonalMiembroB: GR.personales.c, comun: GR.comun.c, personalA: "var(--ink-3)", personalB: "var(--ink-3)" };
   function nombreDestIng(k, P) {
     const NF = C.nombresFondo(P);
-    return { fondoEmergencia: "Emergencia · Revolut Común", fondoObjetivos: "Objetivos · Trade Republic", fondoInversion: "Inversión · Trade Republic" }[k] || NF[k] || C.nombreOperativa(k, P);
+    return { fondoEmergencia: `Emergencia · ${BN.c} Común`, fondoObjetivos: `Objetivos · ${BN.m}`, fondoInversion: `Inversión · ${BN.m}` }[k] || NF[k] || C.nombreOperativa(k, P);
   }
   const esFondoIng = (k) => C.FONDOS.includes(k);
   function proponerIng() {
@@ -1817,8 +1831,8 @@
     const P = S.A.params;
     const usadas = I.reparto.map((l) => l.destino);
     const libres = C.DESTINOS_ING.filter((k) => !usadas.includes(k));
-    const filas = I.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo: hay que moverlo" : "Se queda en Santander"}</div></div><input class="input num-in" inputmode="decimal" data-ing-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="ing-rdel" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("");
-    const add = libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-ing-radd aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de Santander">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "";
+    const filas = I.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo: hay que moverlo" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-ing-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="ing-rdel" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("");
+    const add = libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-ing-radd aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "";
     box.innerHTML = (filas || `<p class="note" style="padding:10px 0">Escribe el importe: la app propone el reparto del plan.</p>`) + add;
     actualizarIngUI();
   }
@@ -1832,7 +1846,7 @@
     const nota = $("[data-ing-repnota]");
     const P = S.A.params;
     const propuesta = C.propuestaIngreso(P, I.importe, S.A.fase || "fase1").map((l) => `${nombreDestIng(l.destino, P).split(" · ")[0]} ${eur2(l.importe)}`).join(", ");
-    if (nota) nota.innerHTML = `<span class="reparto ${ok ? "ok" : "mal"}">${ok ? ico("check") : ""}<span class="num">Reparto: ${eur2(suma)} de ${eur2(tot)}</span></span> ${propuesta ? `Propuesta del plan: ${esc(propuesta)}.${I.repManual ? ` <button type="button" class="link-btn" data-act="ing-rprop">Volver a la propuesta</button>` : ""}` : ""} Lo que va a otra cuenta de Santander se da por movido.`;
+    if (nota) nota.innerHTML = `<span class="reparto ${ok ? "ok" : "mal"}">${ok ? ico("check") : ""}<span class="num">Reparto: ${eur2(suma)} de ${eur2(tot)}</span></span> ${propuesta ? `Propuesta del plan: ${esc(propuesta)}.${I.repManual ? ` <button type="button" class="link-btn" data-act="ing-rprop">Volver a la propuesta</button>` : ""}` : ""} Lo que va a otra cuenta de ${BN.d} se da por movido.`;
     $$("[data-ing-wrap=movido]").forEach((w) => w.classList.toggle("hidden", !(I.tipo === "real" && fondos)));
     $$("[data-ing-wrap=mejora]").forEach((w) => w.classList.toggle("hidden", !(I.tipo !== "previsto" && fondos)));
     const g = $("[data-act=ing-guardar]");
@@ -1970,8 +1984,8 @@
     ], actMet, filtM.length, filtM.reduce((a, x) => a + x.m.importe, 0)) : "";
     const cards = lista.length ? `${filtrosMet}${filtM.length ? `<div class="meta-cards">${filtM.map((x) => tarjetaMeta(x.m, x.pm)).join("")}</div>` : `<div class="empty">Ninguna meta con estos filtros.</div>`}` : `<section class="card"><div class="empty" style="padding-top:4px"><div class="h3">Todavía no hay metas</div>Empezad con una plantilla:</div><div class="chips chips-3" style="margin-top:12px">${plant}</div></section>`;
     return head("Metas", esc(titular), lede) +
-      `<div class="fab-row" style="margin:-6px 0 16px"><button class="btn primary" data-act="meta-nueva" data-p="">${ico("plus")}Añadir meta</button></div>
-      <div class="grid-2 grid-21 lay-aside"><div class="stack-m">${cards}</div>${cardObjetivos()}</div>`;
+      `<div class="fab-row" style="margin:-6px 0 16px"><button class="btn primary" data-act="meta-nueva" data-p="">${ico("plus")}Añadir meta</button><button class="btn" data-act="ir" data-r="ysi">¿Y si…?</button></div>
+      <div class="grid-2 grid-21 lay-aside"><div class="stack-m">${cards}</div><div class="stack-m">${cardObjetivos()}${cardImpuestosBolsa()}</div></div>`;
   }
   /** Protección frente a la bolsa: estado de la decisión y qué hace */
   function proteccionMetaHTML(m) {
@@ -1990,6 +2004,8 @@
         if (!x.empezada) partes.push(`Empieza en ${C.mesLargo(x.inicio)} (ventana de ${anios(x.ventana)}).`);
         if (x.totalRedirige > 0) partes.push(`Hasta ${C.mesCorto(x.mes)} pasarán a Objetivos ${eur(x.totalRedirige)} de lo que iba a Inversión${x.totalPaga > 0 ? ` (${eur(x.totalPaga)} de las pagas extra)` : ""}.`);
         if (x.venta > 0) partes.push(`Para el resto, vended unos ${eur(x.venta)} al mes de Inversión desde ${C.mesCorto(x.ventaDesde)}.`);
+        const imps = (x.impuestosVentas || []).filter((y) => y.impuesto > 0.5);
+        if (imps.length) partes.push(`Si la bolsa va como en el caso normal, esas ventas tendrán ganancias: unos ${imps.map((y) => `${eur(y.impuesto)} de IRPF en la renta de junio de ${y.anio + 1}`).join(" y ")}.`);
       }
       return `<div class="meta-est ok">${ico("check")}<span><b>Protegida de la bolsa.</b> ${partes.join(" ")}</span></div><div class="btn-row" style="margin-top:-4px">${btn("prot-quitar", "Quitar protección", false, ' data-2step="Quitar de verdad"')}</div>`;
     }
@@ -2025,9 +2041,12 @@
     }
     // riesgo de bolsa si la meta se apoya en Inversión
     const rg = (S.riesgoMetas || {})[m.id];
+    const fz = rg && rg.fiscal ? rg.fiscal.medio : null;
+    const irpfHTML = fz && fz.impuesto >= 1 ? `<div class="meta-est info">${ico("info")}<span><b>Impuestos al vender:</b> si la bolsa va como en el caso normal, para sacar ${eur(rg.deInv)} limpios hay que vender unos ${eur(fz.vende)}: hay ${eur(fz.ganancia)} de ganancia y Hacienda pedirá unos <b>${eur(fz.impuesto)}</b> en la renta de junio de ${rg.fiscal.anioPago}. Guardad ese dinero hasta entonces.</span></div>` : "";
     const riesgoHTML = !rg ? "" : rg.falta >= 50
       ? `<div class="meta-est warn">${ico("alert")}<span>Si la bolsa va mal (1 de cada 10 casos), en ${C.mesCorto(rg.mes)} faltarían unos <b>${eur(rg.falta)}</b> de los ${eur(rg.deInv)} que esperáis de Inversión.</span></div>`
       : `<div class="meta-est info">${ico("info")}<span>De Inversión esperáis ${eur(rg.deInv)}. En ${C.mesCorto(rg.mes)} tendríais entre ${eur(rg.malo)} y ${eur(rg.bueno)}: incluso en un mal año de bolsa (1 de cada 10) llegaría, pero quedaría poco margen.</span></div>`;
+    const riesgoTodo = riesgoHTML + irpfHTML;
     const protHTML = proteccionMetaHTML(m);
     // con el plan actual, ¿cuándo se llega? (contando con las demás metas)
     let llegaHTML = "";
@@ -2045,10 +2064,24 @@
     const puedePagar = aPagar && !enViaje() && (venc.length || (it && it.meses <= 12));
     return `<article class="card meta-card">
       <div class="meta-top"><div><h3 class="h3">${esc(m.nombre)}</h3><div class="row-s">${cuando}</div></div><div class="meta-imp"><span class="num">${eur(m.importe)}</span>${tagEstado}</div></div>
-      ${cuerpo}${llegaHTML}${protHTML}${riesgoHTML}${vencHTML}
+      ${cuerpo}${llegaHTML}${protHTML}${riesgoTodo}${vencHTML}
       <div class="btn-row meta-acc">${m.usaInversion ? `<span class="tag"><span class="sw" style="--c:var(--f-inversion)"></span>Se apoya en Inversión</span>` : ""}<span style="flex:1"></span><button class="btn small" data-act="meta-edit" data-id="${esc(m.id)}">Editar</button>${puedePagar ? `<button class="btn small" data-act="meta-pagar" data-id="${esc(m.id)}" data-clave="${esc(aPagar.clave)}" data-mes="${esc(aPagar.mes)}">${ico("check")}Marcar pagada</button>` : ""}</div>
     </article>`;
   }
+  /* ---------- Impuestos de la bolsa ---------- */
+  function cardImpuestosBolsa() {
+    const A = S.A;
+    if (A.vacio) return "";
+    const f = A.inversion.fiscal;
+    const T = { A: A.nombres.A, B: A.nombres.B, AB: `${A.nombres.A} y ${A.nombres.B} a medias` }[f.titular];
+    const anios = (A.impuestosBolsa || []).slice(-4).reverse();
+    const filas = anios.map((x) => `<div class="row"><div><div class="row-t">Vendido en ${x.anio}: ${eur(x.vendido)}</div><div class="row-s">${x.desconocido ? "Falta lo aportado en alguna foto de saldos: no se puede calcular la ganancia" : `Ganancia estimada ${eur(x.ganancia)} · renta de junio de ${x.anio + 1}`}${x.pendiente ? "" : " · ya pasó"}</div></div><div class="row-v num">${x.desconocido ? "—" : eur(x.impuesto)}</div></div>`).join("");
+    const hoy = A.inversion.valor > 0 ? (f.conocido ? `<p class="note" style="margin-top:10px">Si vendierais hoy toda la Inversión (${eur(A.inversion.valor)}), la ganancia sería de ${eur(f.ganancia)} y el IRPF, unos <b>${eur(f.impuesto)}</b>. Os quedarían ${eur(f.neto)}.</p>` : `<p class="note" style="margin-top:10px">Para saber cuánto pagaríais al vender, apuntad lo aportado a Inversión en la foto de saldos.</p>`) : "";
+    if (!filas && !hoy) return "";
+    return `<section class="card" id="sec-irpf">${cardHead("Impuestos de la bolsa", `Al vender con ganancias se paga IRPF en la renta del año siguiente. Titular: ${esc(T)}.`)}
+      ${filas ? `<div class="rows">${filas}</div><p class="note">El plan ya resta de Objetivos, en junio, lo que falte por pagar.</p>` : ""}${hoy}</section>`;
+  }
+
   function cardObjetivos() {
     const A = S.A;
     const M = A.metas;
@@ -2246,16 +2279,34 @@
     const vista = U.vista === "anios" ? "anios" : "meses";
     const quien = U.quien === "A" || U.quien === "B" ? U.quien : "fam";
     let barras = [], v = null;
+    // desde y hasta elegidos a mano (meses: mes y año; años: solo el año). Un periodo de los botones los quita
+    const mesesTodos = serie.map((m) => m.mes);
+    const aniosTodos = Array.from(new Set(mesesTodos.map((m) => m.slice(0, 4))));
+    const okMes = (m) => /^\d{4}-\d{2}$/.test(m || "");
+    let rango = null;
     if (vista === "meses") {
-      v = ventanaMeses("g-ah", serie.map((m) => m.mes), { defecto: "1a", barras: true, ancla: C.addMonths(A.base, 6) });
-      barras = serie.filter((m) => v.en(m.mes)).map((m) => barraAhorro([m], quien, m.mes, m.mes));
+      v = ventanaMeses("g-ah", mesesTodos, { defecto: "1a", barras: true, ancla: C.addMonths(A.base, 6) });
+      if (okMes(U.desde) || okMes(U.hasta)) {
+        let d0 = okMes(U.desde) ? U.desde : mesesTodos[0], d1 = okMes(U.hasta) ? U.hasta : mesesTodos[mesesTodos.length - 1];
+        if (d0 > d1) [d0, d1] = [d1, d0];
+        rango = { desde: d0, hasta: d1 };
+        barras = serie.filter((m) => m.mes >= d0 && m.mes <= d1).map((m) => barraAhorro([m], quien, m.mes, m.mes));
+      } else barras = serie.filter((m) => v.en(m.mes)).map((m) => barraAhorro([m], quien, m.mes, m.mes));
     } else {
-      const anios = Array.from(new Set(serie.map((m) => m.mes.slice(0, 4)))).slice(0, 6);
-      barras = anios.map((y) => barraAhorro(serie.filter((m) => m.mes.slice(0, 4) === y), quien, y, y));
+      let y0 = aniosTodos.includes(U.aDesde) ? U.aDesde : aniosTodos[0];
+      let y1 = aniosTodos.includes(U.aHasta) ? U.aHasta : aniosTodos[Math.min(aniosTodos.length, 6) - 1];
+      if (y0 > y1) [y0, y1] = [y1, y0];
+      rango = { desde: y0, hasta: y1 };
+      barras = aniosTodos.filter((y) => y >= y0 && y <= y1).map((y) => barraAhorro(serie.filter((m) => m.mes.slice(0, 4) === y), quien, y, y));
     }
+    if (!barras.length) barras = [barraAhorro([serie[serie.length - 1]], quien, vista === "meses" ? serie[serie.length - 1].mes : serie[serie.length - 1].mes.slice(0, 4), "")];
     const tot = barraAhorro(barras.reduce((a, b) => a.concat(b.ms), []), quien, "", "");
     const nPrev = tot.ms.filter((m) => m.proy).length;
-    const periodo = vista === "meses" ? (v.r === "todo" ? "Todo el periodo" : `${C.mesCorto(v.desde)} – ${C.mesCorto(v.hasta)}`) : `${barras[0].etq} – ${barras[barras.length - 1].etq}`;
+    const periodo = vista === "meses" ? (rango ? `${C.mesCorto(rango.desde)} – ${C.mesCorto(rango.hasta)}` : v.r === "todo" ? "Todo el periodo" : `${C.mesCorto(v.desde)} – ${C.mesCorto(v.hasta)}`) : `${barras[0].etq} – ${barras[barras.length - 1].etq}`;
+    const selAnio = (k, val) => `<select class="input" data-ah-rango="${k}" aria-label="${k === "aDesde" ? "Desde el año" : "Hasta el año"}">${aniosTodos.map((y) => `<option value="${y}" ${y === val ? "selected" : ""}>${y}</option>`).join("")}</select>`;
+    const desdeHasta = vista === "meses"
+      ? `<div class="ah-rango"><label><span class="lbl">Desde</span><input type="month" class="input" data-ah-rango="desde" min="${mesesTodos[0]}" max="${mesesTodos[mesesTodos.length - 1]}" value="${rango ? rango.desde : v.desde}"></label><label><span class="lbl">Hasta</span><input type="month" class="input" data-ah-rango="hasta" min="${mesesTodos[0]}" max="${mesesTodos[mesesTodos.length - 1]}" value="${rango ? rango.hasta : v.hasta}"></label>${rango ? `<button type="button" class="btn small ghost" data-act="ah-rango-quitar">Quitar</button>` : ""}</div>`
+      : `<div class="ah-rango"><label><span class="lbl">Desde</span>${selAnio("aDesde", rango.desde)}</label><label><span class="lbl">Hasta</span>${selAnio("aHasta", rango.hasta)}</label></div>`;
     const nota = nPrev === tot.ms.length ? "todo previsto según el Anexo" : nPrev ? `${nPrev} ${plural(nPrev, "mes previsto", "meses previstos")} según el Anexo` : "todo real";
     const mk = (l, val, sub, cls) => `<div><span class="lbl">${l}</span><b class="num ${cls || ""}">${val}</b><small>${sub}</small></div>`;
     const kpis = `<div class="mini-kpis ah-kpis">${mk("Ingresos", eur(tot.ing), quien === "fam" ? `Nóminas, pagas${tot.t.extra > 0 ? " e ingresos extra" : " y extras"}` : "Nómina y pagas")}${mk(quien === "fam" ? "A patrimonio" : "Aporta al ahorro", eur(tot.fondos), tot.ninos > 0 ? `Y ${eur(tot.ninos)} a los niños` : "A los fondos")}${mk("Capacidad de ahorro", pctEnt(tot.pct), `${eur(tot.ahorrado)} ahorrados`, "delta-pos")}${quien === "fam" ? mk("Gastos extraordinarios", tot.extraord > 0 ? `−${eur(tot.extraord)}` : "0 €", tot.desvio > 0 ? `Y −${eur(tot.desvio)} sacados de los ahorros` : "Pagados desde los fondos", tot.extraord > 0 ? "delta-neg" : "") : mk("Gastado", eur(tot.gastado), "Lo que no va al ahorro")}</div>`;
@@ -2267,7 +2318,7 @@
     const filas = barras.map((b) => `<tr><td>${vista === "meses" ? C.mesCorto(b.etq) : b.etq}${b.proy ? " · previsto" : b.mixto ? " · en parte previsto" : ""}</td><td class="n">${eur(b.ing)}</td><td class="n">${eur(b.fondos)}</td><td class="n">${eur(b.ninos)}</td><td class="n">${eur(b.gastado)}</td>${quien === "fam" ? `<td class="n">${b.extraord ? "−" + eur(b.extraord) : "—"}</td>` : ""}<td class="n"><b>${pctEnt(b.pct)}</b></td></tr>`).join("");
     const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>${vista === "meses" ? "Mes" : "Año"}</th><th class="n">Ingresos</th><th class="n">A fondos</th><th class="n">Niños</th><th class="n">Gastado</th>${quien === "fam" ? `<th class="n">Extraord.</th>` : ""}<th class="n">% ahorro</th></tr></thead><tbody>${filas}</tbody></table></div>`;
     const sub = `${periodo} · ${nota}. ${quien === "fam" ? "Cada barra es lo que entra: lo ahorrado abajo y lo gastado del día a día encima. Los gastos extraordinarios van por debajo de cero." : `Lo que ingresa ${esc(N[quien])} y su parte del ahorro. Los gastos extraordinarios y los ingresos extra solo se ven en Familia.`}`;
-    return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", sub)}${ctrls}${kpis}${vista === "meses" ? controlPeriodo(v) : ""}<div class="fig tall" id="g-ah" aria-label="Ingresos de cada periodo: ahorrado, gastado y gastos extraordinarios"></div>${legend(leg)}
+    return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", sub)}${ctrls}${kpis}${vista === "meses" && !rango ? controlPeriodo(v) : ""}${desdeHasta}<div class="fig tall" id="g-ah" aria-label="Ingresos de cada periodo: ahorrado, gastado y gastos extraordinarios"></div>${legend(leg)}
       <h3 class="h3" style="margin:16px 0 2px">Capacidad de ahorro</h3><p class="sub">Qué parte de lo que entra se ahorra${quien === "fam" ? ", fondos y niños juntos" : ""}.</p><div class="fig short" id="g-ahp" aria-label="Porcentaje de ahorro de cada periodo"></div>
       ${fold("Ver los datos", tabla)}</section>`;
   }
@@ -2402,7 +2453,7 @@
         <li><b>La horquilla</b> no es una previsión: simula muchos caminos posibles de la bolsa y muestra uno malo, uno normal y uno bueno. Cada mes se recalcula desde lo que vale de verdad.</li></ul></section>`;
     if (!lista.length) {
       return head("Niños", "Cuentas de inversión para los niños", "Un fondo a nombre de cada niño, aparte del patrimonio de la familia. Cada mes, una transferencia desde la Cuenta común.") +
-        `<div class="stack-l"><section class="card"><div class="empty"><div class="h3">Todavía no hay cuentas</div>Añade una por niño. Por defecto, 30 € al mes durante 20 años, en Trade Republic.</div><div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-act="nino-nuevo" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir niño</button></div></section>${explica}</div>`;
+        `<div class="stack-l"><section class="card"><div class="empty"><div class="h3">Todavía no hay cuentas</div>Añade una por niño. Por defecto, 30 € al mes durante 20 años, en ${BN.m}.</div><div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-act="nino-nuevo" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir niño</button></div></section>${explica}</div>`;
     }
     const total = C.r2(lista.reduce((a, r) => a + (r.valor ? r.valor.valor : r.aportado.total), 0));
     const mens = C.r2(lista.reduce((a, r) => a + r.mensual, 0));
@@ -2448,7 +2499,7 @@
       const otro = (S.datos.ninos || [])[0];
       const inicio = otro ? otro.inicio : prox;
       const imp = otro ? C.aportacionNinoEn(otro, prox > otro.inicio ? prox : otro.inicio) : 30;
-      S.nino = { id: C.genId("nino"), nuevo: true, nombre: "", titular: otro ? (otro.titular === "A" ? "B" : "A") : "A", entidad: otro ? otro.entidad : "Trade Republic", inicio, importe: fmtIn(imp), importe0: imp, desde: inicio, horizonte: otro ? String(otro.horizonte) : "20", perfil: otro ? otro.perfil : "global", rentabilidad: "6", volatilidad: "15" };
+      S.nino = { id: C.genId("nino"), nuevo: true, nombre: "", titular: otro ? (otro.titular === "A" ? "B" : "A") : "A", entidad: otro ? otro.entidad : `${BN.m}`, inicio, importe: fmtIn(imp), importe0: imp, desde: inicio, horizonte: otro ? String(otro.horizonte) : "20", perfil: otro ? otro.perfil : "global", rentabilidad: "6", volatilidad: "15" };
     }
     abrirSheet({ titulo: ex ? `Cuenta de ${ex.nombre}` : "Nueva cuenta para un niño", cuerpo: htmlNino(), pie: `<span class="err" data-nino-err style="flex:1 1 140px"></span>${ex ? `<button class="btn danger" data-act="nino-borrar" data-2step="Borrar de verdad">Borrar</button>` : ""}<button class="btn primary" data-act="nino-guardar">Guardar</button>`, onClose: () => (S.nino = null) });
     notaNino();
@@ -2579,7 +2630,7 @@
     const suma = (tp) => C.r2(delAnio.filter((t) => C.tipoTransferencia(t) === tp).reduce((a, t) => a + t.importe, 0));
     const titular = todas.length ? `${delAnio.length} ${plural(delAnio.length, "transferencia", "transferencias")} en ${anio}` : "Apunta el dinero que movéis entre cuentas";
     const lede = "Cuando pasáis dinero de una cuenta a otra fuera de las órdenes del día 3. Apuntadas, la app no las confunde con gasto ni con ahorro del día a día, y lo esperado al registrar cuadra.";
-    const lista = todas.length ? `<div class="rows">${todas.map(filaTransferencia).join("")}</div>` : `<div class="empty"><div class="h3">Todavía no hay transferencias</div>Por ejemplo, si un mes vais justos y pasáis 200 € de Emergencia a Santander.</div>`;
+    const lista = todas.length ? `<div class="rows">${todas.map(filaTransferencia).join("")}</div>` : `<div class="empty"><div class="h3">Todavía no hay transferencias</div>Por ejemplo, si un mes vais justos y pasáis 200 € de Emergencia a ${BN.d}.</div>`;
     const resumen = `<div class="mini-kpis"><div><span class="lbl">Ahorro extra en ${anio}</span><b class="num delta-pos">${eur2(C.r2(suma("ahorro") + delAnio.filter((t) => C.tipoTransferencia(t) === "ninos" && C.esOper(t.origen)).reduce((a, t) => a + t.importe, 0)))}</b><small>Del día a día a fondos o niños</small></div><div><span class="lbl">Sacado de los ahorros</span><b class="num ${suma("desvio") > 0 ? "delta-neg" : ""}">${eur2(suma("desvio"))}</b><small>De fondos al día a día</small></div></div>`;
     const puntos = Object.keys(C.TIPOS_TRANSF).map((k) => `<li><b>${C.TIPOS_TRANSF[k].nombre}</b>: ${C.TIPOS_TRANSF[k].ayuda.charAt(0).toLowerCase() + C.TIPOS_TRANSF[k].ayuda.slice(1)}.</li>`).join("");
     return head("Extraordinarios", esc(titular), lede) + tabs +
@@ -2598,7 +2649,7 @@
     const P = S.A.params;
     const prev = S.datos.estados.filter((e) => e.tipo !== "plan" && e.fecha < X.est.fecha).slice(-1)[0];
     const lista = C.transferenciasEntre(S.datos, prev ? prev.fecha : "0000", null);
-    return `<div class="cierre-trf"><h3 class="h3" style="margin:14px 0 2px">${ico("transf")}Transferencias entre cuentas</h3><p class="note">¿Habéis movido dinero entre cuentas fuera de las órdenes? Por ejemplo, de Emergencia a Santander porque ibais justos. Apuntadlo para que no cuente como gasto ni como ahorro del día a día.</p>${lista.length ? `<div class="rows">${lista.map(filaTransferencia).join("")}</div>` : ""}<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-act="trf-nueva">${ico("plus")}Apuntar transferencia</button></div></div>`;
+    return `<div class="cierre-trf"><h3 class="h3" style="margin:14px 0 2px">${ico("transf")}Transferencias entre cuentas</h3><p class="note">¿Habéis movido dinero entre cuentas fuera de las órdenes? Por ejemplo, de Emergencia a ${BN.d} porque ibais justos. Apuntadlo para que no cuente como gasto ni como ahorro del día a día.</p>${lista.length ? `<div class="rows">${lista.map(filaTransferencia).join("")}</div>` : ""}<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-act="trf-nueva">${ico("plus")}Apuntar transferencia</button></div></div>`;
   }
   /* ----- hoja de transferencia ----- */
   function abrirTransferencia(id, pre) {
@@ -2611,7 +2662,7 @@
   function opcionesCuentaT(sel, conNinos) {
     const P = S.A.params;
     const op = (k) => `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>${esc(C.nombreCuentaT(k, P, S.datos))}</option>`;
-    return `<optgroup label="Día a día (Santander)">${C.OPERATIVOS.map(op).join("")}</optgroup><optgroup label="Fondos">${C.FONDOS.map(op).join("")}</optgroup>${conNinos && (S.datos.ninos || []).length ? `<optgroup label="Niños">${S.datos.ninos.map((n) => op("nino:" + n.id)).join("")}</optgroup>` : ""}`;
+    return `<optgroup label="Día a día (${BN.d})">${C.OPERATIVOS.map(op).join("")}</optgroup><optgroup label="Fondos">${C.FONDOS.map(op).join("")}</optgroup>${conNinos && (S.datos.ninos || []).length ? `<optgroup label="Niños">${S.datos.ninos.map((n) => op("nino:" + n.id)).join("")}</optgroup>` : ""}`;
   }
   function htmlTransferencia() {
     const X = S.trf;
@@ -2663,8 +2714,8 @@
         ${filaC("Plan", cas.plan, "Lo que tocaba según el Anexo", "ini")}
         ${Math.abs(cas.gastos) >= 0.5 ? filaC("Gastos extraordinarios", -cas.gastos, "Pagados desde los fondos") : ""}
         ${Math.abs(cas.ingresos) >= 0.5 ? filaC("Ingresos extra", cas.ingresos, "Los que cuentan como mejora") : ""}
-        ${Math.abs(cas.pendiente) >= 0.5 ? filaC("Pendiente de mover", -cas.pendiente, "Aún en las cuentas de Santander") : ""}
-        ${Math.abs(cas.pagasSantander || 0) >= 0.5 ? filaC("Pagas extra que se quedaron en Santander", -cas.pagasSantander, "Lo que decidisteis no pasar a fondos") : ""}
+        ${Math.abs(cas.pendiente) >= 0.5 ? filaC("Pendiente de mover", -cas.pendiente, `Aún en las cuentas de ${BN.d}`) : ""}
+        ${Math.abs(cas.pagasSantander || 0) >= 0.5 ? filaC(`Pagas extra que se quedaron en ${BN.d}`, -cas.pagasSantander, "Lo que decidisteis no pasar a fondos") : ""}
         ${Math.abs(cas.barrido) >= 0.5 ? filaC("Sobró del día a día", cas.barrido, "Excedentes movidos a los fondos") : ""}
         ${(cas.ahorroExtra || 0) >= 0.5 ? filaC("Ahorro extra", cas.ahorroExtra, "Transferencias del día a día a los fondos") : ""}
         ${(cas.desvios || 0) >= 0.5 ? filaC("Sacado de los ahorros", -cas.desvios, (cas.listaDesvios || []).slice(0, 2).map((t) => t.concepto || C.fechaCorta(t.fecha)).join(", ") || "Transferencias de los fondos al día a día") : ""}
@@ -2685,7 +2736,7 @@
     const todos = A.sobrantes || [];
     const vS = ventanaMeses("sobrante", todos.map((x) => C.mesBaseDeFecha(x.desde)), { defecto: "1a", barras: true });
     const lista = todos.filter((x) => vS.en(C.mesBaseDeFecha(x.desde))).reverse();
-    if (!todos.length) return `<section class="card" id="sec-sobrante">${cardHead("Lo que sobra del día a día", "En las cuentas de Santander, entre mediciones")}<div class="empty">Con dos mediciones en meses seguidos verás cuánto os sobra o gastáis de más cada mes, por cuenta.</div></section>`;
+    if (!todos.length) return `<section class="card" id="sec-sobrante">${cardHead("Lo que sobra del día a día", `En las cuentas de ${BN.d}, entre mediciones`)}<div class="empty">Con dos mediciones en meses seguidos verás cuánto os sobra o gastáis de más cada mes, por cuenta.</div></section>`;
     const cls = (v) => (v > 0.5 ? "delta-pos" : v < -0.5 ? "delta-neg" : "");
     const media = A.sobranteMedia;
     const sumaV = C.r2(lista.reduce((a, x) => a + x.total, 0));
@@ -2697,8 +2748,8 @@
       const tip = `${mes}${x.meses > 1 ? ` (media de ${x.meses} meses)` : ""}|${C.OPERATIVOS.map((k) => `${C.nombreOperativa(k, P)}: ${eur(x.cuentas[k], { signo: true })}`).join("|")}|Total: ${eur(x.total, { signo: true })}${x.nomina && Math.abs(x.nomina.total) >= 0.5 ? `|Aparte, nóminas: ${eur(x.nomina.total, { signo: true })}` : ""}`;
       return `<div class="sob-row" data-tip="${esc(tip)}" tabindex="0"><span class="sob-m">${C.mesCorto(C.mesBaseDeFecha(x.desde)).split(" ")[0]} ’${C.mesBaseDeFecha(x.desde).slice(2, 4)}</span><span class="sob-bar"><i class="${x.total >= 0 ? "pos" : "neg"}" style="width:${w.toFixed(1)}%"></i></span><span class="num ${cls(x.total)}">${eur(x.total, { signo: true })}</span></div>`;
     }).join("");
-    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace("Santander ", ""))}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${lista.map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${cls(x.cuentas[k])}">${eur(x.cuentas[k], { signo: true })}</td>`).join("")}<td class="n"><b class="${cls(x.total)}">${eur(x.total, { signo: true })}</b></td></tr>`).join("")}</tbody></table></div>`;
-    return `<section class="card" id="sec-sobrante">${cardHead(esc(tit), `Media de los últimos ${Math.min(3, lista.length)} ${plural(Math.min(3, lista.length), "mes", "meses")} en Santander Común y personales. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.`)}${controlPeriodo(vS)}<div class="sob">${filas}</div>${vS.r !== "todo" && lista.length > 1 ? `<p class="note">En este periodo: <b class="${cls(sumaV)}">${eur(sumaV, { signo: true })}</b> en total.</p>` : ""}${fold("Ver por cuenta", tabla, lista.length <= 3)}</section>`;
+    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace(`${BN.d} `, ""))}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${lista.map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${cls(x.cuentas[k])}">${eur(x.cuentas[k], { signo: true })}</td>`).join("")}<td class="n"><b class="${cls(x.total)}">${eur(x.total, { signo: true })}</b></td></tr>`).join("")}</tbody></table></div>`;
+    return `<section class="card" id="sec-sobrante">${cardHead(esc(tit), `Media de los últimos ${Math.min(3, lista.length)} ${plural(Math.min(3, lista.length), "mes", "meses")} en ${BN.d} Común y personales. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.`)}${controlPeriodo(vS)}<div class="sob">${filas}</div>${vS.r !== "todo" && lista.length > 1 ? `<p class="note">En este periodo: <b class="${cls(sumaV)}">${eur(sumaV, { signo: true })}</b> en total.</p>` : ""}${fold("Ver por cuenta", tabla, lista.length <= 3)}</section>`;
   }
   function cardAportaciones(rango) {
     const A = S.A;
@@ -2890,9 +2941,9 @@
     const dcO = C.ordenesDesdeComun(d);
     const mapaO = A.vacio ? {} : A.ordenes.mapaVista || A.ordenes.mapa;
     if (!S.ordDraft) { S.ordDraft = {}; d.ordenesPermanentes.forEach((o) => (S.ordDraft[`${o.miembro}.${o.destino}`] = fmtIn(o.importe))); }
-    const ordRows = C.MIEMBROS_ORDEN(dcO).map((m) => `<h3 class="h3" style="margin:12px 0 2px">${m === "C" ? "Santander Común · día 3" : esc(N[m]) + (dcO ? " · día 2" : "")}</h3>${C.destinosDe(m, dcO).filter((dst) => dst.key !== "otroMiembro" || (!A.vacio && mapaO[`${m}.otroMiembro`]) || C.num(S.ordDraft[`${m}.otroMiembro`]) > 0).map((dst) => { const key = `${m}.${dst.key}`; const toca = mapaO[key] || 0; const puesta = S.ordDraft[key]; const difiere = !A.vacio && puesta != null && puesta !== "" && Math.round(C.num(puesta)) !== Math.round(toca); return `<div class="reg-row"><div class="reg-n">${esc(C.nombreDestino(dst.key, m, A.params))}</div><div class="reg-e">Toca ${eur(toca)}${difiere ? ` · ${deltaHTML(toca - C.num(puesta))}` : ""}</div><input class="input num-in" inputmode="decimal" data-ord="${key}" value="${esc(S.ordDraft[key] != null ? S.ordDraft[key] : "")}" placeholder="0" aria-label="${esc(m === "C" ? "Santander Común" : N[m])} a ${esc(C.nombreDestino(dst.key, m, A.params))}"></div>`; }).join("")}`).join("");
-    const modoO = `<div class="field" style="margin-top:6px"><span class="lbl">Camino del dinero</span><div class="seg" role="group" aria-label="Camino del dinero"><button type="button" data-act="ord-modo" data-v="directo" aria-pressed="${!dcO}">Cada uno a cada fondo</button><button type="button" data-act="ord-modo" data-v="comun" aria-pressed="${dcO}">Todo por la Común</button></div><p class="note">${dcO ? "Día 2: cada uno pasa a la Común su parte del gasto y del ahorro. Día 3: la Común manda una transferencia a Revolut y otra a Trade Republic. Día 4: se reparte dentro de cada una. A cada fondo llega lo mismo; solo cambia el camino." : "Día 3: cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic."}</p></div>`;
-    const ordCard = `<section class="card" id="sec-ordenes">${cardHead(dcO ? "Órdenes permanentes de Santander" : "Transferencias periódicas del día 3", dcO ? "Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo." : "Son las órdenes permanentes programadas en Santander: cada mes salen de la cuenta personal de cada uno hacia la común, Revolut y Trade Republic. Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo.")}${modoO}${ordRows}
+    const ordRows = C.MIEMBROS_ORDEN(dcO).map((m) => `<h3 class="h3" style="margin:12px 0 2px">${m === "C" ? `${BN.d} Común · día 3` : esc(N[m]) + (dcO ? " · día 2" : "")}</h3>${C.destinosDe(m, dcO).filter((dst) => dst.key !== "otroMiembro" || (!A.vacio && mapaO[`${m}.otroMiembro`]) || C.num(S.ordDraft[`${m}.otroMiembro`]) > 0).map((dst) => { const key = `${m}.${dst.key}`; const toca = mapaO[key] || 0; const puesta = S.ordDraft[key]; const difiere = !A.vacio && puesta != null && puesta !== "" && Math.round(C.num(puesta)) !== Math.round(toca); return `<div class="reg-row"><div class="reg-n">${esc(C.nombreDestino(dst.key, m, A.params))}</div><div class="reg-e">Toca ${eur(toca)}${difiere ? ` · ${deltaHTML(toca - C.num(puesta))}` : ""}</div><input class="input num-in" inputmode="decimal" data-ord="${key}" value="${esc(S.ordDraft[key] != null ? S.ordDraft[key] : "")}" placeholder="0" aria-label="${esc(m === "C" ? `${BN.d} Común` : N[m])} a ${esc(C.nombreDestino(dst.key, m, A.params))}"></div>`; }).join("")}`).join("");
+    const modoO = `<div class="field" style="margin-top:6px"><span class="lbl">Camino del dinero</span><div class="seg" role="group" aria-label="Camino del dinero"><button type="button" data-act="ord-modo" data-v="directo" aria-pressed="${!dcO}">Cada uno a cada fondo</button><button type="button" data-act="ord-modo" data-v="comun" aria-pressed="${dcO}">Todo por la Común</button></div><p class="note">${dcO ? `Día 2: cada uno pasa a la Común su parte del gasto y del ahorro. Día 3: la Común manda una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión). Día 4: se reparte dentro de ${BN.c}. A cada fondo llega lo mismo; solo cambia el camino.` : `Día 3: cada uno manda desde su cuenta personal a la Común, a ${BN.c} y a ${BN.m}.`}</p></div>`;
+    const ordCard = `<section class="card" id="sec-ordenes">${cardHead(dcO ? `Órdenes permanentes de ${BN.d}` : "Transferencias periódicas del día 3", dcO ? "Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo." : `Son las órdenes permanentes programadas en ${BN.d}: cada mes salen de la cuenta personal de cada uno hacia la común, ${BN.c} y ${BN.m}. Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo.`)}${modoO}${ordRows}
       <div class="btn-row" style="margin-top:14px">${A.vacio ? "" : `<button class="btn" data-act="ord-copiar">Copiar las que tocan</button>`}<button class="btn primary" data-act="ord-guardar">Guardar órdenes</button></div></section>`;
     const tema = S.ui.tema;
     const ajCard = `<section class="card">${cardHead("Ajustes", "Se guardan en este navegador; los meses también van en la copia.")}
@@ -2902,8 +2953,31 @@
         <div class="field"><label for="aj-margen">Margen para recibos aproximados (%)</label><input id="aj-margen" class="input num-in" inputmode="decimal" data-ajuste="margen" value="${esc(String(d.ajustes.margenAproximados != null ? d.ajustes.margenAproximados : 15).replace(".", ","))}"></div>
       </div>
       <div class="field" style="margin-top:14px"><span class="lbl">Tema</span><div class="seg" role="group" aria-label="Tema">${[["oscuro", "Oscuro"], ["claro", "Claro"], ["sistema", "Sistema"]].map(([k, t]) => `<button data-act="tema" data-v="${k}" aria-pressed="${tema === k}">${t}</button>`).join("")}</div></div></section>`;
+    // diseño sencillo, entrando desde Ajustes: solo la sección elegida
+    const solo = NUEVO && S.cfgSolo ? { "sec-anexo": anexoCard, "sec-dom": domCard, "sec-ordenes": ordCard, "sec-bancos": cardBancos(), "sec-escenario": cardEscenario() + ajCard }[S.cfgSolo] : null;
+    if (solo) return `<div class="stack-l nv-col">${solo}</div>`;
     return head("Configuración", "Las reglas de la familia", "Anexo I con versiones, recibos domiciliados y órdenes permanentes.") +
-      `<div class="grid-2 lay-cols"><div class="stack-l">${anexoCard}${domCard}</div><div class="stack-l">${ordCard}${cardEscenario()}${ajCard}</div></div>`;
+      `<div class="grid-2 lay-cols"><div class="stack-l">${anexoCard}${domCard}</div><div class="stack-l">${ordCard}${cardBancos()}${cardEscenario()}${ajCard}</div></div>`;
+  }
+  /** Nombres de los bancos, interés de las huchas y titular de la Inversión (van en el archivo, en ajustes) */
+  function cardBancos() {
+    const d = S.datos, A = S.A;
+    const b = C.bancosDe(d), it = C.interesesDe(d);
+    const N = A.vacio ? { A: "A", B: "B" } : A.nombres;
+    const dis = enViaje() ? "disabled" : "";
+    const banco = (k, t, s) => `<div class="field"><label for="bn-${k}">${t}</label><input id="bn-${k}" class="input" data-banco="${k}" value="${esc((d.ajustes.bancos || {})[k] || "")}" placeholder="${esc(C.BANCOS_DEF[k])}" maxlength="30" autocomplete="off" ${dis}><p class="note" style="margin:4px 0 0">${s}</p></div>`;
+    const tasa = (f, t) => `<div class="field"><label for="int-${f}">${t}</label><input id="int-${f}" class="input num-in" inputmode="decimal" data-interes="${f}" value="${it[f] ? esc(String(it[f]).replace(".", ",")) : ""}" placeholder="0" autocomplete="off" ${dis}></div>`;
+    const T = C.titularInversion(d);
+    const intMes = A.vacio ? 0 : A.interesesMes;
+    return `<section class="card" id="sec-bancos">${cardHead("Bancos, intereses e impuestos", "Cómo se llaman vuestros bancos, qué interés dan las huchas y de quién es la inversión.")}
+      <div class="form-grid">${banco("diario", "Banco del día a día", "Cuenta común y la de cada uno")}${banco("colchones", "Banco de los colchones y la emergencia", "Colchón de cada uno y hucha de emergencia")}${banco("metas", "Banco de metas e inversión", "Objetivos e Inversión")}</div>
+      <h3 class="h3" style="margin:16px 0 2px">Interés al año de cada hucha (%)</h3>
+      <p class="note" style="margin:0 0 8px">El bruto que anuncia el banco. La app le quita el 19 % de IRPF y lo suma a la previsión y a lo esperado en la foto de saldos. Vacío = sin interés.</p>
+      <div class="form-grid two">${tasa("fondoPersonalMiembroA", `Colchón de ${esc(N.A)}`)}${tasa("fondoPersonalMiembroB", `Colchón de ${esc(N.B)}`)}${tasa("fondoEmergencia", "Emergencia")}${tasa("fondoObjetivos", "Objetivos (metas)")}</div>
+      ${intMes > 0 ? `<p class="note">Con lo que hay ahora, unos <b>${eur2(intMes)}</b> al mes ya sin IRPF.</p>` : ""}
+      <h3 class="h3" style="margin:16px 0 2px">¿De quién es la cuenta de Inversión?</h3>
+      <p class="note" style="margin:0 0 8px">Al vender con ganancias se paga IRPF por persona y por tramos (19 % hasta 6.000 €, 21 % hasta 50.000 €, 23 % hasta 200.000 €…). Si es de los dos, cada uno declara la mitad.</p>
+      <div class="seg block" role="group" aria-label="Titular de Inversión">${[["A", esc(N.A)], ["B", esc(N.B)], ["AB", "De los dos"]].map(([k, t]) => `<button type="button" data-act="inv-titular" data-v="${k}" aria-pressed="${T === k}" ${dis}>${t}</button>`).join("")}</div></section>`;
   }
   function cardEscenario() {
     const e = C.escenarioInversion(S.datos);
@@ -3557,15 +3631,15 @@
     const todosG = (A.sobrantes || []).filter((x) => x.disponible);
     const vG = ventanaMeses("g-gasto", todosG.map((x) => C.mesBaseDeFecha(x.desde)), { defecto: "6m", barras: true });
     const serie = todosG.filter((x) => vG.en(C.mesBaseDeFecha(x.desde)));
-    if (!serie.length) return `<section class="card">${cardHead("¿Os llega el dinero de Santander?", "Por mes y cuenta: lo que había para gastar y lo que gastasteis")}<div class="empty">Con dos mediciones en meses seguidos verás aquí, cuenta a cuenta, si gastáis más o menos de lo disponible.</div></section>`;
+    if (!serie.length) return `<section class="card">${cardHead(`¿Os llega el dinero de ${BN.d}?`, "Por mes y cuenta: lo que había para gastar y lo que gastasteis")}<div class="empty">Con dos mediciones en meses seguidos verás aquí, cuenta a cuenta, si gastáis más o menos de lo disponible.</div></section>`;
     const ult = serie[serie.length - 1];
     const pasan = C.OPERATIVOS.filter((k) => ult.gastado[k] > ult.disponible[k] + 0.5);
     const P = A.params;
-    const tit = pasan.length ? `En ${C.mesLargo(C.mesBaseDeFecha(ult.desde)).split(" de ")[0]} gastasteis de más en ${pasan.map((k) => (k === "comun" ? "la Común" : `la cuenta de ${C.nombreOperativa(k, P).replace("Santander ", "")}`)).join(" y ")}` : `En ${C.mesLargo(C.mesBaseDeFecha(ult.desde)).split(" de ")[0]} os llegó en las tres cuentas`;
+    const tit = pasan.length ? `En ${C.mesLargo(C.mesBaseDeFecha(ult.desde)).split(" de ")[0]} gastasteis de más en ${pasan.map((k) => (k === "comun" ? "la Común" : `la cuenta de ${C.nombreOperativa(k, P).replace(`${BN.d} `, "")}`)).join(" y ")}` : `En ${C.mesLargo(C.mesBaseDeFecha(ult.desde)).split(" de ")[0]} os llegó en las tres cuentas`;
     S.mounts.push(() => grafica("g-gasto", (fig, svg, W, H) => dibujarGastoCuentas(fig, svg, W, H, serie)));
     const ini = `C = Común · ${esc((P.familia.nombreMiembroA || "A")[0])} = ${esc(P.familia.nombreMiembroA)} · ${esc((P.familia.nombreMiembroB || "B")[0])} = ${esc(P.familia.nombreMiembroB)}`;
-    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace("Santander ", ""))}</th>`).join("")}</tr></thead><tbody>${serie.slice().reverse().map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${x.gastado[k] > x.disponible[k] + 0.5 ? "delta-neg" : ""}">${eur(x.gastado[k])} / ${eur(x.disponible[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    return `<section class="card">${cardHead(esc(tit), "Por mes y cuenta: lo disponible (gris) y lo gastado. Verde si cabe, rojo si se pasa.")}${controlPeriodo(vG)}<div class="fig" id="g-gasto" aria-label="Gasto frente a lo disponible por mes y cuenta de Santander"></div>${legend([{ n: "Disponible", c: "var(--disp-swatch)" }, { n: "Gastado, cabe", c: "var(--good)" }, { n: "Gastado, se pasa", c: "var(--bad)" }])}<p class="note">${ini}. Sin ingresos extra, pagas ni gastos extraordinarios.</p>${fold("Ver los datos", tabla)}</section>`;
+    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace(`${BN.d} `, ""))}</th>`).join("")}</tr></thead><tbody>${serie.slice().reverse().map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${x.gastado[k] > x.disponible[k] + 0.5 ? "delta-neg" : ""}">${eur(x.gastado[k])} / ${eur(x.disponible[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    return `<section class="card">${cardHead(esc(tit), "Por mes y cuenta: lo disponible (gris) y lo gastado. Verde si cabe, rojo si se pasa.")}${controlPeriodo(vG)}<div class="fig" id="g-gasto" aria-label="Gasto frente a lo disponible por mes y cuenta de ${BN.d}"></div>${legend([{ n: "Disponible", c: "var(--disp-swatch)" }, { n: "Gastado, cabe", c: "var(--good)" }, { n: "Gastado, se pasa", c: "var(--bad)" }])}<p class="note">${ini}. Sin ingresos extra, pagas ni gastos extraordinarios.</p>${fold("Ver los datos", tabla)}</section>`;
   }
   function dibujarBanda(fig, svg, W, H, b, o) {
     o = o || {};
@@ -3733,14 +3807,16 @@
 
   /* ================= TOAST ================= */
   let toastT = 0;
-  function toast(msg, accion) {
+  function toast(msg, accion, ms) {
     const t = $("#toast");
     t.textContent = msg;
+    t.setAttribute("data-act", "toast-cerrar");
+    t.classList.toggle("corto", !!ms);
     (Array.isArray(accion) ? accion : accion ? [accion] : []).forEach((a) => { const b = mk("button", "toast-btn", a.t); b.type = "button"; b.setAttribute("data-act", a.act); t.appendChild(b); });
     t.classList.toggle("con-accion", !!accion);
     t.classList.add("on");
     clearTimeout(toastT);
-    toastT = setTimeout(() => t.classList.remove("on", "con-accion"), accion ? 8000 : 2600);
+    toastT = setTimeout(() => t.classList.remove("on", "con-accion"), ms || (accion ? 8000 : 2600));
   }
 
   /* ================= ACCIONES ================= */
@@ -3882,7 +3958,8 @@
     "f-set": (el) => { const [k, c] = el.getAttribute("data-f").split("."); filtro(k)[c] = el.getAttribute("data-v"); guardarUI(); render(); },
     "f-limpiar": (el) => { const k = el.getAttribute("data-f"); S.ui.f[k] = C.clone(FILTROS_DEF[k]); guardarUI(); render(); },
     "anio-med": (el) => { const y = el.getAttribute("data-y"); if (y) { S.ui.anioMed = y === "todos" ? "todos" : +y; render(); } },
-    per: (el) => { const id = el.getAttribute("data-id"); S.ui.per = S.ui.per || {}; S.ui.per[id] = el.getAttribute("data-v"); S.perFin = S.perFin || {}; delete S.perFin[id]; guardarUI(); render(); },
+    "ah-rango-quitar": () => { S.ui.ah = Object.assign({}, S.ui.ah); delete S.ui.ah.desde; delete S.ui.ah.hasta; guardarUI(); const y = window.scrollY; render(); window.scrollTo(0, y); },
+    per: (el) => { const id = el.getAttribute("data-id"); if (id === "g-ah" && S.ui.ah) { delete S.ui.ah.desde; delete S.ui.ah.hasta; } S.ui.per = S.ui.per || {}; S.ui.per[id] = el.getAttribute("data-v"); S.perFin = S.perFin || {}; delete S.perFin[id]; guardarUI(); render(); },
     "per-mov": (el) => { const id = el.getAttribute("data-id"); S.perFin = S.perFin || {}; S.perFin[id] = C.addMonths(el.getAttribute("data-fin"), Number(el.getAttribute("data-d")) * Number(el.getAttribute("data-n"))); render(); },
     // órdenes
     "ord-marcar": () => {
@@ -3933,6 +4010,26 @@
       cambiar((d) => { const i = d.domiciliaciones.findIndex((x) => x.id === obj.id); if (i >= 0) d.domiciliaciones[i] = obj; else d.domiciliaciones.push(obj); d.domiciliaciones.sort((a, b) => a.dia - b.dia); }, "Domiciliación guardada");
     },
     "dom-borrar": (el) => { if (!armar(el)) return; const id = S.dom.id; cerrarSheet(true); cambiar((d) => { d.domiciliaciones = d.domiciliaciones.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Domiciliación borrada"); },
+    "ysi-atajo": (el) => ysiAtajo(el.getAttribute("data-v")),
+    "ysi-borrar": () => { S.ysi = ysiVacio(); render(); },
+    "ysi-ver": () => { const el = $("#sec-ysi-res"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); },
+    "inv-titular": (el) => { const v = el.getAttribute("data-v"); cambiar((d) => { if (v === "A") delete d.ajustes.inversionTitular; else d.ajustes.inversionTitular = v; }, "Titular de Inversión cambiado"); },
+    /* El botón del asistente de arriba lo abre encima de donde estés y, pulsado otra vez, vuelve allí (pantalla, pestaña y posición) */
+    "ia-alternar": (el, ev) => {
+      if (ev && ev.preventDefault) ev.preventDefault(); // el enlace no debe cambiar la dirección por su cuenta
+      if (S.ruta === "asistente") {
+        const v = S.iaVolver || { ruta: INICIO, y: 0 };
+        S.iaVolver = null;
+        if (v.ahTab) S.ui.ahTab = v.ahTab;
+        if (v.extraTab) S.ui.extraTab = v.extraTab;
+        ir(v.ruta);
+        // las gráficas se pintan después: se repite hasta que la página es lo bastante alta
+        [0, 80, 200, 400].forEach((ms) => setTimeout(() => { if (S.ruta === v.ruta && Math.abs(window.scrollY - (v.y || 0)) > 4) window.scrollTo(0, v.y || 0); }, ms));
+      } else {
+        S.iaVolver = { ruta: S.ruta, y: window.scrollY, ahTab: S.ui.ahTab, extraTab: S.ui.extraTab };
+        ir("asistente");
+      }
+    },
     tema: (el) => { S.ui.tema = el.getAttribute("data-v"); guardarUI(); aplicarTema(); render(); },
     // datos
     copiar: () => copiar(),
@@ -3951,11 +4048,16 @@
           </div>`,
       });
     },
+    "guardar-cambios": () => abrirGuardar(),
+    "gc-ver": (el) => abrirDetalleCambio(Number(el.getAttribute("data-i")), el.getAttribute("data-o")),
+    "sy-ver-llegados": () => { if (!sheetState) render(); abrirLlegados(); },
+    "gc-descartar": (el) => { if (!armar(el)) return; descartarCambio(Number(el.getAttribute("data-i"))); },
+    "toast-cerrar": () => { clearTimeout(toastT); $("#toast").classList.remove("on", "con-accion", "corto"); },
     "descartar-cambios": (el) => {
       if (!armar(el)) return;
-      const snap = LS.get(K.snap);
-      if (!snap) return;
-      try { S.datos = C.normalizar(snap).datos; } catch (e) { toast("No se pudo recuperar la copia"); return; }
+      const b = baseGuardada();
+      if (!b) return;
+      S.datos = b;
       cerrarSheet(true);
       S.reg = null; S.regRes = null; S.ordDraft = null;
       S.descCambio = "Cambios descartados";
@@ -3988,6 +4090,7 @@
     descargar: () => descargar(),
     "viaje-paso": (el) => { const ops = opcionesTiempo(); const hoyMes = C.ymDe(C.hoyISO()); const i = ops.indexOf(S.viaje || hoyMes); const j = Math.max(0, Math.min(ops.length - 1, i + Number(el.getAttribute("data-d")))); viajar(ops[j] === hoyMes ? null : ops[j]); },
     "viaje-hoy": () => viajar(null),
+    "hoy-recibos": (el) => { S.ui.mesRecibos = el.getAttribute("data-mes"); S.irA = "sec-dom"; S.cfgSolo = "sec-dom"; S.cfgSig = true; S.volverSig = false; ir("configuracion"); },
     "ir-recibos": (el) => { S.ui.mesRecibos = el.getAttribute("data-mes"); S.irA = "sec-dom"; if (S.ruta === "configuracion") { render(); irAncla(); } else ir("configuracion"); },
     "rec-mes": (el) => { const base = S.ui.mesRecibos || S.A.cicloOrdenes; S.ui.mesRecibos = C.addMonths(base, Number(el.getAttribute("data-d"))); const y = window.scrollY; render(); window.scrollTo(0, y); },
     "est-ver": (el) => verMedicion(el.getAttribute("data-id")),
@@ -4106,6 +4209,10 @@
       "- Para dudas de uso, básate solo en la GUÍA DE LA APLICACIÓN de abajo. Indica la pantalla y los pasos exactos (por ejemplo: «Más → Configuración → Anexo I → Nueva versión»). Si la guía no lo cubre, dilo claramente; no inventes pantallas, botones ni funciones.",
       "- No des recomendaciones de inversión como si fueras un asesor. Puedes explicar cómo funciona la app y qué dicen sus cálculos.",
     ];
+    if (NUEVO) partes.push(syActivo() ? "- En este móvil está activado el «Guardado automático»: lo que cambian se guarda al pulsar «Guardar cambios» (arriba), que enseña la lista de cambios (cada uno con el valor de antes y el de ahora; «Ver detalle» abre todos los campos; las transferencias automáticas salen juntas) y deja descartar cada uno, pidiendo confirmar; al llegar cambios del otro móvil sale «Ha llegado N cambios» y «Ver» abre la misma lista; se sube cifrado y el otro móvil lo recibe al abrir la app. Lo que no se guarda se queda solo en ese móvil (sirve para simular). El archivo de iCloud es solo copia de seguridad mensual." : "- En este móvil no está activado el «Guardado automático»: los datos se pasan con el archivo de iCloud (descargar y abrir). Se puede activar en Ajustes → Guardado automático.");
+    const bn = C.bancosDe(d), bd = C.BANCOS_DEF;
+    if (bn.diario !== bd.diario || bn.colchones !== bd.colchones || bn.metas !== bd.metas)
+      partes.push(`- Sus bancos tienen otro nombre que en la guía: donde la guía dice «${bd.diario}», para ellos es «${bn.diario}» (día a día); «${bd.colchones}» es «${bn.colchones}» (colchones y emergencia); «${bd.metas}» es «${bn.metas}» (Objetivos e Inversión). Usa siempre sus nombres.`);
     if (conDatos) {
       partes.push(
         "- Con los datos solo tienes la parte conceptual de la guía. Si preguntan cómo se hace algo en la app y la guía no lo cubre, sugiere desactivar «Consultar mis datos» para esa pregunta.",
@@ -4268,7 +4375,8 @@
     const conDatos = iaConDatos();
     const sinClave = !iaClave();
     const ejemplos = (conDatos ? IA_EJEMPLOS.datos : IA_EJEMPLOS.app).map((q) => `<button type="button" class="ia-ej" data-act="ia-ej" data-q="${esc(q)}">${esc(q)}</button>`).join("");
-    const cab = head("Asistente", "Pregúntame por la app o por vuestros números", "Dudas de uso: qué hacer cada mes, dónde se cambia algo, qué significa un dato. Con «Consultar mis datos» también contesta con vuestras cifras.");
+    const volver = S.iaVolver && RUTAS[S.iaVolver.ruta] ? `<button type="button" class="btn small ghost ia-volver" data-act="ia-alternar">${ico("left")}Volver a ${esc(RUTAS[S.iaVolver.ruta].t)}</button>` : "";
+    const cab = volver + head("Asistente", "Pregúntame por la app o por vuestros números", "Dudas de uso: qué hacer cada mes, dónde se cambia algo, qué significa un dato. Con «Consultar mis datos» también contesta con vuestras cifras. El botón de arriba lo abre y lo cierra: vuelves a donde estabas.");
     const herramientas = `<div class="ia-tools"><button class="btn small ghost" data-act="ia-ajustes" aria-expanded="${IA.ajustes || sinClave}">${ico("configuracion")}Ajustes</button>${hay ? `<button class="btn small ghost" data-act="ia-nuevo">${ico("plus")}Nueva conversación</button>` : ""}</div>`;
     const conv = hay ? IA.msgs.map(iaBurbuja).join("") : `<div class="ia-vacio"><p class="sub" style="margin:0 0 10px">Prueba con:</p><div class="ia-ejs">${ejemplos}</div></div>`;
     const comp = `<form class="ia-comp" data-ia-form>
@@ -4378,6 +4486,7 @@
   });
   doc.addEventListener("input", (ev) => {
     const t = ev.target;
+    if (t.hasAttribute("data-ysi") && S.ysi) { ysiFijar(t.getAttribute("data-ysi"), t.value); pintarYsi(); return; }
     if (t.hasAttribute("data-reg")) { S.reg.v[t.getAttribute("data-reg")] = t.value; t.classList.remove("bad"); actualizarDif(t.getAttribute("data-reg")); return; }
     if (t.hasAttribute("data-reg-nota")) { S.reg.nota = t.value; return; }
     if (t.hasAttribute("data-reg-nino") && S.reg) { S.reg.ninos = S.reg.ninos || {}; S.reg.ninos[t.getAttribute("data-reg-nino")] = t.value; return; }
@@ -4452,6 +4561,12 @@
   });
   doc.addEventListener("change", (ev) => {
     const t = ev.target;
+    if (t.hasAttribute("data-ah-rango")) { const caja = t.closest(".ah-rango"); const nuevo = {}; $$("[data-ah-rango]", caja).forEach((x) => { if (x.value) nuevo[x.getAttribute("data-ah-rango")] = x.value; }); S.ui.ah = Object.assign({}, S.ui.ah, nuevo); guardarUI(); const y = window.scrollY; render(); window.scrollTo(0, y); return; }
+    if (t.hasAttribute("data-ysi-chk") && S.ysi) { ysiFijar(t.getAttribute("data-ysi-chk"), t.checked); pintarYsi(); return; }
+    if (t.hasAttribute("data-ysi-sel") && S.ysi) { ysiFijar(t.getAttribute("data-ysi-sel"), t.value); pintarYsi(); return; }
+    if (t.hasAttribute("data-ysi") && S.ysi) { ysiFijar(t.getAttribute("data-ysi"), t.value); pintarYsi(); return; }
+    if (t.hasAttribute("data-banco")) { const k = t.getAttribute("data-banco"); const v = String(t.value).replace(/\s+/g, " ").trim().slice(0, 30); cambiar((d) => { d.ajustes.bancos = Object.assign({}, d.ajustes.bancos || {}); if (v && v !== C.BANCOS_DEF[k]) d.ajustes.bancos[k] = v; else delete d.ajustes.bancos[k]; if (!Object.keys(d.ajustes.bancos).length) delete d.ajustes.bancos; }, `Banco: ${v || C.BANCOS_DEF[k]}`); return; }
+    if (t.hasAttribute("data-interes")) { const f = t.getAttribute("data-interes"); const raw = String(t.value).trim(); const n = raw === "" ? 0 : Math.min(20, Math.max(0, C.num(raw))); cambiar((d) => { d.ajustes.intereses = Object.assign({}, d.ajustes.intereses || {}); if (n > 0) d.ajustes.intereses[f] = n; else delete d.ajustes.intereses[f]; if (!Object.keys(d.ajustes.intereses).length) delete d.ajustes.intereses; }, n > 0 ? `Interés: ${String(n).replace(".", ",")} % bruto` : "Sin interés"); return; }
     if (t.hasAttribute("data-trf-sel") && S.trf) { S.trf[t.getAttribute("data-trf-sel")] = t.value; notaTransferencia(); return; }
     if (t.hasAttribute("data-nex-sel") && S.nex) { S.nex[t.getAttribute("data-nex-sel")] = t.value; validarExtraNino(); return; }
     if (t.hasAttribute("data-f-txt")) { const [k, c] = t.getAttribute("data-f-txt").split("."); filtro(k)[c] = String(t.value).trim().slice(0, 60); guardarUI(); render(); return; }
@@ -4522,7 +4637,7 @@
    * y cuánto se ve (vista sencilla o completa, guardada en este navegador).
    */
   const completa = () => S.ui.vista === "completa";
-  const GRUPO_NAV = { hoy: ["hoy", "resumen"], mimes: ["mimes", "este-mes", "cierre", "registrar"], ahorros: ["ahorros", "metas", "ninos", "patrimonio", "ahorro", "extraordinarios"], ajustes: ["ajustes", "configuracion", "datos", "asistente"] };
+  const GRUPO_NAV = { hoy: ["hoy", "resumen"], mimes: ["mimes", "este-mes", "cierre", "registrar"], ahorros: ["ahorros", "metas", "ninos", "patrimonio", "ahorro", "extraordinarios", "ysi"], ajustes: ["ajustes", "configuracion", "datos", "asistente", "aj-guardado", "aj-avisos", "aj-bloqueo"] };
   const grupoDe = (r) => Object.keys(GRUPO_NAV).find((g) => GRUPO_NAV[g].includes(r)) || r;
   const ETAPA = (A) => {
     const F = E.FASES;
@@ -4531,15 +4646,15 @@
     if (A.fase === F.REPOSICION_FASE3) return { n: 3, t: "Reponer un colchón" };
     return { n: 3, t: "Ahorrar para metas e invertir" };
   };
-  const QUE = {
-    huchas: ["Las huchas", "Vuestro ahorro está repartido en cinco huchas: un colchón para cada uno (sus imprevistos), la hucha de emergencia (imprevistos serios de la familia), Metas (vacaciones, coche, casa) e Inversión (largo plazo, en bolsa). La suma es vuestro patrimonio. Las cuentas de Santander son para gastar y no cuentan."],
+  const QUE_ = () => ({
+    huchas: ["Las huchas", `Vuestro ahorro está repartido en cinco huchas: un colchón para cada uno (sus imprevistos), la hucha de emergencia (imprevistos serios de la familia), Metas (vacaciones, coche, casa) e Inversión (largo plazo, en bolsa). La suma es vuestro patrimonio. Las cuentas de ${BN.d} son para gastar y no cuentan.`],
     etapas: ["Las etapas", "El ahorro de cada mes se reparte con un orden. Etapa 1: primero los colchones de cada uno y la hucha de emergencia. Etapa 2: solo falta la de emergencia. Etapa 3: todo lleno, el ahorro va a metas e inversión. La app cambia de etapa sola y os avisa si hay que cambiar alguna transferencia."],
-    mes: ["La rutina del mes", "Llegan las nóminas; los días 2 y 3 el banco hace las transferencias automáticas; el día 4 repartís el ahorro en Revolut y Trade Republic; y el día 5 hacéis la foto de saldos y cerráis el mes. La lista de «Mi mes» os lleva paso a paso."],
+    mes: ["La rutina del mes", `Llegan las nóminas; los días 2 y 3 el banco hace las transferencias automáticas; el día 4 repartís el ahorro en ${BN.c} y ${BN.m}; y el día 5 hacéis la foto de saldos y cerráis el mes. La lista de «Mi mes» os lleva paso a paso.`],
     foto: ["La foto de saldos", "Una vez al mes (el día 5) se apunta lo que hay en cada hucha y en cada cuenta para gastar. Junto a cada una sale lo esperado: si coincide, perfecto; si no, ha pasado algo que la app no sabe (un gasto o un ingreso extra) y os ayuda a apuntarlo."],
     sobra: ["Lo que sobra", "Cada cuenta para gastar tiene un límite. Si al hacer la foto hay más, lo que sobra se pasa a una hucha (la que toque según la etapa). La app os dice cuánto y adónde."],
     reglas: ["Nuestras reglas", "Lo que cobra cada uno, lo que cuesta la casa, el dinero que se queda cada uno y lo que debe tener cada hucha. Con eso la app calcula cuánto ahorráis y cómo repartirlo. Si algo cambia (una subida de sueldo), se crea una versión nueva y lo anterior se conserva."],
     vista: ["Vista sencilla o completa", "Las dos tienen las mismas funciones y los mismos datos. La sencilla enseña lo de cada día y cada mes y esconde lo avanzado tras «Ver detalle». La completa lo enseña todo desplegado. Se elige en cada móvil."],
-  };
+  });
   const queBtn = (k, t) => `<button type="button" class="nv-que" data-act="nv-que" data-k="${k}">${ico("info")}${t || "¿Qué es esto?"}</button>`;
   const nvFold = (t, body, open) => `<details class="fold nv-fold"${open ? " open" : ""}><summary>${ico("chev")}${t}</summary><div class="fold-b">${body}</div></details>`;
   const pasoHTML = (estado, dia, tit, det, extra) => `<div class="nv-paso ${estado}"><span class="nv-mark" aria-hidden="true">${estado === "ok" ? ico("check") : ""}</span><div class="nv-paso-b"><span class="nv-dia">${dia}</span><b>${tit}</b>${det ? `<span class="nv-det">${det}</span>` : ""}${extra || ""}</div></div>`;
@@ -4566,8 +4681,8 @@
     const sig = cal.items.find((it) => !it.hecho && Number.isInteger(it.k));
     if (!sig) return { t: "Todo hecho este mes", s: "No hay nada pendiente. El próximo paso llega con la nómina.", btn: "" };
     const ver = `<button type="button" class="btn primary block" data-act="ir" data-r="mimes">Ver mi mes</button>`;
-    if (sig.k === 4) return { t: "Día 4: repartir el ahorro en sus huchas", s: "El dinero ya está en Revolut y Trade Republic. Movedlo a cada hucha con los importes de «Mi mes».", btn: ver };
-    if (sig.k === 2 || sig.k === 3) return { t: `Día ${sig.k}: transferencias automáticas`, s: cal.cmp.hayConf && cal.nCamb ? `Antes, cambiad ${cal.nCamb} ${plural(cal.nCamb, "transferencia", "transferencias")} en Santander.` : "Las hace el banco solo. No tenéis que hacer nada.", btn: ver };
+    if (sig.k === 4) return { t: "Día 4: repartir el ahorro en sus huchas", s: `El dinero ya está en ${BN.c}${A.ordenesComun ? ` (a ${BN.m} llega ya separado)` : ""}. Movedlo a cada hucha con los importes de «Mi mes».`, btn: ver };
+    if (sig.k === 2 || sig.k === 3) return { t: `Día ${sig.k}: transferencias automáticas`, s: cal.cmp.hayConf && cal.nCamb ? `Antes, cambiad ${cal.nCamb} ${plural(cal.nCamb, "transferencia", "transferencias")} en ${BN.d}.` : "Las hace el banco solo. No tenéis que hacer nada.", btn: ver };
     if (sig.k === 0) return { t: "Llega la nómina", s: "No hay que hacer nada. Después vienen las transferencias automáticas.", btn: ver };
     return { t: sig.t, s: sig.s || "", btn: ver };
   }
@@ -4590,7 +4705,13 @@
     const metas = A.metas && A.metas.conFecha ? `<section class="card">${cardHead("Próximas metas", "")}${lineaMetas(A, 3)}<button type="button" class="btn small" data-act="nv-ah" data-v="metas">Ver todas las metas</button></section>` : "";
     const av = avisos.length ? `<section class="card">${cardHead("Avisos", `${avisos.length} ${plural(avisos.length, "aviso", "avisos")}`)}<div class="avisos">${avisos.slice(0, maxAv).map((a, i) => avisoHTML(a, i, maxAv)).join("")}</div>${avisos.length > maxAv ? `<p class="sub">Y ${avisos.length - maxAv} más en la vista completa.</p>` : ""}</section>` : "";
     const extra = completa() ? `<section class="card">${cardHead("Todo de un vistazo", "El resumen detallado de siempre: plan frente a real, bolsa, recibos, lo que sobró…")}<button type="button" class="btn" data-act="ir" data-r="resumen">Ver el resumen completo</button></section>` : "";
-    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${tocaHTML}${cifras}${etapa}${av}${metas}${extra}</div>`;
+    const ymH = C.ymDe(A.hoy);
+    const recH = S.datos.domiciliaciones.length ? C.recibosMes(S.datos, ymH) : [];
+    const recTot = C.r2(recH.reduce((a, x) => a + x.importe, 0));
+    const recPend = C.r2(recH.filter((x) => x.dia > C.diaDe(A.hoy)).reduce((a, x) => a + x.importe, 0));
+    const recAprox = recH.some((x) => x.importeTipo === "aproximado");
+    const recibosCard = S.datos.domiciliaciones.length ? `<button type="button" class="card nv-recibos" data-act="hoy-recibos" data-mes="${ymH}"><div class="nv-fila"><span class="kicker" style="margin:0">Recibos domiciliados · ${esc(C.mesLargo(ymH).split(" de ")[0])}</span>${ico("chev")}</div><div class="nv-fila"><b class="num h2" style="margin:0">${recAprox ? "≈ " : ""}${eur(recTot)}</b><span class="sub" style="margin:0">${recPend > 0 ? `quedan ${recAprox ? "≈ " : ""}${eur(recPend)}` : "ya cobrados todos"}</span></div></button>` : "";
+    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${tocaHTML}${cifras}${recibosCard}${etapa}${av}${metas}${extra}</div>`;
   }
 
   /* ---------- Mi mes ---------- */
@@ -4637,14 +4758,16 @@
     const cuando = (fn) => { const x = (A.proy || []).find((p) => fn(p.saldos)); return x ? `Llena en ${C.mesLargo(x.mes)}` : `No se llena en ${A.horizonte} meses`; };
     const okA = s.fondoPersonalMiembroA >= fp.objetivoMiembroA, okB = s.fondoPersonalMiembroB >= fp.objetivoMiembroB, okE = s.fondoEmergencia >= A.objetivoEmergencia;
     const inv = A.inversion;
+    const it = (f) => (A.intereses && A.intereses[f] ? ` · ${String(A.intereses[f]).replace(".", ",")} % de interés` : "");
+    const irpf = inv.fiscal && inv.fiscal.impuesto >= 1 ? `. Si vendierais todo hoy, unos ${eur(inv.fiscal.impuesto)} de IRPF` : "";
     const card = `<section class="card">
-      ${fila(`Colchón de ${esc(N.A)}`, "Sus imprevistos", s.fondoPersonalMiembroA, `meta ${eur(fp.objetivoMiembroA)}`, fp.objetivoMiembroA ? s.fondoPersonalMiembroA / fp.objetivoMiembroA : 1, GR.personales.c, okA ? "Lleno" : cuando((x) => x.fondoPersonalMiembroA >= fp.objetivoMiembroA))}
-      ${fila(`Colchón de ${esc(N.B)}`, "Sus imprevistos", s.fondoPersonalMiembroB, `meta ${eur(fp.objetivoMiembroB)}`, fp.objetivoMiembroB ? s.fondoPersonalMiembroB / fp.objetivoMiembroB : 1, GR.personales.c, okB ? "Lleno" : cuando((x) => x.fondoPersonalMiembroB >= fp.objetivoMiembroB))}
-      ${fila("Hucha de emergencia", "Imprevistos serios de la familia", s.fondoEmergencia, `meta ${eur(A.objetivoEmergencia)}`, A.objetivoEmergencia ? s.fondoEmergencia / A.objetivoEmergencia : 1, GR.emergencia.c, okE ? "Llena" : cuando((x) => x.fondoEmergencia >= A.objetivoEmergencia))}
-      ${fila("Metas (Objetivos)", "Vacaciones, coche, casa…", s.fondoObjetivos, M ? `apartado ${eur(M.comprometido)}` : "", null, GR.objetivos.c, M ? `Libre: ${eur(M.libre)}` : "")}
-      ${fila("Inversión", "Bolsa, a largo plazo", inv.valor, `metido ${eur(inv.aportado)}`, null, GR.inversion.c, inv.conocido && Math.abs(inv.resultado) >= 1 ? `${inv.resultado > 0 ? "Gana" : "Pierde"} ${eur(Math.abs(inv.resultado))}` : "")}
+      ${fila(`Colchón de ${esc(N.A)}`, "Sus imprevistos" + it("fondoPersonalMiembroA"), s.fondoPersonalMiembroA, `meta ${eur(fp.objetivoMiembroA)}`, fp.objetivoMiembroA ? s.fondoPersonalMiembroA / fp.objetivoMiembroA : 1, GR.personales.c, okA ? "Lleno" : cuando((x) => x.fondoPersonalMiembroA >= fp.objetivoMiembroA))}
+      ${fila(`Colchón de ${esc(N.B)}`, "Sus imprevistos" + it("fondoPersonalMiembroB"), s.fondoPersonalMiembroB, `meta ${eur(fp.objetivoMiembroB)}`, fp.objetivoMiembroB ? s.fondoPersonalMiembroB / fp.objetivoMiembroB : 1, GR.personales.c, okB ? "Lleno" : cuando((x) => x.fondoPersonalMiembroB >= fp.objetivoMiembroB))}
+      ${fila("Hucha de emergencia", "Imprevistos serios de la familia" + it("fondoEmergencia"), s.fondoEmergencia, `meta ${eur(A.objetivoEmergencia)}`, A.objetivoEmergencia ? s.fondoEmergencia / A.objetivoEmergencia : 1, GR.emergencia.c, okE ? "Llena" : cuando((x) => x.fondoEmergencia >= A.objetivoEmergencia))}
+      ${fila("Metas (Objetivos)", "Vacaciones, coche, casa…" + it("fondoObjetivos"), s.fondoObjetivos, M ? `apartado ${eur(M.comprometido)}` : "", null, GR.objetivos.c, M ? `Libre: ${eur(M.libre)}` : "")}
+      ${fila("Inversión", "Bolsa, a largo plazo", inv.valor, `metido ${eur(inv.aportado)}`, null, GR.inversion.c, inv.conocido && Math.abs(inv.resultado) >= 1 ? `${inv.resultado > 0 ? "Gana" : "Pierde"} ${eur(Math.abs(inv.resultado))}${irpf}` : "")}
       ${queBtn("huchas", "¿Por qué hay cinco huchas?")}</section>
-      <section class="card"><div class="nv-fila"><span><b>Cuentas para gastar</b><small>Santander: común y personales, en la última foto</small></span><b class="num">${eur(A.operativasTotal)}</b></div><p class="sub">No cuentan como ahorro. Si pasan de su límite, lo que sobra va a una hucha.</p>${queBtn("sobra", "¿Qué pasa con lo que sobra?")}</section>`;
+      <section class="card"><div class="nv-fila"><span><b>Cuentas para gastar</b><small>${BN.d}: común y personales, en la última foto</small></span><b class="num">${eur(A.operativasTotal)}</b></div><p class="sub">No cuentan como ahorro. Si pasan de su límite, lo que sobra va a una hucha.</p>${queBtn("sobra", "¿Qué pasa con lo que sobra?")}</section>`;
     return head("Ahorros", `${eur(A.patrimonio)} en vuestras huchas`, "") + `<div class="stack-l nv-col">${card}${completa() ? cardFondos() : ""}</div>`;
   }
   function vEvolucion() {
@@ -4654,6 +4777,89 @@
     return head("Evolución", "Cómo crecen vuestras huchas", "Lo medido hasta hoy y lo previsto si seguís el plan.") +
       `<div class="stack-l">${cardPatrimonio("g-pat3", "todo", true)}${cardIngresosAhorro()}<section class="card">${cardHead("Ver detalle", "Previsión mes a mes, si la bolsa va mal, normal o bien; ¿vamos según lo previsto?; lo que sobra cada mes…")}<div class="btn-row"><button type="button" class="btn" data-act="ir" data-r="patrimonio">Patrimonio en detalle</button><button type="button" class="btn" data-act="ir" data-r="ahorro">Ahorro en detalle</button></div></section></div>`;
   }
+  /* ---------- ¿Y si…? ---------- */
+  const ysiVacio = () => ({ desde: C.addMonths(C.ymDe(hoyVista()), 1), sueldoA: "", sueldoB: "", gastoCasa: "", gasto: { importe: "", mes: C.addMonths(C.ymDe(hoyVista()), 3), hucha: "objetivos", concepto: "" }, ingreso: { importe: "", mes: C.addMonths(C.ymDe(hoyVista()), 3), concepto: "" }, meta: { importe: "", fecha: C.addMonths(C.ymDe(hoyVista()), 24), nombre: "", usaInversion: false } });
+  const ysiFijar = (path, v) => { const [a, b] = path.split("."); if (b) S.ysi[a][b] = v; else S.ysi[a] = v; };
+  const ysiCambios = () => {
+    const y = S.ysi, n = (v) => (String(v).trim() === "" ? "" : C.num(v));
+    return { desde: y.desde, sueldoA: n(y.sueldoA), sueldoB: n(y.sueldoB), gastoCasa: n(y.gastoCasa),
+      gasto: { importe: n(y.gasto.importe), mes: y.gasto.mes, hucha: y.gasto.hucha, concepto: y.gasto.concepto.trim() || "Gasto grande" },
+      ingreso: { importe: n(y.ingreso.importe), mes: y.ingreso.mes, concepto: y.ingreso.concepto.trim() || "Ingreso extra" },
+      meta: { importe: n(y.meta.importe), fecha: y.meta.fecha, nombre: y.meta.nombre.trim() || "Meta nueva", usaInversion: !!y.meta.usaInversion } };
+  };
+  const ysiHay = (c) => ["sueldoA", "sueldoB", "gastoCasa"].some((k) => c[k] !== "") || c.gasto.importe > 0 || c.ingreso.importe > 0 || c.meta.importe > 0;
+  function ysiResultado() {
+    const c = ysiCambios();
+    if (!ysiHay(c)) return `<div class="empty">Cambiad algo arriba y aquí veréis la diferencia con vuestro plan de ahora.</div>`;
+    let r;
+    try { r = C.simular(S.datos, hoyVista(), c); } catch (e) { return `<div class="empty">No se ha podido calcular: ${esc(e.message)}</div>`; }
+    const a = r.antes, b = r.despues;
+    if (!a || !b) return "";
+    const fecha = (x) => (x === "ya" ? "Ya está" : x ? C.mesCorto(x) : "No en la previsión");
+    const dF = (x, y) => (x === y ? "" : x === "ya" || y === "ya" ? "" : !x ? "delta-pos" : !y ? "delta-neg" : y > x ? "delta-neg" : "delta-pos");
+    const dE = (x, y, masMejor) => (Math.round(x) === Math.round(y) ? "" : (y > x) === masMejor ? "delta-pos" : "delta-neg");
+    const fila = (t, x, y, cls) => `<div class="nv-fila ysi-f"><span>${t}</span><span><b class="num ${cls || ""}">${y}</b>${x !== y ? `<small>ahora: ${x}</small>` : `<small>igual</small>`}</span></div>`;
+    const filas = [
+      fila(`Ahorráis al mes (desde ${C.mesCorto(r.desde)})`, eur(a.capacidad), eur(b.capacidad), dE(a.capacidad, b.capacidad, true)),
+      Math.round(a.dineroPersonal) !== Math.round(b.dineroPersonal) ? fila("Dinero personal de los dos", eur(a.dineroPersonal), eur(b.dineroPersonal), dE(a.dineroPersonal, b.dineroPersonal, true)) : "",
+      fila("Colchones llenos", fecha(a.personales), fecha(b.personales), dF(a.personales, b.personales)),
+      fila("Hucha de emergencia llena", fecha(a.emergencia), fecha(b.emergencia), dF(a.emergencia, b.emergencia)),
+      fila("Ahorrado dentro de 1 año", eur(a.patrimonio12), eur(b.patrimonio12), dE(a.patrimonio12, b.patrimonio12, true)),
+      fila(`Ahorrado en ${C.mesCorto(b.mesFin)}`, eur(a.patrimonioFin), eur(b.patrimonioFin), dE(a.patrimonioFin, b.patrimonioFin, true)),
+    ].join("");
+    const estado = (x) => (!x ? "—" : x.llega ? "Llega" : `Faltan ${eur(x.falta)}${x.fechaRealista ? ` · llegaría en ${C.mesCorto(x.fechaRealista)}` : ""}`);
+    const metas = b.metas.map((y) => {
+      const x = a.metas.find((z) => z.id === y.id);
+      const cls = x && x.llega === y.llega && Math.round(x.falta) === Math.round(y.falta) ? "" : y.llega ? "delta-pos" : "delta-neg";
+      return fila(`${y.nueva ? "Nueva: " : ""}${esc(y.nombre)}<small>${C.mesCorto(y.mes)} · ${eur(y.importe)}</small>`, y.nueva ? "no existe" : estado(x), estado(y), y.nueva ? (y.llega ? "delta-pos" : "delta-neg") : cls);
+    }).join("");
+    const pierden = b.metas.filter((y) => !y.nueva && !y.llega && (a.metas.find((z) => z.id === y.id) || {}).llega);
+    const nueva = b.metas.find((y) => y.nueva);
+    const difCap = Math.round(b.capacidad - a.capacidad);
+    const frases = [];
+    if (difCap) frases.push(`ahorraríais ${eur(Math.abs(difCap))} ${difCap < 0 ? "menos" : "más"} al mes`);
+    if (nueva) frases.push(nueva.llega ? `«${esc(nueva.nombre)}» llegaría a tiempo` : `a «${esc(nueva.nombre)}» le faltarían ${eur(nueva.falta)}`);
+    if (pierden.length) frases.push(`${pierden.length === 1 ? `«${esc(pierden[0].nombre)}» dejaría` : `${pierden.length} metas dejarían`} de llegar a tiempo`);
+    else if (b.metas.some((y) => !y.nueva)) frases.push(b.aTiempo - (nueva && nueva.llega ? 1 : 0) >= a.aTiempo ? "las demás metas siguen igual o mejor" : "alguna meta va peor");
+    const dPat = Math.round(b.patrimonioFin - a.patrimonioFin);
+    if (dPat) frases.push(`en ${C.mesCorto(b.mesFin)} tendríais ${eur(Math.abs(dPat))} ${dPat < 0 ? "menos" : "más"}`);
+    const resumen = frases.length ? `<p class="lede" style="margin:0 0 12px">Con este cambio ${frases.join(", ")}.</p>` : "";
+    return `${resumen}<div class="ysi-lista">${filas}</div><h3 class="h3" style="margin:14px 0 2px">Metas</h3><div class="ysi-lista">${metas || `<p class="sub">No hay metas pendientes.</p>`}</div><p class="note">Sin contar lo que gane o pierda la bolsa, como el plan. Nada de esto se guarda.</p>`;
+  }
+  let ysiTimer = null;
+  function pintarYsi() { clearTimeout(ysiTimer); ysiTimer = setTimeout(() => { const el = $("#ysi-res"); if (el) el.innerHTML = ysiResultado(); }, 250); }
+  function vYsi() {
+    const A = S.A;
+    if (A.vacio) return vVacio();
+    if (!S.ysi) S.ysi = ysiVacio();
+    const y = S.ysi, N = A.nombres, P = C.paramsEnFecha(S.datos, y.desde + "-03");
+    const inp = (path, label, ph, extra) => { const [a, b] = path.split("."); const v = b ? y[a][b] : y[a]; return `<div class="field"><label for="ysi-${path}">${label}</label><input id="ysi-${path}" class="input${extra === "mes" ? "" : extra === "txt" ? "" : " num-in"}" ${extra === "mes" ? 'type="month"' : extra === "txt" ? 'maxlength="40"' : 'inputmode="decimal"'} data-ysi="${path}" value="${esc(v)}" placeholder="${esc(ph || "")}" autocomplete="off"></div>`; };
+    const atajo = (t, act, v) => `<button type="button" class="chip" data-act="${act}" data-v="${v}">${t}</button>`;
+    const red = (m) => Math.round((m === "A" ? P.ingresos.miembroA : P.ingresos.miembroB) * 0.875);
+    const lleno = (g) => Object.keys(y[g]).some((k) => k !== "mes" && k !== "fecha" && k !== "hucha" && k !== "usaInversion" && String(y[g][k]).trim() !== "");
+    const fold = (t, body, open) => `<details class="fold nv-fold"${open ? " open" : ""}><summary>${ico("chev")}${t}</summary><div class="fold-b">${body}</div></details>`;
+    const res = `<section class="card" id="sec-ysi-res">${cardHead("¿Qué queréis probar?", "Tocad un atajo o rellenad abajo solo lo que cambie.")}
+      <div class="chips" style="margin-bottom:14px">${atajo(`Reducción de jornada de ${esc(N.A)}`, "ysi-atajo", "redA")}${atajo(`Reducción de jornada de ${esc(N.B)}`, "ysi-atajo", "redB")}${atajo("Un coche de 15.000 €", "ysi-atajo", "coche")}${atajo("Una avería de 3.000 €", "ysi-atajo", "averia")}</div>
+      <h3 class="h3" style="margin:4px 0 6px">Qué cambiaría</h3><div id="ysi-res">${ysiResultado()}</div></section>`;
+    const form = `<section class="card">${cardHead("Ajustar a mano", "")}
+      ${fold("Cada mes: nóminas y gasto de casa", `<div class="form-grid two">${inp("desde", "Desde", "", "mes")}<div></div>${inp("sueldoA", `Nómina de ${esc(N.A)}`, eur(P.ingresos.miembroA))}${inp("sueldoB", `Nómina de ${esc(N.B)}`, eur(P.ingresos.miembroB))}${inp("gastoCasa", "Gasto de casa al mes", eur(P.gastoFamiliar.total))}</div>
+      <p class="note">Reducción de jornada: la nómina baja más o menos en la misma proporción (de 40 a 35 horas, un 12,5 %). El atajo propone ${eur(red("A"))} para ${esc(N.A)} y ${eur(red("B"))} para ${esc(N.B)}.</p>`, true)}
+      ${fold("Una meta nueva", `<div class="form-grid two">${inp("meta.nombre", "Qué", "Coche, viaje…", "txt")}${inp("meta.importe", "Cuánto", "15.000 €")}${inp("meta.fecha", "Para cuándo", "", "mes")}<label class="ia-sw" style="align-self:end;margin-bottom:8px"><input type="checkbox" data-ysi-chk="meta.usaInversion" ${y.meta.usaInversion ? "checked" : ""}><span class="ia-sw-t"></span><span>Puede usar Inversión</span></label></div>`, lleno("meta"))}
+      ${fold("Un gasto que no estaba previsto", `<div class="form-grid two">${inp("gasto.concepto", "Qué", "Avería, mudanza…", "txt")}${inp("gasto.importe", "Cuánto", "3.000 €")}${inp("gasto.mes", "Cuándo", "", "mes")}<div class="field"><label for="ysi-hucha">De qué hucha</label><select id="ysi-hucha" class="input" data-ysi-sel="gasto.hucha">${[["objetivos", "Metas (Objetivos)"], ["emergencia", "Emergencia"], ["inversion", "Inversión"]].map(([k, t]) => `<option value="${k}" ${y.gasto.hucha === k ? "selected" : ""}>${t}</option>`).join("")}</select></div></div>`, lleno("gasto"))}
+      ${fold("Un dinero que entra", `<div class="form-grid two">${inp("ingreso.concepto", "Qué", "Venta, herencia, bonus…", "txt")}${inp("ingreso.importe", "Cuánto", "10.000 €")}${inp("ingreso.mes", "Cuándo", "", "mes")}</div>`, lleno("ingreso"))}
+      <div class="btn-row" style="margin-top:14px"><button type="button" class="btn" data-act="ysi-borrar">Empezar de cero</button><button type="button" class="btn primary ysi-ver" data-act="ysi-ver">Ver qué cambiaría</button></div></section>`;
+    return head("¿Y si…?", "Probad un cambio sin tocar vuestros datos", "Una bajada de sueldo, un coche, una avería… La app lo calcula aparte y lo compara con el plan.") +
+      `<div class="grid-2 lay-cols"><div class="stack-l">${res}</div><div class="stack-l">${form}</div></div>`;
+  }
+  function ysiAtajo(v) {
+    const P = C.paramsEnFecha(S.datos, S.ysi.desde + "-03");
+    if (v === "redA") S.ysi.sueldoA = fmtIn(Math.round(P.ingresos.miembroA * 0.875));
+    if (v === "redB") S.ysi.sueldoB = fmtIn(Math.round(P.ingresos.miembroB * 0.875));
+    if (v === "coche") S.ysi.meta = { importe: "15000", fecha: C.addMonths(C.ymDe(hoyVista()), 24), nombre: "Coche", usaInversion: false };
+    if (v === "averia") S.ysi.gasto = { importe: "3000", mes: C.addMonths(C.ymDe(hoyVista()), 2), hucha: "emergencia", concepto: "Avería" };
+    render();
+  }
+
   function vAhorros() {
     const tab = AH_TABS.some((t) => t[0] === S.ui.ahTab) ? S.ui.ahTab : "huchas";
     const chips = `<div class="nv-chips" role="tablist" aria-label="Ahorros">${AH_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-act="nv-ah" data-v="${k}">${t}</button>`).join("")}</div>`;
@@ -4664,19 +4870,32 @@
   /* ---------- Ajustes ---------- */
   function vAjustes() {
     const v = completa() ? "completa" : "sencilla";
-    const item = (act, r, t, s) => `<button type="button" class="more-item" data-act="${act}" ${r ? `data-r="${r}"` : ""}>${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
+    // desde Ajustes, cada opción se abre sola y con «‹ Ajustes» arriba (data-act="aj-ir")
+    const item = (act, r, t, s) => `<button type="button" class="more-item" data-act="${act === "nv-cfg" || act === "ir" ? "aj-ir" : act}" ${r ? `data-r="${r}"` : ""} ${act === "nv-cfg" ? 'data-cfg="1"' : ""}>${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
     const vista = `<section class="card nv-toca">${cardHead("¿Cuánto quieres ver?", "")}<div class="seg block" role="group" aria-label="Vista"><button type="button" data-act="nv-vista" data-v="sencilla" aria-pressed="${v === "sencilla"}">Sencilla</button><button type="button" data-act="nv-vista" data-v="completa" aria-pressed="${v === "completa"}">Completa</button></div><p class="sub">Sencilla: lo de cada día y cada mes. Completa: además previsiones de bolsa, plan frente a real, protección de metas, historial y ver otros meses. Se elige en cada móvil; los datos son los mismos.</p></section>`;
     const familia = `<section class="card"><p class="kicker">Lo de la familia</p><div class="more-list">
       ${item("nv-cfg", "sec-anexo", "Nuestras reglas", "Sueldos, gasto de casa, dinero de cada uno, metas de las huchas, pagas extra")}
       ${item("nv-regla", "", "Ha cambiado algo (sueldo, gasto de casa…)", "Te guía para crear la versión nueva de las reglas")}
       ${item("nv-cfg", "sec-dom", "Recibos", "Lo que se cobra en cada cuenta")}
-      ${item("nv-cfg", "sec-ordenes", "Transferencias automáticas", "Las que hace Santander cada mes y el camino del dinero")}
+      ${item("nv-cfg", "sec-ordenes", "Transferencias automáticas", `Las que hace ${BN.d} cada mes y el camino del dinero`)}
+      ${item("nv-cfg", "sec-bancos", "Bancos, intereses e impuestos", "Nombres de vuestros bancos, interés de las huchas y de quién es la inversión")}
+      ${item("ir", "ysi", "¿Y si…?", "Probad un cambio (sueldo, coche, avería) sin tocar vuestros datos")}
       ${item("ir", "datos", "Copias y dispositivos", "Guardar en iCloud, abrir en otro móvil, deshacer, historial de fotos, ejemplos")}</div></section>`;
     const ayuda = `<section class="card"><p class="kicker">Ayuda y avanzado</p><div class="more-list">
       ${item("nv-bienvenida", "", "Repetir la bienvenida", "Cinco pantallas para entender la app")}
       ${item("ir", "asistente", "Asistente", "Pregúntale cómo se hace algo o por vuestras cifras")}
       ${item("nv-cfg", "sec-escenario", "Avanzado", "Supuestos de la bolsa, meses de previsión, margen de recibos, tema")}</div></section>`;
-    return head("Ajustes", "Vuestras reglas y la app", "") + `<div class="stack-l nv-col">${vista}${familia}${cardAvisos()}${cardBloqueo()}${ayuda}</div>`;
+    const sy = syCfg(), av = avCfg(), bq = bloqueoGuardado();
+    const movil = `<section class="card"><p class="kicker">Este móvil</p><div class="more-list">
+      ${item("ir", "aj-guardado", "Guardado automático", sy ? (S.sinCopiar ? "Activado · hay cambios sin guardar" : "Activado · todo guardado") : "Sin activar · los dos móviles al día, cifrado")}
+      ${item("ir", "aj-avisos", "Avisos en el móvil", av ? `Activados · ${esc(avNombre(av.persona))}` : "Sin activar · recibos, pasos del mes, cambios del otro")}
+      ${item("ir", "aj-bloqueo", "Bloquear con Face ID", bq ? "Activado" : "Sin activar")}</div></section>`;
+    return head("Ajustes", "Vuestras reglas y la app", "") + `<div class="stack-l nv-col">${vista}${familia}${movil}${ayuda}</div>`;
+  }
+  /** Una opción de Ajustes en su propia pantalla, con vuelta a la lista */
+  function vAjusteSub(titulo, card) {
+    void titulo;
+    return `<div class="nv-col aj-volver"><button type="button" class="btn small ghost" data-act="ir" data-r="ajustes">${ico("left")}Ajustes</button></div><div class="stack-l nv-col">${card}</div>`;
   }
 
   /* ---------- Apuntar (+) ---------- */
@@ -4687,7 +4906,7 @@
       ${op("nv-ap", "Anotar los saldos de hoy", "La foto de saldos: lo que hay en cada hucha y cada cuenta", 'data-v="foto"')}
       ${op("nv-ap", "He pagado algo que no es del día a día", "Una avería, un regalo caro, un viaje", 'data-v="gasto"')}
       ${op("nv-ap", "Ha entrado dinero que no es nómina", "Hacienda, una venta, un regalo, un bonus", 'data-v="ingreso"')}
-      ${op("nv-ap", "He movido dinero entre nuestras cuentas", "Por ejemplo, de Emergencia a Santander", 'data-v="trf"')}
+      ${op("nv-ap", "He movido dinero entre nuestras cuentas", `Por ejemplo, de Emergencia a ${BN.d}`, 'data-v="trf"')}
       ${op("nv-ap", "Hemos pagado una meta", "Vacaciones, reforma…", 'data-v="meta"')}
       ${op("nv-ap", "Dinero para los niños", "Una aportación extra a su cuenta", 'data-v="nino"')}
       ${op("nv-ap", "Quiero prever algo que pasará", "Un gasto o un ingreso futuro, para verlo en el plan", 'data-v="prever"')}</div>` });
@@ -4710,19 +4929,19 @@
   }
 
   /* ---------- Bienvenida ---------- */
-  const BV = [
-    ["Vuestro dinero, en cinco huchas", "Un colchón para cada uno, una hucha de emergencia, una para metas (vacaciones, casa) y una de inversión. Las cuentas de Santander son para gastar. La app os dice cuánto va a cada hucha cada mes."],
+  const BV_ = () => [
+    ["Vuestro dinero, en cinco huchas", `Un colchón para cada uno, una hucha de emergencia, una para metas (vacaciones, casa) y una de inversión. Las cuentas de ${BN.d} son para gastar. La app os dice cuánto va a cada hucha cada mes.`],
     ["Tres etapas, en orden", "Primero se llenan los colchones y la hucha de emergencia. Cuando están llenos, el ahorro va a metas e inversión. La app cambia de etapa sola y os avisa."],
     ["Cada mes, una lista", "En «Mi mes» están los pasos del día 1 al 5. Casi todo lo hace el banco solo; vosotros repartís el día 4 y el día 5 hacéis la foto de saldos y cerráis el mes. Unos 10 minutos."],
     ["¿Ha pasado algo? Pulsad +", "Un gasto que no es del día a día, dinero que entra y no es nómina, una transferencia entre vuestras cuentas o el pago de una meta. Se elige una frase y la app sabe dónde guardarlo."],
-    ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís la vista sencilla o la completa."],
+    NUEVO && syActivo() ? ["Guardar cambios", "Cuando cambiéis algo, arriba sale «Guardar cambios»: veis la lista, descartáis lo que no queráis y se guarda cifrado; el otro móvil lo tiene al abrir la app. Lo que no guardéis se queda solo en ese móvil. Una vez al mes, guardad también la copia en iCloud. En Ajustes elegís la vista sencilla o la completa."] : ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís la vista sencilla o la completa."],
   ];
   function abrirBienvenida(i) {
-    i = Math.max(0, Math.min(BV.length - 1, i || 0));
+    i = Math.max(0, Math.min(BV_().length - 1, i || 0));
     S.bv = i;
-    const [t, s] = BV[i];
-    abrirSheet({ titulo: `Bienvenida · ${i + 1} de ${BV.length}`, cuerpo: `<div class="nv-bv"><div class="nv-bv-n">${i + 1}</div><h3 class="h2">${t}</h3><p class="lede" style="margin:0">${s}</p><div class="cierre-pr" aria-hidden="true">${BV.map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div></div>`,
-      pie: `${i > 0 ? `<button type="button" class="btn" data-act="nv-bv" data-i="${i - 1}">Anterior</button>` : `<button type="button" class="btn" data-act="nv-bv-fin">Saltar</button>`}<button type="button" class="btn primary" data-act="${i < BV.length - 1 ? "nv-bv" : "nv-bv-fin"}" data-i="${i + 1}">${i < BV.length - 1 ? "Siguiente" : "Empezar"}</button>`,
+    const [t, s] = BV_()[i];
+    abrirSheet({ titulo: `Bienvenida · ${i + 1} de ${BV_().length}`, cuerpo: `<div class="nv-bv"><div class="nv-bv-n">${i + 1}</div><h3 class="h2">${t}</h3><p class="lede" style="margin:0">${s}</p><div class="cierre-pr" aria-hidden="true">${BV_().map((_, k) => `<i class="${k <= i ? "on" : ""}"></i>`).join("")}</div></div>`,
+      pie: `${i > 0 ? `<button type="button" class="btn" data-act="nv-bv" data-i="${i - 1}">Anterior</button>` : `<button type="button" class="btn" data-act="nv-bv-fin">Saltar</button>`}<button type="button" class="btn primary" data-act="${i < BV_().length - 1 ? "nv-bv" : "nv-bv-fin"}" data-i="${i + 1}">${i < BV_().length - 1 ? "Siguiente" : "Empezar"}</button>`,
       onClose: () => LS.set("sff4.bienvenida", "1") });
   }
 
@@ -4837,6 +5056,135 @@
     return `<section class="card">${cardHead("Bloquear con Face ID", "Para que nadie cotillee si coge tu móvil desbloqueado")}<div id="${id}"><p class="sub">Comprobando…</p></div><p class="note" style="margin-top:10px">${ico("info")}<span>Es una cortina de privacidad: los datos del navegador no se cifran.</span></p></section>`;
   }
 
+  /* ================= GUARDAR CAMBIOS (diseño sencillo) =================
+   * Lista de lo cambiado desde lo último guardado (la copia subida con el guardado automático o, sin él,
+   * el último archivo abierto o descargado), con «Descartar» en cada cambio. Después: subir (cifrado) o
+   * descargar el archivo. Lo que no se guarda se queda solo en este móvil (sirve para simular). */
+  const AJ_NOMBRES = { bancos: "Nombres de los bancos", intereses: "Interés de las huchas", inversionTitular: "Titular de Inversión", ordenesDesdeComun: "Camino del dinero", escenarioInversion: "Supuestos de la bolsa", techoObjetivos: "Techo de Objetivos", mesesAProyectar: "Meses de previsión", margenAproximados: "Margen de recibos aproximados", ninosEnGasto: "Lo de los niños en el gasto familiar" };
+  /** Lo último guardado: la copia subida (guardado automático), el último archivo abierto o descargado o,
+   *  si en este navegador no se ha abierto ni descargado ninguno, los datos que trae la app (artifact) */
+  function baseGuardada() {
+    let t = NUEVO && syActivo() ? LS.get(SY_K.base) : LS.get(K.snap);
+    if (!t && !(NUEVO && syActivo()) && HAY_INICIAL) t = DATA_INICIAL;
+    if (!t) return null;
+    try { return C.normalizar(t).datos; } catch (e) { return null; }
+  }
+  /* ---- detalle de cada cambio: campo, valor antes y valor ahora ---- */
+  const GC_ET = { importe: "Importe", fecha: "Fecha", concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", dia: "Día del mes", cuenta: "Cuenta", origen: "Desde", destino: "Hasta", desde: "Desde", hasta: "Hasta", cadaMeses: "Cada cuántos meses", importeTipo: "Tipo de importe", hucha: "Hucha", vigenteDesde: "Vigente desde", pagada: "Pagada", mes: "Mes", diario: "Banco del día a día", colchones: "Banco de los colchones", metas: "Banco de las metas", nota: "Nota", notas: "Notas", tipo: "Tipo", miembro: "Quién" };
+  const gcEtiqueta = (path) => { const k = path.split(".").pop(); if (GC_ET[k]) return GC_ET[k]; const t = k.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
+  function gcValor(path, v, d) {
+    if (v === undefined || v === null || v === "") return "—";
+    if (typeof v === "boolean") return v ? "Sí" : "No";
+    const k = path.split(".").pop();
+    if (typeof v === "number") return /interes|tasa|margen/i.test(path) ? `${String(v).replace(".", ",")} %` : /importe|saldo|objetivo|valor|sueldo|coste|total|aportado|fondo|techo|gasto|ingreso|paga|cuota/i.test(k) ? eur2(v) : String(v).replace(".", ",");
+    if (typeof v === "string") {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return C.fechaCorta(v);
+      if (/^\d{4}-\d{2}$/.test(v)) return C.mesLargo(v);
+      if (/cuenta|origen|destino|hucha/i.test(k)) { try { const P = C.paramsCiclo(d, C.ymDe(C.hoyISO())); const n = C.nombreCuentaT(v, P, d); if (n) return n; } catch (e) { /* se queda el texto */ } }
+      return v.length > 40 ? v.slice(0, 38) + "…" : v;
+    }
+    return JSON.stringify(v).slice(0, 40);
+  }
+  function gcCampos(a, b, d) {
+    const plano = (o, p, out) => { if (o && typeof o === "object" && !Array.isArray(o)) Object.keys(o).forEach((k) => plano(o[k], p ? `${p}.${k}` : k, out)); else out[p] = o; return out; };
+    const A = plano(a || {}, "", {}), B = plano(b || {}, "", {});
+    return Array.from(new Set(Object.keys(A).concat(Object.keys(B))))
+      .filter((k) => k && !/(^|\.)(id|guardadoEn|guardadoPor)$/.test(k) && JSON.stringify(A[k]) !== JSON.stringify(B[k]))
+      .map((k) => ({ k: gcEtiqueta(k), a: gcValor(k, A[k], d), b: gcValor(k, B[k], d) }));
+  }
+  function gcNombreOrden(o, d) {
+    const N = (S.A && S.A.nombres) || { A: "A", B: "B" };
+    const dc = C.ordenesDesdeComun(d);
+    const dst = C.destinosDe(o.miembro, dc).concat(C.DESTINOS, C.DESTINOS_COMUN.comun, C.DESTINOS_COMUN.miembro).find((x) => x.key === o.destino);
+    return `${o.miembro === "C" ? "Común" : N[o.miembro] || o.miembro} → ${dst ? dst.nombre : o.destino}`;
+  }
+  function cambiosSinGuardar() {
+    const base = baseGuardada();
+    if (!base) return null;
+    return gcLista(base, C.normalizar(JSON.stringify(C.serializar(datosCompletos()))).datos);
+  }
+  /** La lista de cambios entre dos juegos de datos, agrupada y con detalle (la usan «Guardar cambios» y «Cambios del otro») */
+  function gcLista(base, ahora) {
+    const crudo = avDiferencias(base, ahora);
+    const out = [];
+    let grupoOrd = null;
+    crudo.forEach((c) => {
+      const antes = c.col === "ajustes" ? null : (base[c.col] || []).find((x) => x.id === c.id);
+      const nuevo = c.col === "ajustes" ? null : (ahora[c.col] || []).find((x) => x.id === c.id);
+      if (c.col === "ajustes") {
+        const a0 = avAjustes(base)[c.id], a1 = avAjustes(ahora)[c.id];
+        const det = gcCampos({ [c.id]: a0 }, { [c.id]: a1 }, ahora);
+        out.push(Object.assign({}, c, { t: AJ_NOMBRES[c.id] || c.id, ts: AJ_NOMBRES[c.id] || c.id, det }));
+        return;
+      }
+      if (c.col === "ordenesPermanentes") {
+        const o = nuevo || antes;
+        const det = c.acc === "cambio" ? [{ k: gcNombreOrden(o, ahora), a: gcValor("importe", antes.importe), b: gcValor("importe", nuevo.importe) }]
+          : c.acc === "nuevo" ? [{ k: gcNombreOrden(o, ahora), a: "—", b: gcValor("importe", nuevo.importe) }]
+          : [{ k: gcNombreOrden(o, base), a: gcValor("importe", antes.importe), b: "ya no hay" }];
+        if (!grupoOrd) { grupoOrd = { col: "ordenesPermanentes", id: "ordenes", acc: "cambio", t: "Transferencias automáticas", items: [], det: [] }; out.push(grupoOrd); }
+        grupoOrd.items.push(c); grupoOrd.det = grupoOrd.det.concat(det);
+        return;
+      }
+      const det = c.acc === "cambio" ? gcCampos(antes, nuevo, ahora) : [];
+      out.push(Object.assign({}, c, { det }));
+    });
+    return out;
+  }
+  /** Resumen de una línea: «Importe: 100 € → 120 €» (hasta 2 campos) */
+  function gcResumen(c) {
+    if (!c.det || !c.det.length) return { nuevo: "Nuevo", cambio: "Cambiado", borrado: "Borrado" }[c.acc] || "";
+    const f = c.det.slice(0, 2).map((x) => `${esc(x.k)}: <s>${esc(x.a)}</s> → <b>${esc(x.b)}</b>`).join(" · ");
+    return f + (c.det.length > 2 ? ` · +${c.det.length - 2} más` : "");
+  }
+  /** Una fila de la lista de cambios. «mio»: con «Descartar»; «otro»: solo para ver lo que ha cambiado el otro */
+  function gcFila(c, i, origen) {
+    const mas = c.det && c.det.length;
+    return `<div class="row gc-f"><div class="gc-t"${mas ? ` data-act="gc-ver" data-o="${origen}" data-i="${i}" role="button" tabindex="0"` : ""}><div class="row-t">${esc((c.acc === "cambio" && c.ts) || c.t || "Cambio")}${c.acc === "nuevo" ? ` <span class="tag ok-t">Nuevo</span>` : c.acc === "borrado" ? ` <span class="tag">Borrado</span>` : ""}</div><div class="row-s gc-s">${gcResumen(c)}</div>${mas && c.det.length > 2 ? `<span class="gc-mas">Ver detalle</span>` : ""}</div>${origen === "mio" ? `<button type="button" class="btn small ghost" data-act="gc-descartar" data-2step="Sí, descartar" data-i="${i}">Descartar</button>` : ""}</div>`;
+  }
+  function abrirGuardar() {
+    const sync = NUEVO && syActivo();
+    const lista = cambiosSinGuardar();
+    const nombre = nombreArchivo();
+    const filas = (lista || []).map((c, i) => gcFila(c, i, "mio")).join("");
+    const desdeInicial = !sync && !LS.get(K.snap) && HAY_INICIAL;
+    const cuerpo = `<p class="sub" style="margin:0 0 10px">${sync ? "Lo que has cambiado desde la última vez que se guardó." : desdeInicial ? "Lo que has cambiado desde los datos que trae la app." : `Lo que has cambiado desde el último archivo (${esc(nombre)}).`} Revísalo y descarta lo que no quieras guardar.</p>
+      ${lista == null ? `<p class="note">No se puede ver la lista: falta el último archivo guardado. Al guardar, la próxima vez sí saldrá.</p>` : lista.length ? `<p class="kicker" style="margin:0 0 4px">${lista.length} ${plural(lista.length, "cambio", "cambios")}</p><div class="rows gc-lista">${filas}</div>` : `<p class="note">Solo hay cambios de orden o de formato.</p>`}
+      ${sync && SY.estado === "sinRed" ? `<p class="note warn">Sin conexión: se guardará cuando vuelva la cobertura.</p>` : ""}
+      <div class="stack-m" style="margin-top:14px">
+        ${sync ? `<button type="button" class="btn primary" data-act="sy-guardar">${ico("check")}Guardar${lista && lista.length ? ` ${lista.length} ${plural(lista.length, "cambio", "cambios")}` : ""}</button>` : `<button class="btn primary" data-act="descargar">${ico("download")}Guardar copia (${esc(nombre)})</button>`}
+        ${lista && lista.length ? `<button class="btn" data-act="descartar-cambios" data-2step="Sí, descartarlos todos">${ico("left")}Descartar todos los cambios</button>` : ""}
+        <button class="btn danger" data-act="vacio" data-2step="Sí, borrar todo">${ico("close")}Borrar todos los datos de la app</button>
+        <p class="note" style="margin:-6px 0 0">Vacía este navegador. ${sync ? "Lo guardado (en la nube y en iCloud) no se toca." : "Tu archivo .json no se toca."}</p>
+      </div>`;
+    abrirSheet({ titulo: "Guardar cambios", cuerpo });
+  }
+  /** Un cambio en detalle: qué campo, qué había y qué hay ahora */
+  function abrirDetalleCambio(i, origen) {
+    const otro = origen === "otro";
+    const c = (otro ? SY.llegados || [] : cambiosSinGuardar() || [])[i];
+    if (!c) return;
+    const filas = c.det.map((x) => `<div class="gc-d"><span class="gc-dk">${esc(x.k)}</span><span class="gc-dv"><s>${esc(x.a)}</s><span aria-hidden="true"> → </span><b>${esc(x.b)}</b></span></div>`).join("");
+    abrirSheet({ titulo: c.t || "Cambio", cuerpo: `<p class="sub" style="margin:0 0 8px">Antes <span aria-hidden="true">(tachado)</span> y ahora.</p><div class="gc-det">${filas}</div>
+      <div class="stack-m" style="margin-top:14px"><button type="button" class="btn primary" data-act="${otro ? "sy-ver-llegados" : "guardar-cambios"}">${ico("left")}Volver a la lista</button>${otro ? "" : `<button type="button" class="btn" data-act="gc-descartar" data-2step="Sí, descartar" data-i="${i}">Descartar este cambio</button>`}</div>` });
+  }
+  /** Deja un cambio como estaba en lo último guardado */
+  function restaurarCambio(d, c, base) {
+    if (c.items) { c.items.forEach((x) => restaurarCambio(d, x, base)); return; }
+    if (c.col === "ajustes") { if (base.ajustes && base.ajustes[c.id] !== undefined) d.ajustes[c.id] = C.clone(base.ajustes[c.id]); else delete d.ajustes[c.id]; return; }
+    const orig = (base[c.col] || []).find((x) => x.id === c.id);
+    d[c.col] = (d[c.col] || []).filter((x) => x.id !== c.id);
+    if (orig) { d[c.col].push(C.clone(orig)); d.borrados = (d.borrados || []).filter((id) => id !== c.id); }
+  }
+  function descartarCambio(i) {
+    const lista = cambiosSinGuardar();
+    const base = baseGuardada();
+    const c = lista && lista[i];
+    if (!c || !base) return;
+    cambiar((d) => restaurarCambio(d, c, base), `Descartado: ${c.t || "cambio"}`);
+    if (S.sinCopiar) abrirGuardar(); else { cerrarSheet(); toast("No queda nada por guardar"); }
+  }
+
   /* ================= AVISOS EN EL MÓVIL (solo diseño sencillo, en Netlify) =================
    * - Cada móvil se da de alta con «quién es» (A o B) y el código de familia.
    * - Al guardar la copia (descargar o copiar), se manda al servidor un resumen de lo que ha cambiado
@@ -4871,7 +5219,7 @@
   }
   /** Si el servidor ya no conoce este móvil (suscripción caducada), se quita la configuración local */
   function avSinAlta(e) {
-    if (e && e.sinAlta) { LS.del(AV_K.cfg); AV.estado = null; AV.faltan = []; avInsignia(); if (S.ruta === "ajustes" || S.ruta === "hoy") render(); return true; }
+    if (e && e.sinAlta) { LS.del(AV_K.cfg); AV.estado = null; AV.faltan = []; avInsignia(); if (/^(ajustes|aj-)/.test(S.ruta) || S.ruta === "hoy") render(); return true; }
     return false;
   }
 
@@ -4911,7 +5259,7 @@
       (ahora[col] || []).forEach((x) => {
         const p = m.get(x.id);
         if (!p) { if (!borrAntes.has(x.id)) out.push(Object.assign({ col, id: x.id, ge: x.guardadoEn || "", acc: "nuevo" }, avTexto(col, x, "nuevo", ahora))); }
-        else if (JSON.stringify(p) !== JSON.stringify(x)) out.push(Object.assign({ col, id: x.id, ge: x.guardadoEn || "", acc: "cambio" }, avTexto(col, x, "cambio", ahora)));
+        else if (JSON.stringify(Object.assign({}, p, { guardadoEn: "" })) !== JSON.stringify(Object.assign({}, x, { guardadoEn: "" }))) out.push(Object.assign({ col, id: x.id, ge: x.guardadoEn || "", acc: "cambio" }, avTexto(col, x, "cambio", ahora)));
       });
       (ahora.borrados || []).forEach((id) => { if (!borrAntes.has(id) && m.has(id)) out.push(Object.assign({ col, id, ge: "", acc: "borrado" }, avTexto(col, m.get(id), "borrado", antes))); });
     });
@@ -4919,6 +5267,9 @@
     const claves = Array.from(new Set([...Object.keys(a0), ...Object.keys(a1)])).filter((k) => JSON.stringify(a0[k]) !== JSON.stringify(a1[k]));
     // los ajustes se comprueban uno a uno, pero en los avisos cuentan como un único cambio (solo el primero lleva texto)
     claves.forEach((k, i) => out.push({ col: "ajustes", id: k, ge: "", acc: "cambio", h: C.hash(JSON.stringify(a1[k] === undefined ? null : a1[k])), t: i ? "" : "Ajustes cambiados", ts: i ? "" : "Ajustes cambiados" }));
+    // las transferencias automáticas se guardan todas juntas: en los avisos cuentan como un único cambio
+    let primeraOrd = true;
+    out.forEach((c) => { if (c.col === "ordenesPermanentes") { if (primeraOrd) { c.t = "Transferencias automáticas cambiadas"; c.ts = c.t; primeraOrd = false; } else { c.t = ""; c.ts = ""; } } });
     return out;
   }
   /** ¿Este cambio ya está en los datos de este móvil? */
@@ -4935,7 +5286,7 @@
   /* ---------- al guardar la copia: avisar al otro ---------- */
   function avAlGuardarCopia() {
     const cfg = avCfg();
-    if (!cfg || S.modo !== "real") return;
+    if (!cfg || S.modo !== "real" || syActivo()) return; // con guardado automático, avisa la sincronización
     const snap = LS.get(K.snap);
     if (!snap) return;
     let antes;
@@ -4956,7 +5307,7 @@
       let cola = avCola();
       while (cola.length) {
         const env = cola[0];
-        try { await avApi("envio", { id: cfg.id, envio: env }); }
+        try { await avApi("envio", { id: cfg.id, envio: Object.assign({}, env, { nombre: avNombre(cfg.persona) }) }); }
         catch (e) { if (avSinAlta(e)) return; if (e.status === 400) { /* envío mal formado: se descarta */ } else break; }
         cola = avCola().filter((x) => x.id !== env.id);
         LS.set(AV_K.cola, JSON.stringify(cola));
@@ -4996,7 +5347,7 @@
     }
     avInsignia();
     const escribiendo = doc.activeElement && doc.activeElement.closest && doc.activeElement.closest("#view input, #view select, #view textarea");
-    if ((pintar || listos.length || antes !== AV.faltan.map((e) => e.id).join()) && (S.ruta === "hoy" || S.ruta === "ajustes") && !escribiendo) render();
+    if ((pintar || listos.length || antes !== AV.faltan.map((e) => e.id).join()) && (S.ruta === "hoy" || /^(ajustes|aj-)/.test(S.ruta)) && !escribiendo) render();
   }
   const avVisibles = (e) => (e.cambios || []).filter((c) => c.t);
   const avNumFaltan = () => AV.faltan.reduce((a, e) => a + avVisibles(e).length, 0);
@@ -5010,8 +5361,8 @@
   }
   /** Antes de guardar una copia: si faltan cambios del otro, avisar (al sustituir el archivo de iCloud se perderían) */
   function avFrenar(seguir) {
-    if (!avCfg() || !AV.faltan.length) return false;
-    const quien = Array.from(new Set(AV.faltan.map((e) => e.nombre || avNombre(e.autor)))).join(" y ");
+    if (!avCfg() || !AV.faltan.length || syActivo()) return false;
+    const quien = Array.from(new Set(AV.faltan.map((e) => avNombre(e.autor) || e.nombre))).join(" y ");
     S.avSeguir = seguir;
     abrirSheet({
       titulo: "Te faltan cambios",
@@ -5040,13 +5391,13 @@
       C.recibosMes(d, ym).forEach((x) => {
         const fecha = `${ym}-${String(x.dia).padStart(2, "0")}`;
         if (fecha < hoy || fecha > hasta) return;
-        const cuenta = (C.nombreOperativa(x.cuenta, P) || "").replace("Santander ", "");
+        const cuenta = (C.nombreOperativa(x.cuenta, P) || "").replace(`${BN.d} `, "");
         const nom = x.concepto || "Recibo";
         dom.push({ fecha, texto: `${nom} ${x.importeTipo === "aproximado" ? "~" : ""}${eur(x.importe)} (${cuenta})`, textoSin: `${nom} (${cuenta})` });
       });
       const det = (k) => { const it = cal && cal.CM === ym ? cal.items.find((y) => y.k === k) : null; return it && it.s ? it.s : ""; };
       const lista = A.ordenesComun
-        ? [[2, "cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], [3, "la Común manda el ahorro", "Una transferencia a Revolut y otra a Trade Republic."], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]]
+        ? [[2, "cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], [3, "la Común manda el ahorro", `Una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión).`], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]]
         : [[3, "salen las transferencias automáticas", "Lo hace el banco: solo comprueba que ha salido bien."], [4, "toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."]];
       lista.forEach(([k, t, gen]) => {
         const fecha = `${ym}-0${k}`;
@@ -5140,10 +5491,10 @@
   /** Aviso en Hoy: cambios del otro que aún no tienes, y si el otro ya tiene los tuyos */
   function avHoyHTML() {
     const cfg = avCfg();
-    if (!cfg) return "";
+    if (!cfg || syActivo()) return ""; // con el guardado automático, los cambios del otro llegan solos
     let out = "";
     if (AV.faltan.length) {
-      const quien = Array.from(new Set(AV.faltan.map((e) => e.nombre || avNombre(e.autor)))).join(" y ");
+      const quien = Array.from(new Set(AV.faltan.map((e) => avNombre(e.autor) || e.nombre))).join(" y ");
       const todos = AV.faltan.flatMap(avVisibles);
       const lineas = todos.slice(0, 5).map((c) => `<li>${esc(c.t)}</li>`).join("") + (todos.length > 5 ? `<li>y ${todos.length - 5} más</li>` : "");
       const cuando = AV.faltan[AV.faltan.length - 1].fecha;
@@ -5170,7 +5521,7 @@
     const recs = dias.length ? ag.dom.filter((x) => x.fecha === dias[0]) : [{ texto: "Luz ~62 € (Común)", textoSin: "Luz (Común)" }];
     const paso = (k) => ag.pasos.find((x) => Number(x.fecha.slice(8)) === k);
     const ord = A_ORD();
-    const def = ord ? { 2: ["cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], 3: ["la Común manda el ahorro", "Una transferencia a Revolut y otra a Trade Republic."], 4: ["toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."] }
+    const def = ord ? { 2: ["cada uno pasa su parte a la Común", "Lo hace el banco: solo comprueba que ha salido bien."], 3: ["la Común manda el ahorro", `Una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión).`], 4: ["toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."] }
       : { 3: ["salen las transferencias automáticas", "Lo hace el banco: solo comprueba que ha salido bien."], 4: ["toca repartir el ahorro en sus huchas", "Mira en Mi mes cuánto va a cada hucha."] };
     const hoy0 = C.hoyISO();
     const mesN = nombreMes(C.diaDe(hoy0) <= 5 ? C.ymDe(hoy0) : C.addMonths(C.ymDe(hoy0), 1)); // el próximo día 5
@@ -5185,7 +5536,9 @@
     });
     out.push(
       { k: "registro", t: "Foto de saldos", s: "El día 5, y los días 7 y 10 si nadie la ha hecho", n: [{ cuando: `Día 5 · ${hM}`, title: "Hoy toca la foto de saldos", body: `Apuntad lo que hay en cada cuenta para cerrar ${mesN}. Son unos 10 minutos.` }, { cuando: `Días 7 y 10 · ${hM}`, title: `Falta la foto de saldos de ${mesN}`, body: "Todavía nadie ha apuntado los saldos de este mes." }] },
-      { k: "cambios", t: "Cambios del otro", s: `Cuando ${avNombre(otro)} guarda la copia con cambios`, n: [{ cuando: "Al momento", title: `${avNombre(otro)} ha guardado 3 cambios`, body: cambios.map((c) => (p.sinImportes ? c.ts : c.t)).join(" · ") + ". Abre el archivo de iCloud para tenerlos." }] },
+      syActivo()
+        ? { k: "cambios", t: "Cambios del otro", s: `Cuando ${avNombre(otro)} guarda sus cambios`, n: [{ cuando: "Al momento", title: `${avNombre(otro)} ha guardado 3 cambios`, body: cambios.map((c) => (p.sinImportes ? c.ts : c.t)).join(" · ") + ". Ya están guardados: los tendrás al abrir la app." }] }
+        : { k: "cambios", t: "Cambios del otro", s: `Cuando ${avNombre(otro)} guarda la copia con cambios`, n: [{ cuando: "Al momento", title: `${avNombre(otro)} ha guardado 3 cambios`, body: cambios.map((c) => (p.sinImportes ? c.ts : c.t)).join(" · ") + ". Abre el archivo de iCloud para tenerlos." }] },
       { k: "recordar", t: "Recordar cambios sin cargar", s: "A la mañana siguiente, una sola vez", n: [{ cuando: `Al día siguiente · ${hM}`, title: `Te faltan 3 cambios de ${avNombre(otro)}`, body: "Abre el archivo de iCloud en la app para tenerlos y no pisarlos al guardar." }] },
     );
     return { lista: out, N };
@@ -5245,6 +5598,576 @@
   }
   const A_ORD = () => !!(S.A && S.A.ordenesComun);
 
+  /* ================= GUARDADO AUTOMÁTICO CIFRADO (solo diseño sencillo, en Netlify) =================
+   * - Un móvil crea una llave (32 bytes al azar) y la pasa al otro con un QR (o escrita: 14 grupos de 4).
+   * - Los datos se cifran en el móvil (AES-GCM 256) antes de salir; en Netlify solo hay texto cifrado
+   *   (la copia actual y 30 anteriores). Para escribir hace falta un comprobante sacado de la llave.
+   * - Bajar es automático (al abrir la app, al volver a ella y cada minuto): se baja lo último y se junta
+   *   con lo de este móvil (C.fusionar). Subir es a mano (28 nov 2026, pedido por Edu): «Guardar cambios»
+   *   enseña la lista de cambios (se pueden descartar uno a uno) y al guardar se cifra y se sube. Así se
+   *   puede simular sin guardar. Si los dos suben a la vez, el servidor acepta al primero y el otro vuelve a juntar.
+   * - La llave y la copia que se acordó con el servidor viven en este navegador; nunca en el JSON. */
+  const SY_K = { cfg: "sff4.sync", base: "sff4.sync.base", pend: "sff4.sync.pend" };
+  const SY = { ocupado: false, otraVez: false, t: null, estado: "", error: "", tAviso: null, aplicando: false, escaner: null, hoja: null };
+  const SY_AB = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const SY_TXT = new TextEncoder();
+  const SY_AAD = SY_TXT.encode("sff-datos-v1");
+  const syCfg = () => { try { const x = JSON.parse(LS.get(SY_K.cfg) || "null"); return x && x.llave && x.tok && x.codigo ? x : null; } catch (e) { return null; } };
+  const syGuardarCfg = (c) => LS.set(SY_K.cfg, JSON.stringify(c));
+  const syPosible = () => avPosible() && !!(window.crypto && crypto.subtle);
+  const syActivo = () => syPosible() && !!syCfg();
+
+  /* ---------- la llave: bytes, texto en grupos y QR ---------- */
+  function syB32(bytes) {
+    let bits = 0, val = 0, out = "";
+    for (const b of bytes) { val = ((val << 8) | b) & 0xffff; bits += 8; while (bits >= 5) { out += SY_AB[(val >>> (bits - 5)) & 31]; bits -= 5; } }
+    if (bits > 0) out += SY_AB[(val << (5 - bits)) & 31];
+    return out;
+  }
+  function syDeB32(s, n) {
+    const out = new Uint8Array(n);
+    let bits = 0, val = 0, i = 0;
+    for (const ch of s) { const v = SY_AB.indexOf(ch); if (v < 0) return null; val = ((val << 5) | v) & 0xffff; bits += 5; if (bits >= 8) { if (i < n) out[i++] = (val >>> (bits - 8)) & 255; bits -= 8; } }
+    return i === n ? out : null;
+  }
+  /** 4 letras de control (FNV-1a de los bytes): detectan una letra mal copiada */
+  function syControl(bytes) {
+    let h = 0x811c9dc5;
+    for (const b of bytes) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return Array.from({ length: 4 }, (_, k) => SY_AB[(h >>> (k * 5)) & 31]).join("");
+  }
+  const syTextoLlave = (bytes) => syB32(bytes) + syControl(bytes); // 52 + 4 = 56 letras
+  const syGrupos = (t) => t.match(/.{1,4}/g).join(" ");
+  const syQRTexto = (t) => "SFF1-" + t;
+  /** Lee una llave escrita o escaneada; devuelve los 32 bytes o null */
+  function syLeerLlave(entrada) {
+    const s = String(entrada || "").toUpperCase().replace(/SFF1[-:]?/, "").split("").filter((c) => SY_AB.includes(c)).join("");
+    if (s.length !== 56) return null;
+    const bytes = syDeB32(s.slice(0, 52), 32);
+    if (!bytes || syControl(bytes) !== s.slice(52)) return null;
+    return bytes;
+  }
+  const syBytesCfg = (cfg) => syLeerLlave(cfg.llave);
+  function syB64(buf) {
+    const a = new Uint8Array(buf);
+    let s = "";
+    for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  const syDeB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  async function syComprobante(bytes) {
+    const pre = SY_TXT.encode("sff-escritura-v1:");
+    const x = new Uint8Array(pre.length + bytes.length);
+    x.set(pre); x.set(bytes, pre.length);
+    return b64u(await crypto.subtle.digest("SHA-256", x));
+  }
+  const syClave = (bytes) => crypto.subtle.importKey("raw", bytes, "AES-GCM", false, ["encrypt", "decrypt"]);
+  async function syCifrar(bytes, datos) {
+    const iv = azar(12);
+    const txt = JSON.stringify(C.serializar(datos, S.ui.quien || undefined));
+    const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: SY_AAD }, await syClave(bytes), SY_TXT.encode(txt));
+    return { iv: syB64(iv), ct: syB64(ct) };
+  }
+  async function syDescifrar(bytes, x) {
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: syDeB64(x.iv), additionalData: SY_AAD }, await syClave(bytes), syDeB64(x.ct));
+    return C.normalizar(new TextDecoder().decode(pt)).datos;
+  }
+  /** Dibujo del QR (SVG) con la librería qrcode-generator (va dentro de la app) */
+  function syQRsvg(texto, px) {
+    if (typeof window.qrcode !== "function") return `<p class="note warn">No se puede dibujar el QR aquí.</p>`;
+    const q = window.qrcode(0, "M");
+    q.addData(texto, "Alphanumeric");
+    q.make();
+    const n = q.getModuleCount(), m = 4, t = n + m * 2;
+    let d = "";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c + m} ${r + m}h1v1h-1z`;
+    return `<svg class="sy-qr" viewBox="0 0 ${t} ${t}" width="${px}" height="${px}" role="img" aria-label="Código QR de la llave" shape-rendering="crispEdges"><rect width="${t}" height="${t}" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+  }
+
+  /* ---------- servidor ---------- */
+  async function syApi(ruta, cuerpo, cfg) {
+    const r = await fetch(`/api/datos/${ruta}`, { method: "POST", cache: "no-store", headers: { "content-type": "application/json", "x-familia": cfg.codigo, "x-llave": cfg.tok }, body: JSON.stringify(cuerpo || {}) });
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* sin cuerpo */ }
+    if (!r.ok) { const e = new Error(j.error || `Error ${r.status}`); e.status = r.status; e.json = j; throw e; }
+    return j;
+  }
+  const syBase = () => { const t = LS.get(SY_K.base); if (!t) return null; try { return C.normalizar(t).datos; } catch (e) { return null; } };
+  const syFijarBase = (d) => LS.set(SY_K.base, JSON.stringify(C.serializar(d)));
+  /** Quién guarda: solo A o B (el nombre no sale del móvil) */
+  const syQuien = () => (avCfg() ? avCfg().persona : "");
+  const syNombrePor = (p) => (p === "A" ? S.A.nombres.A : p === "B" ? S.A.nombres.B : "");
+  /** Huella de los datos sin depender del orden (la fusión puede ordenar distinto en cada móvil) */
+  function syCanon(x) {
+    if (Array.isArray(x)) { const a = x.map(syCanon); return a.every((y) => y && typeof y === "object" && y.id != null) ? a.sort((p, q) => String(p.id).localeCompare(String(q.id))) : a.every((y) => typeof y === "string") ? a.slice().sort() : a; }
+    if (x && typeof x === "object") { const o = {}; Object.keys(x).sort().forEach((k) => (o[k] = syCanon(x[k]))); return o; }
+    return x;
+  }
+  /** Los datos como quedan al guardarlos y volver a abrirlos (así un móvil y otro comparan lo mismo) */
+  const syNorm = (d) => C.normalizar(JSON.stringify(C.serializar(d))).datos;
+  function syFirma(d) { const o = C.serializar(syNorm(d)); delete o.guardadoEn; delete o.guardadoPor; delete o.generadoPor; return C.hash(JSON.stringify(syCanon(o))); }
+  const syEsperar = async () => { for (let i = 0; i < 200 && SY.ocupado; i++) await new Promise((r) => setTimeout(r, 100)); };
+
+  /* ---------- sincronizar ---------- */
+  function syProgramar(ms) {
+    if (!syActivo()) return;
+    clearTimeout(SY.t);
+    SY.t = setTimeout(() => { SY.t = null; sySincronizar(); }, ms == null ? 2500 : ms);
+  }
+  /** Carga en la app los datos juntados con los del otro móvil */
+  /** Lo que ha cambiado el otro móvil, con el mismo formato que «Guardar cambios» */
+  function abrirLlegados() {
+    const l = SY.llegados || [];
+    abrirSheet({ titulo: "Cambios del otro móvil", cuerpo: `<p class="sub" style="margin:0 0 10px">Esto es lo que ha cambiado el otro móvil y ya está en este. Toca un cambio para ver el antes y el ahora.</p>${l.length ? `<p class="kicker" style="margin:0 0 4px">${l.length} ${plural(l.length, "cambio", "cambios")}</p><div class="rows gc-lista">${l.map((c, i) => gcFila(c, i, "otro")).join("")}</div>` : `<p class="note">Solo hay cambios de orden o de formato.</p>`}<div class="stack-m" style="margin-top:14px"><button type="button" class="btn primary" data-act="cerrar-sheet">Entendido</button></div>` });
+  }
+  function syAplicar(nuevos, antes) {
+    const cambios = avDiferencias(antes, nuevos).filter((c) => c.t);
+    if (cambios.length) SY.llegados = gcLista(antes, nuevos);
+    SY.aplicando = true;
+    try {
+      S.datos = nuevos;
+      persistir(true);
+    } finally { SY.aplicando = false; }
+    recalcular();
+    pintarShell();
+    const ocupado = !!sheetState || (doc.activeElement && doc.activeElement.closest && doc.activeElement.closest("#view input, #view select, #view textarea"));
+    if (!ocupado) render();
+    if (cambios.length) toast(`${cambios.length === 1 ? "Ha llegado 1 cambio" : `Han llegado ${cambios.length} cambios`} del otro móvil`, [{ t: "Ver", act: "sy-ver-llegados" }]);
+    if (avCfg()) avComprobar(true);
+  }
+  async function sySincronizar(subir) {
+    const cfg = syCfg();
+    if (!cfg || !syPosible() || S.modo !== "real" || enViaje()) return;
+    if (!navigator.onLine) { SY.estado = "sinRed"; syPintar(); return; }
+    if (SY.ocupado) { if (subir) SY.subirLuego = true; else SY.otraVez = true; return; }
+    SY.ocupado = true;
+    SY.estado = subir ? "guardando" : SY.estado === "guardando" ? "" : SY.estado;
+    syPintar();
+    try {
+      const bytes = syBytesCfg(cfg);
+      if (!bytes) throw Object.assign(new Error("La llave guardada no es válida"), { status: 403 });
+      for (let intento = 0; intento < 5; intento++) {
+        const r = await syApi("leer", {}, cfg);
+        let local = datosCompletos();
+        let base = syBase();
+        if (!r.vacio && (r.version !== cfg.version || !base)) {
+          // hay algo nuevo en el servidor (o no sabemos qué había): se baja y se junta
+          const remoto = await syDescifrar(bytes, r);
+          const fz = C.fusionar(local, remoto).datos;
+          fz.guardadoEn = [local.guardadoEn || "", remoto.guardadoEn || ""].sort().pop();
+          if (syFirma(fz) !== syFirma(local)) { syAplicar(fz, local); local = fz; }
+          base = remoto;
+          syFijarBase(remoto);
+          cfg.version = r.version;
+          syGuardarCfg(cfg);
+        }
+        if (!subir) break; // solo bajar: lo de este móvil se sube al pulsar «Guardar cambios»
+        if (!r.vacio && base && syFirma(local) === syFirma(base)) break; // nada propio que subir
+        const c = await syCifrar(bytes, local);
+        try {
+          const g = await syApi("guardar", { base: r.vacio ? null : r.version, iv: c.iv, ct: c.ct, por: syQuien() }, cfg);
+          if (base) syApuntarCambios(avDiferencias(base, syNorm(local)));
+          cfg.version = g.version;
+          syFijarBase(local);
+          syGuardarCfg(cfg);
+          break;
+        } catch (e) {
+          if (e.status === 409 && e.json && e.json.conflicto) continue; // otro móvil se adelantó: se vuelve a juntar
+          throw e;
+        }
+      }
+      cfg.ultima = C.nowISO();
+      syGuardarCfg(cfg);
+      SY.estado = "ok"; SY.error = "";
+      actualizarPendiente();
+      if (subir) syAvisarOtro();
+    } catch (e) {
+      SY.estado = e.status === 403 ? "llaveVieja" : e.status === 401 ? "codigo" : e.name === "OperationError" ? "llaveMala" : /fetch|network|Load failed/i.test(e.message || "") ? "sinRed" : "error";
+      SY.error = e.message || String(e);
+    } finally {
+      SY.ocupado = false;
+      syPintar();
+      if (SY.subirLuego) { SY.subirLuego = false; SY.otraVez = false; sySincronizar(true); }
+      else if (SY.otraVez) { SY.otraVez = false; syProgramar(400); }
+    }
+  }
+  /** Lo que ha subido este móvil se junta y, al dejar la app (o tras un rato), se avisa al otro una sola vez */
+  function syApuntarCambios(cambios) {
+    if (!cambios.length || !avCfg()) return;
+    let pend = [];
+    try { pend = JSON.parse(LS.get(SY_K.pend) || "[]"); } catch (e) { pend = []; }
+    cambios.forEach((c) => { pend = pend.filter((x) => !(x.col === c.col && x.id === c.id)); pend.push(c); });
+    LS.set(SY_K.pend, JSON.stringify(pend.slice(-300)));
+  }
+  function syAvisarOtro() {
+    clearTimeout(SY.tAviso);
+    let pend = [];
+    try { pend = JSON.parse(LS.get(SY_K.pend) || "[]"); } catch (e) { pend = []; }
+    LS.del(SY_K.pend);
+    if (!pend.length || !avCfg()) return;
+    const cola = avCola();
+    cola.push({ id: avIdNuevo("env_"), archivo: C.nowISO(), cambios: pend, sinc: true });
+    LS.set(AV_K.cola, JSON.stringify(cola.slice(-20)));
+    avVaciarCola();
+  }
+
+  /* ---------- empezar, unirse, cambiar la llave, versiones ---------- */
+  async function syEmpezar(codigo) {
+    const bytes = azar(32);
+    const cfg = { llave: syTextoLlave(bytes), tok: await syComprobante(bytes), codigo, version: 0, desde: C.nowISO() };
+    const r = await syApi("leer", {}, cfg);
+    if (!r.vacio) throw new Error("Ya hay un guardado automático en marcha: uníos con el QR del otro móvil.");
+    const c = await syCifrar(bytes, datosCompletos());
+    try {
+      const g = await syApi("guardar", { base: null, iv: c.iv, ct: c.ct, por: syQuien() }, cfg);
+      cfg.version = g.version;
+    } catch (e) { if (e.status === 409 || e.status === 403) throw new Error("Otro móvil acaba de empezar el guardado automático: uníos con su QR."); throw e; }
+    cfg.ultima = C.nowISO();
+    syGuardarCfg(cfg);
+    syFijarBase(datosCompletos());
+    LS.del(SY_K.pend);
+    SY.estado = "ok";
+    return cfg;
+  }
+  async function syUnirse(texto, codigo) {
+    const bytes = syLeerLlave(texto);
+    if (!bytes) throw new Error("Esa llave no es correcta: revisa las letras (son 14 grupos de 4).");
+    const cfg = { llave: syTextoLlave(bytes), tok: await syComprobante(bytes), codigo, version: 0, desde: C.nowISO() };
+    let r;
+    try { r = await syApi("leer", {}, cfg); } catch (e) { if (e.status === 403) throw new Error("Esa llave no es la de vuestra familia (o ya se cambió)."); if (e.status === 401) throw new Error("El código de familia no es correcto."); throw e; }
+    if (r.vacio) throw new Error("Todavía no hay nada guardado: empezad en el otro móvil.");
+    let remoto;
+    try { remoto = await syDescifrar(bytes, r); } catch (e) { throw new Error("La llave no abre los datos guardados."); }
+    if (S.modo !== "real") { S.viaje = null; S.datosGuard = null; S.modo = "real"; LS.set(K.modo, "real"); S.datos = leerSlot("real"); }
+    const local = datosCompletos();
+    const vacio = !local.estados.length && !local.anexo.length;
+    const fz = vacio ? remoto : C.fusionar(local, remoto).datos;
+    if (!vacio) fz.guardadoEn = [local.guardadoEn || "", remoto.guardadoEn || ""].sort().pop();
+    cfg.version = r.version;
+    cfg.ultima = C.nowISO();
+    syGuardarCfg(cfg);
+    syFijarBase(remoto);
+    LS.del(SY_K.pend);
+    SY.estado = "ok"; SY.error = "";
+    syAplicar(fz, local);
+    recordarArchivo(fz);
+    actualizarPendiente(); // si este móvil tenía cosas que el otro no, quedan para «Guardar cambios»
+    return cfg;
+  }
+  async function syCambiarLlave() {
+    const nuevo = azar(32);
+    const tokNuevo = await syComprobante(nuevo);
+    let g = null, cfg = null;
+    for (let intento = 0; intento < 4 && !g; intento++) {
+      // primero, todo al día: la copia con la llave nueva tiene que llevar lo último de los dos
+      await syEsperar();
+      await sySincronizar();
+      await syEsperar();
+      cfg = syCfg();
+      if (["llaveVieja", "llaveMala", "codigo"].includes(SY.estado)) throw new Error("Antes hay que arreglar el guardado de este móvil.");
+      // se cifra lo guardado (no lo que este móvil tenga sin guardar, que sigue pendiente)
+      const c = await syCifrar(nuevo, syBase() || datosCompletos());
+      try { g = await syApi("llave", { nuevo: tokNuevo, base: cfg.version, iv: c.iv, ct: c.ct, por: syQuien() }, cfg); }
+      catch (e) { if (!(e.status === 409 && e.json && e.json.conflicto)) throw e; }
+    }
+    if (!g) throw new Error("No se ha podido cambiar la llave: inténtalo otra vez.");
+    const n = Object.assign({}, cfg, { llave: syTextoLlave(nuevo), tok: tokNuevo, version: g.version, ultima: C.nowISO(), cambiada: C.nowISO() });
+    syGuardarCfg(n);
+    return n;
+  }
+  /**
+   * Volver a una versión anterior sin que la fusión la deshaga: lo que no estaba entonces se borra (lápida),
+   * lo de entonces se vuelve a fechar (para que gane) y lo que se había borrado después vuelve con otro id.
+   */
+  function syRestaurar(viejo) {
+    const ahora = datosCompletos();
+    const r = C.clone(viejo);
+    const t = C.nowISO();
+    const borrAhora = new Set(ahora.borrados || []);
+    const enViejo = new Set();
+    C.COLECCIONES.forEach((col) => (r[col] || []).forEach((x) => {
+      if (borrAhora.has(x.id)) x.id = C.genId(String(x.id).split("_")[0] || "id");
+      x.guardadoEn = t;
+      enViejo.add(x.id);
+    }));
+    const lapidas = new Set(r.borrados || []);
+    C.COLECCIONES.forEach((col) => (ahora[col] || []).forEach((x) => { if (!enViejo.has(x.id)) lapidas.add(x.id); }));
+    borrAhora.forEach((id) => { if (!enViejo.has(id)) lapidas.add(id); });
+    r.borrados = Array.from(lapidas);
+    r.guardadoEn = t;
+    return r;
+  }
+
+  /* ---------- hoja de recuperación (imagen para guardar o imprimir) ---------- */
+  function syHojaCanvas(cfg) {
+    const W = 1240, H = 1754, cv = doc.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const g = cv.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#111";
+    g.font = "700 54px Manrope, -apple-system, sans-serif";
+    g.fillText("Llave del guardado automático", 100, 170);
+    g.font = "500 34px Manrope, -apple-system, sans-serif";
+    g.fillStyle = "#444";
+    g.fillText(`Sistema Financiero Familiar · ${S.A.nombres.A} y ${S.A.nombres.B}`, 100, 230);
+    g.fillText(`Creada el ${C.fechaLarga ? C.fechaLarga((cfg.cambiada || cfg.desde || C.nowISO()).slice(0, 10)) : (cfg.desde || "").slice(0, 10)}`, 100, 280);
+    if (typeof window.qrcode === "function") {
+      const q = window.qrcode(0, "M");
+      q.addData(syQRTexto(cfg.llave), "Alphanumeric");
+      q.make();
+      const n = q.getModuleCount(), lado = 620, cel = Math.floor(lado / (n + 8)), x0 = (W - cel * (n + 8)) / 2, y0 = 360;
+      g.fillStyle = "#000";
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) g.fillRect(x0 + (c + 4) * cel, y0 + (r + 4) * cel, cel, cel);
+    }
+    g.fillStyle = "#111";
+    g.font = "600 46px ui-monospace, Menlo, monospace";
+    const grupos = syGrupos(cfg.llave).split(" ");
+    for (let i = 0; i < grupos.length; i += 5) g.fillText(grupos.slice(i, i + 5).join("  "), 160, 1080 + (i / 5) * 76);
+    g.font = "500 32px Manrope, -apple-system, sans-serif";
+    g.fillStyle = "#333";
+    ["Guardadla en un sitio seguro: en papel o en un lugar privado.", "Con esta llave y el código de familia se pueden leer vuestros datos.", "Para recuperarlos en un móvil nuevo: Ajustes › Guardado automático ›", "«Unirme con la llave» y escanead el QR o escribid las letras.", "Si cambiáis la llave en la app, esta hoja deja de servir."].forEach((l, i) => g.fillText(l, 100, 1380 + i * 52));
+    return cv;
+  }
+  async function syCompartirHoja() {
+    const cfg = syCfg();
+    if (!cfg) return;
+    const cv = syHojaCanvas(cfg);
+    const blob = await new Promise((res) => cv.toBlob(res, "image/png"));
+    const file = new File([blob], "llave-guardado-finanzas.png", { type: "image/png" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: "Llave del guardado automático" }); return; }
+    } catch (e) { if (e && e.name === "AbortError") return; }
+    const url = URL.createObjectURL(blob);
+    const a = doc.createElement("a");
+    a.href = url; a.download = file.name; doc.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  /* ---------- escanear el QR (cámara o foto) con jsQR (va dentro de la app) ---------- */
+  function syParar() {
+    const x = SY.escaner;
+    SY.escaner = null;
+    if (x && x.stream) x.stream.getTracks().forEach((t) => t.stop());
+    if (x && x.raf) cancelAnimationFrame(x.raf);
+  }
+  function syLeerImagen(img, w, h) {
+    if (typeof window.jsQR !== "function") return null;
+    const esc2 = Math.min(1, 900 / Math.max(w, h));
+    const cw = Math.round(w * esc2), ch = Math.round(h * esc2);
+    const cv = doc.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    const g = cv.getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0, cw, ch);
+    const r = window.jsQR(g.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: "attemptBoth" });
+    return r && r.data ? r.data : null;
+  }
+  function abrirUnirse(codigo) {
+    S.syCodigo = codigo || S.syCodigo || "";
+    abrirSheet({
+      titulo: "Unirme con la llave",
+      cuerpo: `<p class="sub" style="margin:0 0 10px">En el otro móvil: Ajustes › Guardado automático › «Enseñar la llave». Apunta la cámara a su QR, o elige la foto de la hoja de recuperación, o escribe las letras.</p>
+        <div class="sy-cam"><video playsinline muted></video><p class="note" data-sy-cam-nota>Pulsa «Usar la cámara».</p></div>
+        <div class="btn-row" style="margin:10px 0"><button type="button" class="btn primary" data-act="sy-camara">${ico("arrow")}Usar la cámara</button><label class="btn">${ico("upload")}Elegir foto del QR<input type="file" accept="image/*" data-sy-foto class="hidden"></label></div>
+        <div class="field"><label for="sy-llave">O escribe la llave (14 grupos de 4)</label><textarea id="sy-llave" class="input" rows="3" data-sy-llave autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH …"></textarea></div>
+        <p class="note warn hidden" data-sy-error></p>`,
+      pie: `<button type="button" class="btn" data-act="cerrar-sheet">Cancelar</button><button type="button" class="btn primary" data-act="sy-unirse-texto">Unirme</button>`,
+      onClose: syParar,
+    });
+  }
+  async function syCamara() {
+    const v = $(".sy-cam video"), nota = $("[data-sy-cam-nota]");
+    if (!v) return;
+    syParar();
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+      SY.escaner = { stream };
+      v.srcObject = stream;
+      await v.play();
+      if (nota) nota.textContent = "Apunta al QR del otro móvil…";
+      let ultimo = 0;
+      const paso = (t) => {
+        if (!SY.escaner) return;
+        if (t - ultimo > 180 && v.videoWidth) {
+          ultimo = t;
+          const txt = syLeerImagen(v, v.videoWidth, v.videoHeight);
+          if (txt && /SFF1/i.test(txt)) { syParar(); syUnirseDesde(txt); return; }
+        }
+        SY.escaner.raf = requestAnimationFrame(paso);
+      };
+      SY.escaner.raf = requestAnimationFrame(paso);
+    } catch (e) {
+      if (nota) nota.textContent = "No se puede usar la cámara aquí. Elige una foto del QR o escribe la llave.";
+    }
+  }
+  async function syUnirseDesde(texto) {
+    const err = $("[data-sy-error]");
+    const codigo = S.syCodigo || (avCfg() || {}).codigo || "";
+    if (!codigo) { if (err) { err.textContent = "Falta el código de familia (el mismo de los avisos)."; err.classList.remove("hidden"); } return; }
+    try {
+      if (err) err.classList.add("hidden");
+      toast("Comprobando la llave…");
+      await syUnirse(texto, codigo);
+      cerrarSheet();
+      toast("Guardado automático activado en este móvil");
+      actualizarPendiente(); pintarShell();
+      if (/^(ajustes|aj-)/.test(S.ruta)) render();
+    } catch (e) {
+      if (err) { err.textContent = e.message; err.classList.remove("hidden"); } else toast(e.message);
+    }
+  }
+  function abrirEnsenarLlave() {
+    const cfg = syCfg();
+    if (!cfg) return;
+    abrirSheet({
+      titulo: "La llave de vuestros datos",
+      cuerpo: `<p class="sub" style="margin:0 0 12px">En el otro móvil: Ajustes › Guardado automático › «Unirme con la llave» y apunta la cámara aquí.</p>
+        <div class="sy-qr-caja">${syQRsvg(syQRTexto(cfg.llave), 260)}</div>
+        <p class="sy-letras num">${esc(syGrupos(cfg.llave))}</p>
+        <p class="note">No la enseñes a nadie más: con ella y el código de familia se pueden leer vuestros datos.</p>`,
+      pie: `<button type="button" class="btn" data-act="sy-hoja">${ico("download")}Hoja de recuperación</button><button type="button" class="btn primary" data-act="cerrar-sheet">Hecho</button>`,
+    });
+  }
+  async function abrirVersiones() {
+    const cfg = syCfg();
+    if (!cfg) return;
+    abrirSheet({ titulo: "Versiones anteriores", cuerpo: `<p class="sub">Cargando…</p>` });
+    let h;
+    try { h = await syApi("historial", {}, cfg); } catch (e) { const b = $(".sheet-b"); if (b) b.innerHTML = `<p class="note warn">${esc(e.message)}</p>`; return; }
+    const hora = (iso) => `${C.fechaCorta(iso.slice(0, 10))} · ${new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}`;
+    const fila = (x, actual) => `<div class="row"><div><div class="row-t">${esc(hora(x.fecha))}${actual ? " · la de ahora" : ""}</div><div class="row-s">${syNombrePor(x.por) ? `Guardada por ${esc(syNombrePor(x.por))}` : "Guardada"} · versión ${x.version}</div></div>${actual ? "" : `<button type="button" class="btn small" data-act="sy-ver-version" data-v="${x.version}">Ver</button>`}</div>`;
+    const b = $(".sheet-b");
+    if (b) b.innerHTML = `<p class="sub" style="margin:0 0 8px">Las ${h.versiones.length} últimas copias guardadas. Al volver a una, lo que se hizo después desaparece en los dos móviles (se puede deshacer).</p><div class="rows">${h.actual ? fila(h.actual, true) : ""}${h.versiones.map((x) => fila(x, false)).join("")}</div>`;
+  }
+  async function syVerVersion(v) {
+    const cfg = syCfg();
+    let d;
+    try { d = await syDescifrar(syBytesCfg(cfg), await syApi("version", { version: v }, cfg)); } catch (e) { toast(e.status ? e.message : "No se ha podido abrir esa versión"); return; }
+    S.syVersion = d;
+    const ult = d.estados.filter((e) => e.tipo !== "plan").slice(-1)[0];
+    const n = C.contar(d);
+    abrirSheet({
+      titulo: `Versión ${v}`,
+      cuerpo: `<div class="kv"><span>Guardada</span><span>${esc(d.guardadoEn ? C.fechaCorta(d.guardadoEn.slice(0, 10)) : "—")}</span><span>Última foto de saldos</span><span>${ult ? esc(C.fechaCorta(ult.fecha)) : "—"}</span><span>Fotos de saldos</span><span>${n.estados}</span><span>Gastos extraordinarios</span><span>${n.imprevistos}</span><span>Metas</span><span>${n.metas}</span><span>Versiones del Anexo</span><span>${n.anexo}</span></div>
+        <p class="note">Al volver a esta versión, lo apuntado después se quita en los dos móviles. Se puede deshacer con «Deshacer».</p>`,
+      pie: `<button type="button" class="btn" data-act="cerrar-sheet">Cancelar</button><button type="button" class="btn primary" data-act="sy-restaurar" data-2step="Sí, volver a esta">Volver a esta versión</button>`,
+      onClose: () => (S.syVersion = null),
+    });
+  }
+
+  /* ---------- tarjeta de Ajustes e indicador ---------- */
+  function syPintar() {
+    pintarShell();
+    const el = doc.getElementById("sy-estado");
+    if (el) el.innerHTML = syEstadoHTML();
+  }
+  function syEstadoHTML() {
+    const cfg = syCfg();
+    if (!cfg) return "";
+    const cuando = cfg.ultima ? `${C.fechaCorta(cfg.ultima.slice(0, 10))} a las ${new Date(cfg.ultima).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` : "aún no";
+    const t = {
+      guardando: ["", "Guardando…"],
+      sinRed: ["warn", "Sin conexión: se guarda en este móvil y se sube al volver la cobertura."],
+      llaveVieja: ["warn", "La llave ha cambiado en el otro móvil (o ya no vale). Únete con la nueva."],
+      llaveMala: ["warn", "La llave de este móvil no abre los datos guardados. Únete otra vez con la llave."],
+      codigo: ["warn", "El código de familia no es correcto."],
+      error: ["warn", `No se ha podido guardar: ${SY.error}`],
+    }[SY.estado] || (S.sinCopiar ? ["", "Hay cambios sin guardar: pulsa «Guardar cambios» arriba."] : ["ok", "Todo guardado."]);
+    return `<p class="note ${t[0] === "warn" ? "warn" : ""}" style="margin:0">${ico(t[0] === "warn" ? "alert" : "check")}<span>${esc(t[1])} Última vez: ${esc(cuando)} · versión ${cfg.version || 0}.</span></p>`;
+  }
+  /** Indicador de arriba (en lugar de «Copia pendiente») */
+  function syPildora() {
+    if (!syActivo() || S.modo !== "real") return "";
+    if (SY.estado === "guardando") return `<span class="pill"><span class="dot"></span>Guardando</span>`;
+    if (!["llaveVieja", "llaveMala", "codigo"].includes(SY.estado)) return "";
+    return `<a class="pill warn" href="#aj-guardado" data-act="nv-cfg-sync" title="Guardado automático"><span class="dot"></span>Revisar guardado</a>`;
+  }
+  function cardSync() {
+    const cab = cardHead("Guardado automático", "Los dos móviles al día, sin descargar ni abrir el archivo");
+    if (!syPosible()) return `<section class="card" id="sec-sync">${cab}<p class="callout">Solo en la app instalada desde Netlify. Aquí se guarda con el archivo de siempre (Copias y dispositivos).</p></section>`;
+    const cfg = syCfg();
+    if (!cfg) {
+      const cod = S.syCodigo || (avCfg() || {}).codigo || "";
+      return `<section class="card" id="sec-sync">${cab}
+        <ul class="lineas"><li>Los datos se cifran en el móvil con una llave que solo tenéis vosotros. En internet solo queda texto que nadie puede leer, ni Netlify.</li><li>Al pulsar «Guardar cambios» (arriba) veis la lista de lo que habéis cambiado, descartáis lo que no queráis y se sube. El otro móvil lo recibe al abrir la app.</li><li>Lo que no guardéis se queda solo en ese móvil: sirve para simular.</li><li>El archivo de iCloud queda como copia de seguridad: la app os lo recuerda al cerrar el mes.</li></ul>
+        <div class="field" style="margin-top:12px"><label for="sy-codigo">Código de familia</label><input id="sy-codigo" class="input" data-sy-codigo value="${esc(cod)}" placeholder="El mismo de los avisos" autocomplete="off" autocapitalize="off"></div>
+        <div class="btn-row" style="margin-top:12px"><button type="button" class="btn primary" data-act="sy-empezar">Empezar en este móvil</button><button type="button" class="btn" data-act="sy-unirse">Unirme con la llave del otro</button></div>
+        <p class="note">Empieza en el móvil que tenga los datos al día. En el otro, «Unirme» junta lo que tenga con lo guardado.</p></section>`;
+    }
+    return `<section class="card" id="sec-sync">${cab}<div id="sy-estado">${syEstadoHTML()}</div>
+      ${["llaveVieja", "llaveMala"].includes(SY.estado) ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn primary" data-act="sy-unirse">Unirme con la llave nueva</button></div>` : ""}
+      <div class="more-list" style="margin-top:10px">
+        <button type="button" class="more-item" data-act="sy-ensenar">${ico("chev")}<span>Enseñar la llave<small>QR para el otro móvil (o uno nuevo)</small></span></button>
+        <button type="button" class="more-item" data-act="sy-hoja">${ico("chev")}<span>Hoja de recuperación<small>Imagen con el QR y las letras, para imprimir o guardar</small></span></button>
+        <button type="button" class="more-item" data-act="sy-versiones">${ico("chev")}<span>Versiones anteriores<small>Las 30 últimas copias guardadas</small></span></button>
+      </div>
+      <div class="btn-row" style="margin-top:12px">${S.sinCopiar ? `<button type="button" class="btn small primary" data-act="guardar-cambios">Guardar cambios</button>` : ""}<button type="button" class="btn small" data-act="sy-cambiar" data-2step="Sí, cambiar la llave">Cambiar la llave</button><button type="button" class="btn small ghost" data-act="sy-quitar" data-2step="Sí, quitar en este móvil">Quitar en este móvil</button></div>
+      <p class="note">Si perdéis un móvil: «Cambiar la llave» en el otro y escanead la nueva. La hoja antigua deja de servir.</p></section>`;
+  }
+  const SY_ACT = {
+    "sy-empezar": async () => {
+      const cod = (S.syCodigo || (avCfg() || {}).codigo || "").trim();
+      if (!cod) { toast("Escribe el código de familia"); return; }
+      try { toast("Cifrando y guardando…"); await syEmpezar(cod); actualizarPendiente(); pintarShell(); render(); abrirEnsenarLlave(); toast("Guardado automático activado. Guardad la hoja de recuperación."); }
+      catch (e) { toast(e.status === 401 ? "El código de familia no es correcto" : e.message); }
+    },
+    "sy-unirse": () => abrirUnirse((S.syCodigo || (avCfg() || {}).codigo || (syCfg() || {}).codigo || "").trim()),
+    "sy-unirse-texto": () => { const t = $("[data-sy-llave]"); syUnirseDesde(t ? t.value : ""); },
+    "sy-camara": () => syCamara(),
+    "sy-ensenar": () => abrirEnsenarLlave(),
+    "sy-hoja": () => syCompartirHoja(),
+    "sy-versiones": () => abrirVersiones(),
+    "sy-ver-version": (el) => syVerVersion(Number(el.getAttribute("data-v"))),
+    "sy-restaurar": (el) => {
+      if (!armar(el) || !S.syVersion) return;
+      const r = syRestaurar(S.syVersion);
+      cerrarSheet(true);
+      S.descCambio = "Volver a una versión anterior";
+      S.datos = r;
+      persistir();
+      recalcular(); pintarShell(); render();
+      toast("Como en esa versión. Pulsa «Guardar cambios» para que llegue al otro móvil", [{ t: "Deshacer", act: "deshacer" }]);
+    },
+    "sy-ahora": () => sySincronizar(true),
+    "sy-guardar": async () => {
+      cerrarSheet();
+      if (!navigator.onLine) { SY.estado = "sinRed"; toast("Sin conexión: se guardará cuando vuelva la cobertura"); SY.subirAlVolver = true; return; }
+      await sySincronizar(true);
+      await syEsperar();
+      if (SY.estado === "ok") toast("Guardado. El otro móvil lo tendrá al abrir la app");
+      else toast(SY.estado === "sinRed" ? "Sin conexión: se guardará cuando vuelva la cobertura" : "No se ha podido guardar: mira Ajustes › Guardado automático");
+      if (SY.estado === "sinRed") SY.subirAlVolver = true;
+    },
+    "sy-cambiar": async (el) => {
+      if (!armar(el)) return;
+      try { await syCambiarLlave(); render(); abrirEnsenarLlave(); toast("Llave cambiada: enseñad el QR nuevo al otro móvil"); }
+      catch (e) { toast(e.message); }
+    },
+    "sy-quitar": (el) => { if (!armar(el)) return; LS.del(SY_K.cfg); LS.del(SY_K.base); LS.del(SY_K.pend); SY.estado = ""; actualizarPendiente(); pintarShell(); render(); toast("Guardado automático quitado en este móvil"); },
+    "sy-pintar": () => render(),
+    "nv-cfg-sync": () => ir("aj-guardado"),
+  };
+  Object.assign(ACT, SY_ACT);
+  function syIniciar() {
+    doc.addEventListener("input", (ev) => { const t = ev.target; if (t.hasAttribute && t.hasAttribute("data-sy-codigo")) S.syCodigo = t.value.trim(); });
+    doc.addEventListener("change", (ev) => {
+      const t = ev.target;
+      if (!t.hasAttribute || !t.hasAttribute("data-sy-foto") || !t.files || !t.files[0]) return;
+      const img = new Image();
+      const url = URL.createObjectURL(t.files[0]);
+      img.onload = () => { const txt = syLeerImagen(img, img.naturalWidth, img.naturalHeight); URL.revokeObjectURL(url); if (txt && /SFF1/i.test(txt)) syUnirseDesde(txt); else { const err = $("[data-sy-error]"); if (err) { err.textContent = "No se ve ningún QR de llave en esa foto."; err.classList.remove("hidden"); } } };
+      img.src = url;
+      t.value = "";
+    });
+    if (!syPosible()) return;
+    if (syCfg()) setTimeout(() => sySincronizar(), 600);
+    doc.addEventListener("visibilitychange", () => {
+      if (!syCfg()) return;
+      if (doc.visibilityState === "visible") sySincronizar();
+    });
+    window.addEventListener("online", () => { if (!syCfg()) return; const subir = !!SY.subirAlVolver; SY.subirAlVolver = false; sySincronizar(subir); });
+    setInterval(() => { if (syCfg() && doc.visibilityState === "visible") sySincronizar(); }, 60000);
+  }
+
   function avIniciar() {
     // los interruptores también funcionan en la vista previa (artifact)
     doc.addEventListener("change", (ev) => {
@@ -5266,6 +6189,9 @@
       hoy: { t: "Hoy", f: () => vHoy() },
       mimes: { t: "Mi mes", f: () => vMiMes() },
       ahorros: { t: "Ahorros", f: () => vAhorros() },
+      "aj-guardado": { t: "Guardado automático", f: () => vAjusteSub("Guardado automático", cardSync()) },
+      "aj-avisos": { t: "Avisos en el móvil", f: () => vAjusteSub("Avisos en el móvil", cardAvisos()) },
+      "aj-bloqueo": { t: "Bloquear con Face ID", f: () => vAjusteSub("Bloquear con Face ID", cardBloqueo()) },
       ajustes: { t: "Ajustes", f: () => vAjustes() },
     });
     Object.assign(ACT, {
@@ -5273,9 +6199,16 @@
       "nv-ap": (el) => apuntar(el.getAttribute("data-v")),
       "nv-ah": (el) => { S.ui.ahTab = el.getAttribute("data-v"); guardarUI(); if (S.ruta === "ahorros") { render(); window.scrollTo(0, 0); } else ir("ahorros"); },
       "nv-vista": (el) => { S.ui.vista = el.getAttribute("data-v"); guardarUI(); pintarShell(); render(); toast(S.ui.vista === "completa" ? "Vista completa" : "Vista sencilla"); },
-      "nv-que": (el) => { const q = QUE[el.getAttribute("data-k")]; if (q) abrirSheet({ titulo: q[0], cuerpo: `<p class="lede" style="margin:0">${q[1]}</p>` }); },
+      "nv-que": (el) => { const q = QUE_()[el.getAttribute("data-k")]; if (q) abrirSheet({ titulo: q[0], cuerpo: `<p class="lede" style="margin:0">${q[1]}</p>` }); },
       "nv-cierre-paso": (el) => { S.cierreMes = null; S.reg = null; const pr = progresoCierre(mesCierre()); pr.paso = Number(el.getAttribute("data-i")); pr.corregir = false; guardarProgreso(pr); if (S.ruta === "cierre") { render(); window.scrollTo(0, 0); } else ir("cierre"); },
       "nv-cfg": (el) => { S.irA = el.getAttribute("data-r"); if (S.ruta === "configuracion") { render(); irAncla(); } else ir("configuracion"); },
+      "aj-ir": (el) => {
+        const r = el.getAttribute("data-r");
+        if (S.ruta === "ajustes") S.ajY = window.scrollY;
+        S.volverSig = true;
+        if (el.hasAttribute("data-cfg")) { S.cfgSolo = r; S.cfgSig = true; if (S.ruta === "configuracion") { S.volverAjustes = true; render(); window.scrollTo(0, 0); } else ir("configuracion"); }
+        else ir(r);
+      },
       "nv-bienvenida": () => abrirBienvenida(0),
       "nv-bv": (el) => abrirBienvenida(Number(el.getAttribute("data-i"))),
       "nv-bv-fin": () => { LS.set("sff4.bienvenida", "1"); cerrarSheet(); },
@@ -5316,7 +6249,7 @@
   S.ruta = rutaHash();
   pintarShell();
   render();
-  if (NUEVO) avIniciar();
+  if (NUEVO) { avIniciar(); syIniciar(); }
   if (NUEVO && !LS.get("sff4.bienvenida") && !bloqueoGuardado()) setTimeout(() => abrirBienvenida(0), 400);
   if (!iniciarDescargas()) window.addEventListener("load", () => { if (!iniciarDescargas()) setTimeout(iniciarDescargas, 1500); }, { once: true });
   window.SFFApp = { S, C, ir, recalcular, render, cambiar };

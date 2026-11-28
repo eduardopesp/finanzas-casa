@@ -1,0 +1,24 @@
+const { chromium } = require('playwright');
+const fs = require('fs');
+(async () => {
+  const b = await chromium.launch({ executablePath: process.env.CHROME || undefined });
+  const p = await b.newPage({ viewport: { width: 390, height: 600 } });
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  await p.goto('file://' + __dirname + '/dist-nuevo/index.html'); await p.waitForTimeout(1200);
+  let f = 0; const ok = (c, m) => { console.log((c ? 'OK    ' : 'FALLO ') + m); if (!c) f++; };
+  await p.evaluate(() => { location.hash = '#hoy'; }); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => !!document.querySelector('[data-act="hoy-recibos"]')), 'tarjeta de recibos en Hoy');
+  console.log(await p.evaluate(() => (document.querySelector('[data-act="hoy-recibos"]') || {}).innerText));
+  await p.evaluate(() => document.querySelector('[data-act="hoy-recibos"]').click()); await p.waitForTimeout(700);
+  ok(await p.evaluate(() => !!document.querySelector('#sec-dom')), 'lleva a domiciliaciones');
+  await p.evaluate(() => { location.hash = '#ajustes'; }); await p.waitForTimeout(500);
+  await p.evaluate(() => window.scrollTo(0, 400)); await p.waitForTimeout(200);
+  const y0 = await p.evaluate(() => window.scrollY);
+  await p.evaluate(() => document.querySelector('[data-act="aj-ir"]').click()); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => window.scrollY) < 50, 'dentro, arriba');
+  await p.evaluate(() => document.querySelector('.aj-volver [data-act="ir"]').click()); await p.waitForTimeout(500);
+  const y1 = await p.evaluate(() => window.scrollY);
+  ok(y0 > 0 && Math.abs(y1 - y0) < 6, `scroll recuperado ${y0} → ${y1}`);
+  await p.evaluate(() => window.SFFApp.S.datos && 0);
+  console.log(errs.length ? errs : 'sin errores'); console.log(f ? f + ' FALLOS' : 'TODO OK'); await b.close();
+})();

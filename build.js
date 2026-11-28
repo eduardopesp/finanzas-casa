@@ -77,7 +77,7 @@ ${NUEVO ? `  <nav class="tabbar nv4" aria-label="Navegación">
 <script type="application/json" id="datos-iniciales">${NETLIFY ? 'null' : safe(rd('data/real.json'))}</script>
 <script type="application/json" id="guia-app">${safe(guia())}</script>
 <script type="application/json" id="datos-ejemplo">${safe(JSON.stringify(JSON.parse(rd('data/ejemplos.json'))))}</script>
-${NUEVO ? '<script>window.SFF_DISENO = "nuevo";</script>\n' : ''}<script>
+${NUEVO ? '<script>window.SFF_DISENO = "nuevo";</script>\n' : ''}${NUEVO ? `<script>\n${safe(rd('vendor/qrcode.min.js'))}\n</script>\n<script>\n${safe(rd('vendor/jsqr.min.js'))}\n</script>\n` : ''}<script>
 ${safe(rd('src/engine.js'))}
 </script>
 <script>

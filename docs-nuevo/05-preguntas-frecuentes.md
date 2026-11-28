@@ -32,13 +32,23 @@ Porque ha pasado algo que la app no sabe: un gasto o ingreso extra sin apuntar, 
 ## Sobre los datos
 
 **He cambiado cosas en el móvil y no las veo en el otro.**
-Cada dispositivo guarda sus datos aparte. Descargad la copia en el móvil donde hicisteis los cambios (botón «Copia pendiente» de arriba, o Ajustes → Copias y dispositivos → Descargar .json) y abridla en el otro con «Juntar» (botón de la flecha hacia arriba).
+Con el guardado automático llegan solas al abrir la app (o al volver a ella), si el otro pulsó «Guardar cambios»; sale «Ha llegado N cambios» y con «Ver» se abre «Cambios del otro móvil», con el antes y el ahora de cada uno; si arriba sale «Revisar guardado», mirad Ajustes → Guardado automático. Sin él:
+Cada dispositivo guarda sus datos aparte. Descargad la copia en el móvil donde hicisteis los cambios («Guardar cambios» de arriba → Guardar copia, o Ajustes → Copias y dispositivos → Descargar .json) y abridla en el otro con «Juntar» (Ajustes → Copias y dispositivos → Abrir archivo).
 
 **¿Qué pasa si borro el navegador o cambio de móvil?**
 Se pierden los datos de ese navegador. Por eso hay que guardar la copia en iCloud: al abrirla, vuelve todo.
 
-**¿Qué significa «Copia pendiente»?**
-Hay cambios que todavía no están en ningún archivo descargado. Ese botón amarillo solo sale arriba cuando pasa eso: pulsadlo para descargar la copia y guardadla en iCloud. Si no sale, todo está guardado; para descargar igualmente: Ajustes → Copias y dispositivos → Descargar .json.
+**¿Qué significa «Guardar cambios»?**
+Hay cambios que todavía no están guardados (con el guardado automático, subidos; sin él, en un archivo descargado). Ese botón amarillo solo sale arriba cuando pasa eso: al pulsarlo sale la lista de lo cambiado, con «Descartar» en cada cambio y «Descartar todos los cambios», y el botón para guardar. Si no sale, todo está guardado; para descargar igualmente: Ajustes → Copias y dispositivos → Descargar .json.
+
+**Quiero probar algo sin guardarlo.**
+Hacedlo y no pulséis «Guardar cambios»: el otro móvil no lo verá. Después, en «Guardar cambios», «Descartar» en ese cambio (o «Descartar todos»). Para comparar con el plan sin tocar nada, también está «¿Y si…?».
+
+**¿Netlify puede leer nuestros datos con el guardado automático?**
+No. Se cifran en el móvil con vuestra llave (AES-GCM de 256 bits) y en Netlify solo hay texto cifrado; la llave nunca sale de los móviles ni de la hoja de recuperación. Lo único que se ve desde fuera es cuánto ocupa y cuándo se guardó. Quien pudiera publicar código en vuestro GitHub o Netlify podría leer la llave del móvil, igual que hoy podría leer los datos del navegador: el acceso a esas cuentas tiene que estar bien cerrado.
+
+**¿Y si perdemos la llave?**
+Si sigue en algún móvil, «Enseñar la llave» o «Hoja de recuperación». Si no queda en ningún sitio, lo de Netlify no se puede abrir: abrid la copia de iCloud y empezad el guardado automático otra vez.
 
 **¿Qué son los «borrados (lápidas)»?**
 Marcas de lo que se ha borrado, para que al juntar dos copias no vuelva a aparecer.

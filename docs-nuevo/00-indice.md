@@ -28,7 +28,7 @@ En el **móvil**, abajo hay cuatro botones:
 | **Apuntar** (botón + verde del centro) | Pregunta «¿Qué ha pasado?» y ofrece: anotar los saldos de hoy, he pagado algo que no es del día a día, ha entrado dinero que no es nómina, he movido dinero entre nuestras cuentas, hemos pagado una meta, dinero para los niños, quiero prever algo que pasará. |
 | **Ahorros** | Pestañas arriba: Huchas, Metas, Niños, Evolución y Movimientos. |
 
-Arriba a la derecha hay botones pequeños: el **bocadillo** abre el asistente; la **flecha hacia arriba** abre un archivo de copia; **«Copia pendiente»** (amarillo) solo aparece cuando hay cambios sin guardar en un archivo y sirve para descargarlo; la **rueda** abre **Ajustes**.
+Arriba a la derecha hay botones pequeños: el **bocadillo** abre el asistente encima de donde estés y, pulsado otra vez, vuelve a esa misma pantalla y posición; **«Guardar cambios»** (amarillo) solo aparece cuando hay cambios sin guardar: enseña la lista de cambios, deja descartar cada uno y luego los guarda (subiéndolos cifrados con el guardado automático, o descargando el archivo); la **rueda** abre **Ajustes**. No hay más botones arriba: para abrir o descargar el archivo .json, Ajustes → Copias y dispositivos. Tras un cambio no sale ningún aviso abajo: lo cambiado se revisa (y se descarta) en «Guardar cambios».
 
 En el **ordenador**, todo está en el menú de la izquierda: Hoy, Mi mes, Foto de saldos, Apuntar, Ahorros, Ajustes y Asistente.
 

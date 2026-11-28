@@ -54,7 +54,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
   }
   const ir = (p, r) => p.evaluate((r) => window.SFFApp.ir(r), r).then(() => p.waitForTimeout(300));
   async function activar(p, persona) {
-    await ir(p, 'ajustes');
+    await ir(p, 'aj-avisos');
     await p.click(`[data-act="av-persona"][data-v="${persona}"]`);
     await p.fill('[data-av-codigo]', 'casa-2026');
     await p.click('[data-act="av-activar"]');
@@ -62,7 +62,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
   }
   async function guardarCopia(p) {
     const dl = p.waitForEvent('download', { timeout: 4000 }).catch(() => null);
-    await p.click('[data-act="copia-menu"]:visible'); await p.waitForTimeout(250);
+    await p.click('[data-act="guardar-cambios"]:visible'); await p.waitForTimeout(250);
     await p.click('.sheet [data-act="descargar"]');
     const d = await dl;
     await p.waitForTimeout(600);
@@ -71,7 +71,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
 
   // ---------- 1. alta en los dos móviles ----------
   const E = await movil('marta');
-  await ir(E.p, 'ajustes');
+  await ir(E.p, 'aj-avisos');
   await E.p.screenshot({ path: `${OUT}/av-ajustes-sin.png`, fullPage: true });
   // código equivocado
   await E.p.click('[data-act="av-persona"][data-v="A"]');
@@ -123,7 +123,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
 
   // Sergio cambia algo y quiere guardar: le frena
   await M.p.evaluate(() => { const { C, cambiar } = window.SFFApp; cambiar((d) => d.imprevistos.push(C.normImprevisto({ tipo: 'real', fecha: '2026-12-04', descripcion: 'Farmacia', importe: 12, origen: [{ cuenta: 'comun', importe: 12 }], tipoGasto: 'familiar' })), 'Prueba'); });
-  await M.p.click('[data-act="copia-menu"]:visible'); await M.p.waitForTimeout(250);
+  await M.p.click('[data-act="guardar-cambios"]:visible'); await M.p.waitForTimeout(250);
   await M.p.click('.sheet [data-act="descargar"]'); await M.p.waitForTimeout(400);
   assert.equal((await M.p.textContent('#sheet-t')).trim(), 'Te faltan cambios');
   await M.p.screenshot({ path: `${OUT}/av-freno.png` });
@@ -148,7 +148,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
   await ir(E.p, 'hoy');
   assert.equal(await E.p.locator('.av-pend').count(), 1);
   assert.equal(await E.p.locator('.av-mio').count(), 0);
-  await ir(E.p, 'ajustes');
+  await ir(E.p, 'aj-avisos');
   const txt = await E.p.textContent('.card:has([data-av-pref])');
   assert.match(txt, /Sergio ya los tiene ✓/);
   // «Ya los tengo» a mano
@@ -157,7 +157,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
   assert.equal(await E.p.locator('.av-pend').count(), 0);
 
   // ---------- 5. preferencias y avisos programados ----------
-  await ir(M.p, 'ajustes');
+  await ir(M.p, 'aj-avisos');
   await M.p.click('label:has([data-av-pref="sinImportes"])'); await M.p.waitForTimeout(900);
   await M.p.selectOption('[data-av-hora="horaTarde"]', '21'); await M.p.waitForTimeout(900);
   const dM = (await Promise.all((await store.list('disp/')).map((k) => store.get(k)))).find((x) => x.persona === 'B');
@@ -175,7 +175,7 @@ const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
   assert.ok(!/€/.test(pushes.find((x) => x.a.endsWith('sergio')).body), 'Sergio sin importes');
 
   // ---------- 6. desactivar ----------
-  await ir(E.p, 'ajustes');
+  await ir(E.p, 'aj-avisos');
   await E.p.click('[data-act="av-baja"]'); await E.p.click('[data-act="av-baja"]'); await E.p.waitForTimeout(500);
   assert.equal(await E.p.evaluate(() => localStorage.getItem('sff4.av')), null);
   assert.equal((await store.list('disp/')).length, 1);

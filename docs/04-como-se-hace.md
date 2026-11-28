@@ -45,7 +45,7 @@ Este mes → tarjeta «Cierre de…» → seguir los pasos. Ver «Qué hacer cad
 Configuración → **Órdenes permanentes** → escribir en cada fila el importe que tiene puesto cada orden (o «Copiar las que tocan» si ya las tenéis como dice la app) → **Guardar órdenes**. Desde entonces la app avisa cuando haya que cambiarlas.
 
 ### Pasar todo por la Cuenta común (modo «Todo por la Común»)
-Configuración → Órdenes permanentes → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su fondo personal). Día 3: la Común manda una transferencia a Revolut y otra a Trade Republic. Día 4: reparto dentro de cada una. A cada fondo llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las órdenes guardadas.
+Configuración → Órdenes permanentes → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su fondo personal). Día 3: la Común manda una transferencia a Revolut y dos a Trade Republic (Objetivos e Inversión). Día 4: reparto dentro de Revolut. A cada fondo llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las órdenes guardadas.
 
 ### Mover un excedente
 Cuando una cuenta de Santander pasa de su límite al registrar, la app dice «Os sobraron X € del día a día: muévelos…». Se hace la transferencia al fondo que indica y en el cierre (paso Mover dinero) se marca «Hecho».
@@ -148,6 +148,21 @@ Datos y copias → «Empezar vacío» → Vaciar. Borra todo de este navegador; 
 
 ### Cambiar el tema (oscuro/claro) o los meses a proyectar
 Configuración → Ajustes → Tema (Oscuro, Claro, Sistema) o «Meses a proyectar».
+
+### Poner el nombre de vuestros bancos
+Más → Configuración → **Bancos, intereses e impuestos** → escribir el «Banco del día a día», el «Banco de los colchones y la emergencia» y el «Banco de metas e inversión». Se guarda al salir del campo. Vacío = el nombre de siempre. Cambia los textos de toda la app; no cambia los cálculos ni las órdenes.
+
+### Apuntar el interés que da una hucha
+Más → Configuración → **Bancos, intereses e impuestos** → «Interés al año de cada hucha (%)» → el % bruto que anuncia el banco en el colchón de cada uno, Emergencia u Objetivos (por ejemplo 2 o 2,25). La app quita el 19 % de IRPF y lo suma cada mes. Debajo dice cuánto daría al mes con lo que hay ahora. Si el banco cambia el tipo, se cambia aquí.
+
+### Decir de quién es la cuenta de Inversión
+Más → Configuración → **Bancos, intereses e impuestos** → «¿De quién es la cuenta de Inversión?» → A, B o «De los dos». Sirve para calcular el IRPF al vender.
+
+### Ver cuánto IRPF pagaremos por vender bolsa
+Más → Metas → tarjeta **Impuestos de la bolsa** (y, en cada meta que usa Inversión, la línea «Impuestos al vender»). Para que se pueda calcular, en la foto de saldos hay que apuntar lo aportado a Inversión.
+
+### Probar un cambio sin tocar los datos («¿Y si…?»)
+Más → Metas → **¿Y si…?** . Rellenad solo lo que cambie: por ejemplo «Reducción de jornada de María» (propone su nómina con un 12,5 % menos) y «Desde» el mes en que empieza. La tabla «Qué cambiaría» compara con el plan de ahora. Para comprar algo, «Una meta nueva»; para un susto, «Un gasto que no estaba previsto»; para una venta o herencia, «Un dinero que entra». No se guarda nada. Si os convence, hacedlo de verdad: el sueldo con una nueva versión del Anexo, la meta en Metas y el gasto en Extraordinarios.
 
 ### Cambiar los supuestos de la bolsa
 Configuración → «Inversión: supuestos para la horquilla» → perfil o rentabilidad y volatilidad a mano (pasa a «Personalizado»). Solo cambia la horquilla y el riesgo de las metas, no el plan.

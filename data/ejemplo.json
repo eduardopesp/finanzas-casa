@@ -355,6 +355,11 @@
    "volatilidad": 15
   },
   "ordenesDesdeComun": true,
+  "bancos": {
+   "diario": "Santander",
+   "colchones": "Revolut",
+   "metas": "Trade Republic"
+  },
   "eventos": [
    {
     "mes": 1,
@@ -644,10 +649,17 @@
    "guardadoEn": "2026-10-30T21:00:00.000Z"
   },
   {
-   "id": "ord_C_tradeRepublic",
+   "id": "ord_C_trObjetivos",
    "miembro": "C",
-   "destino": "tradeRepublic",
-   "importe": 232,
+   "destino": "trObjetivos",
+   "importe": 155,
+   "guardadoEn": "2026-10-30T21:00:00.000Z"
+  },
+  {
+   "id": "ord_C_trInversion",
+   "miembro": "C",
+   "destino": "trInversion",
+   "importe": 77,
    "guardadoEn": "2026-10-30T21:00:00.000Z"
   }
  ],

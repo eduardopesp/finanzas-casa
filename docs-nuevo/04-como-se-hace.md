@@ -45,7 +45,7 @@ Mi mes → «Empezar el cierre» (o el botón de Hoy cuando toca) → seguir los
 Ajustes → **Transferencias automáticas** (Órdenes permanentes) → escribir en cada fila el importe que tiene puesto cada orden (o «Copiar las que tocan» si ya las tenéis como dice la app) → **Guardar órdenes**. Desde entonces la app avisa cuando haya que cambiarlas.
 
 ### Pasar todo por la Cuenta común (modo «Todo por la Común»)
-Ajustes → Transferencias automáticas → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su fondo personal). Día 3: la Común manda una transferencia a Revolut y otra a Trade Republic. Día 4: reparto dentro de cada una. A cada fondo llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las órdenes guardadas.
+Ajustes → Transferencias automáticas → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su fondo personal). Día 3: la Común manda una transferencia a Revolut y dos a Trade Republic (Objetivos e Inversión, que son cuentas distintas). Día 4: reparto dentro de Revolut. A cada fondo llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las órdenes guardadas.
 
 ### Mover un excedente
 Cuando una cuenta de Santander pasa de su límite al registrar, la app dice «Os sobraron X € del día a día: muévelos…». Se hace la transferencia al fondo que indica y en el cierre (paso Mover dinero) se marca «Hecho».
@@ -128,11 +128,31 @@ Ajustes → Recibos → «Filtrar» (cada cuánto, importe, cuenta, tipo, estado
 
 ## Datos, copias y dispositivos
 
+### Activar el guardado automático
+1. En el móvil con los datos al día: Ajustes → **Guardado automático** → escribir el código de familia (el de los avisos) → **Empezar en este móvil**. Sale el QR de la llave.
+2. Pulsad **Hoja de recuperación** y guardadla (imprimirla o guardar la imagen en un sitio privado).
+3. En el otro móvil: Ajustes → Guardado automático → código de familia → **Unirme con la llave del otro** → **Usar la cámara** y apuntar al QR del primero (o **Elegir foto del QR** con la imagen de la hoja, o escribir las letras) → Unirme. Lo que tuviera ese móvil se junta con lo guardado.
+
+### Volver a una versión anterior (guardado automático)
+Ajustes → Guardado automático → **Versiones anteriores** → **Ver** en la que queráis → **Volver a esta versión** (pide confirmar). Lo apuntado después se quita en los dos móviles. Se puede deshacer con «Deshacer».
+
+### He perdido un móvil o me lo han robado (guardado automático)
+En el otro móvil: Ajustes → Guardado automático → **Cambiar la llave** (confirmar). Guardad la hoja de recuperación nueva. El móvil nuevo se une con la llave nueva; la vieja ya no sirve.
+
+### Móvil nuevo o datos del navegador borrados (guardado automático)
+Instalad la app, Ajustes → Guardado automático → código de familia → **Unirme con la llave del otro** con el QR del otro móvil o con la hoja de recuperación (foto o letras).
+
+### Quitar el guardado automático en un móvil
+Ajustes → Guardado automático → **Quitar en este móvil** (confirmar). Ese móvil vuelve a la copia con archivo; lo guardado en Netlify sigue para el otro.
+
+### Guardar los cambios (y descartar los que no quieras)
+Botón amarillo **«Guardar cambios»** de arriba (solo sale cuando hay algo sin guardar) → sale la lista de lo cambiado desde lo último guardado → cada cambio dice qué era y qué es ahora (tocadlo para ver el detalle) → **Descartar** en lo que no queráis (pide confirmar; vuelve a como estaba; si quitáis todos, el botón amarillo desaparece) o **Descartar todos los cambios** → **Guardar N cambios** (con el guardado automático: se cifran y se suben; el otro los tiene al abrir la app) o **Guardar copia** (sin él: se descarga el archivo para iCloud).
+
 ### Guardar la copia en iCloud
-Botón amarillo **«Copia pendiente»** de arriba (solo sale cuando hay cambios sin guardar) o Ajustes → Copias y dispositivos → **Descargar .json**. También el botón «Guardar copia» del último paso del cierre. En el iPhone, en el menú, «Guardar en Archivos» → iCloud Drive. Cada descarga lleva fecha y hora en el nombre. Hacedlo al terminar el cierre de cada mes y después de cambios importantes. Si no sale «Copia pendiente», todo está guardado en el último archivo.
+Sin guardado automático: botón amarillo **«Guardar cambios»** de arriba → **Guardar copia** o Ajustes → Copias y dispositivos → **Descargar .json**. También el botón «Guardar copia» del último paso del cierre. En el iPhone, en el menú, «Guardar en Archivos» → iCloud Drive. Cada descarga lleva fecha y hora en el nombre. Hacedlo al terminar el cierre de cada mes y después de cambios importantes. Si no sale «Copia pendiente», todo está guardado en el último archivo.
 
 ### Abrir los datos en otro móvil u ordenador (o tras cambios del otro miembro)
-Botón de la **flecha hacia arriba** (arriba) o Ajustes → Copias y dispositivos → **Abrir archivo** → elegir el .json más reciente de iCloud. Si en este dispositivo hay cambios que no están en el archivo, la app avisa: **«Juntar con lo de la app»** (recomendado: fusiona sin perder nada) o «Abrir tal cual» (sustituye).
+Ajustes → Copias y dispositivos → **Abrir archivo** → elegir el .json más reciente de iCloud. Si en este dispositivo hay cambios que no están en el archivo, la app avisa: **«Juntar con lo de la app»** (recomendado: fusiona sin perder nada) o «Abrir tal cual» (sustituye).
 
 ### Juntar los cambios de los dos
 Si cada uno ha apuntado cosas en su móvil: uno descarga la copia, el otro la abre con «Juntar» (fusionar por id), y luego este descarga la copia buena y la guarda en iCloud.
@@ -172,6 +192,21 @@ Ajustes → «Repetir la bienvenida».
 
 ### Cambiar el tema (oscuro/claro) o los meses a proyectar
 Ajustes → Avanzado → Tema (Oscuro, Claro, Sistema) o «Meses a proyectar».
+
+### Poner el nombre de vuestros bancos
+Ajustes → **Bancos, intereses e impuestos** → escribir el «Banco del día a día», el «Banco de los colchones y la emergencia» y el «Banco de metas e inversión». Se guarda al salir del campo. Vacío = el nombre de siempre. Cambia los textos de toda la app; no cambia los cálculos ni las órdenes.
+
+### Apuntar el interés que da una hucha
+Ajustes → **Bancos, intereses e impuestos** → «Interés al año de cada hucha (%)» → el % bruto que anuncia el banco en el colchón de cada uno, Emergencia u Objetivos (por ejemplo 2 o 2,25). La app quita el 19 % de IRPF y lo suma cada mes. Debajo dice cuánto daría al mes con lo que hay ahora. Si el banco cambia el tipo, se cambia aquí.
+
+### Decir de quién es la cuenta de Inversión
+Ajustes → **Bancos, intereses e impuestos** → «¿De quién es la cuenta de Inversión?» → A, B o «De los dos». Sirve para calcular el IRPF al vender.
+
+### Ver cuánto IRPF pagaremos por vender bolsa
+Ahorros → Metas → tarjeta **Impuestos de la bolsa** (y, en cada meta que usa Inversión, la línea «Impuestos al vender»). Para que se pueda calcular, en la foto de saldos hay que apuntar lo aportado a Inversión.
+
+### Probar un cambio sin tocar los datos («¿Y si…?»)
+Ahorros → Metas → **¿Y si…?** (o Ajustes → ¿Y si…?). Rellenad solo lo que cambie: por ejemplo «Reducción de jornada de María» (propone su nómina con un 12,5 % menos) y «Desde» el mes en que empieza. La tabla «Qué cambiaría» compara con el plan de ahora. Para comprar algo, «Una meta nueva»; para un susto, «Un gasto que no estaba previsto»; para una venta o herencia, «Un dinero que entra». No se guarda nada. Si os convence, hacedlo de verdad: el sueldo con «Ha cambiado algo», la meta en Metas y el gasto con +.
 
 ### Cambiar los supuestos de la bolsa
 Ajustes → Avanzado → «Inversión: supuestos para la horquilla» → perfil o rentabilidad y volatilidad a mano (pasa a «Personalizado»). Solo cambia la horquilla y el riesgo de las metas, no el plan.

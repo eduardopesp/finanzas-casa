@@ -61,7 +61,7 @@ Muestra «Os sobró X €» (o «Gastasteis de más») en Santander ese mes y la
 Familia con nóminas 2.295 € y 1.500 €, en fase 1, modo «Todo por la Común»:
 1. 28 de noviembre: llegan las nóminas.
 2. 2 de diciembre: A pasa 1.813 € y B 1.280 € a la Santander Común (órdenes permanentes).
-3. 3 de diciembre: la Común manda 1.134 € a Revolut y 311 € a Trade Republic.
+3. 3 de diciembre: la Común manda 1.134 € a Revolut, 208 € a Trade Republic Objetivos y 103 € a Trade Republic Inversión.
 4. 4 de diciembre: en Revolut, 100 € al fondo personal de cada uno y 934 € a Emergencia; en Trade Republic, 208 € a Objetivos y 103 € a Inversión.
 5. 5 de diciembre: Este mes → Cierre de diciembre → apuntar saldos → mover el excedente si lo hay → revisar órdenes → marcar metas → cerrar → descargar la copia y guardarla en iCloud.
 

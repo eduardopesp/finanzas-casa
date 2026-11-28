@@ -15,7 +15,7 @@ Esta parte explica el archivo `.json` para poder leerlo cuando se consultan los 
 | `ordenesPermanentes` | Órdenes apuntadas: `miembro` (A, B o C = la Común), `destino`, `importe`. |
 | `metas` | Metas: `nombre`, `importe`, `fecha` (AAAA-MM), `recurrente` (cada año), `usaInversion`, `proteccion`, `aplicadas`. |
 | `ninos` | Cuentas de los niños: `nombre`, `titular` (A/B), `entidad`, `inicio` (AAAA-MM), `horizonte` (años), `perfil`, `aportaciones` [{desde, importe}] (historial de la mensualidad), `extras` [{fecha, importe, concepto}] (aportaciones de fuera). |
-| `ajustes` | `mesesAProyectar`, `ordenesDesdeComun` (modo «Todo por la Común»), `escenarioInversion` (perfil de la bolsa), `techoObjetivos`, `margenAproximados`, `ninosEnGasto`, etc. |
+| `ajustes` | `mesesAProyectar`, `ordenesDesdeComun` (modo «Todo por la Común»), `escenarioInversion` (perfil de la bolsa), `techoObjetivos`, `margenAproximados`, `ninosEnGasto`, `bancos` ({diario, colchones, metas}: nombres de banco; si falta, Santander, Revolut y Trade Republic), `intereses` ({fondoPersonalMiembroA, fondoPersonalMiembroB, fondoEmergencia, fondoObjetivos}: % bruto al año), `inversionTitular` (A, B o AB; si falta, A), etc. |
 | `borrados` | Ids de lo borrado (lápidas) para que no reaparezca al juntar copias. |
 
 Para cifras ya calculadas (proyecciones, medias, metas, niños), usar siempre el «Resumen calculado por la app», no recalcular desde el JSON.

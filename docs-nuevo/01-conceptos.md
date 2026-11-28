@@ -21,6 +21,8 @@ En esta versión de la app (diseño sencillo) se usan palabras de casa. Algunas 
 
 La app trabaja con dos tipos de cuentas.
 
+Los nombres de banco de esta guía (Santander para el día a día, Revolut para los colchones y la emergencia, Trade Republic para Objetivos e Inversión) son los que trae la app. Cada familia puede poner los suyos en Ajustes → «Bancos, intereses e impuestos», y la app los usa en todas las pantallas.
+
 ### Cuentas del día a día (Santander)
 
 Se llaman «operativas» o «cuentas del día a día». Son tres:
@@ -103,7 +105,7 @@ Hitos que muestra la app: «Fondos personales completos», «Fondo de emergencia
 Las fechas del mes son siempre las mismas:
 - **Final del mes anterior (o día 1)**: llega la nómina. La nómina del mes M llega a finales de M−1.
 - **Día 2** (solo en el modo «Todo por la Común»): cada uno pasa a la Santander Común todo lo que le toca poner (gasto familiar y su parte de los fondos).
-- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y otra a Trade Republic.
+- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y dos a Trade Republic: una a Objetivos y otra a Inversión, que son dos cuentas distintas (desde el 28 nov 2026; antes era una sola, y la app avisa de quitar esa orden vieja: «la orden única de antes»).
 - **Día 4**: dentro de Revolut y de Trade Republic se reparte el dinero recibido a cada fondo (fondos personales, emergencia, Objetivos, Inversión).
 - **Día 5**: se **registran los saldos** y se hace el **cierre de mes**.
 
@@ -126,6 +128,18 @@ Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **s
 Inversión está en bolsa, así que su valor cambia. El plan y las proyecciones cuentan Inversión **por lo aportado** (sin ganar ni perder). Aparte, la app dibuja una **horquilla**: simula muchos caminos posibles de la bolsa y muestra un escenario malo (1 de cada 10 sale peor), uno medio y uno bueno (1 de cada 10 sale mejor). No es una previsión, es un rango orientativo. Los supuestos (rentabilidad media y volatilidad) se cambian en Ajustes → Avanzado → «Inversión: supuestos para la horquilla». Por defecto: bolsa global, 6 % al año y 15 % de volatilidad.
 
 Perfiles disponibles: Bolsa global (6 % y 15 %), Mixto (4 % y 9 %), Conservador (2,5 % y 4 %) y Personalizado.
+
+## Intereses de las huchas
+
+Si el banco paga interés por el dinero de un colchón, de la hucha de emergencia o de Objetivos, se apunta el % bruto al año en Ajustes → «Bancos, intereses e impuestos». La app le quita el 19 % de IRPF (los intereses tributan desde el primer euro) y suma cada mes el interés neto sobre lo que había al empezar el ciclo: en la previsión, en las fechas de las metas y en lo esperado de la foto de saldos. No cuenta como ahorro del mes (no sale de las nóminas). Inversión no lleva interés: es bolsa.
+
+## Impuestos al vender bolsa
+
+Vender Inversión con ganancias paga IRPF de la base del ahorro, en la renta de junio del año siguiente. Tramos (2026, toda España salvo País Vasco y Navarra): 19 % hasta 6.000 € de ganancia, 21 % de 6.000 a 50.000 €, 23 % de 50.000 a 200.000 €, 27 % de 200.000 a 300.000 € y 30 % por encima. Es por persona: si la cuenta es de los dos, cada uno declara la mitad y se paga algo menos. El titular se elige en Ajustes → «Bancos, intereses e impuestos» (por defecto, A).
+- La ganancia de cada venta se estima con el valor y lo aportado de la última foto de saldos anterior (si no se apuntó lo aportado, no se puede calcular).
+- El plan no cuenta lo que gana la bolsa, así que en el plan no hay impuesto: el impuesto siempre es menor que la ganancia que lo provoca.
+- Sí cuenta: (1) en las metas que salen de Inversión, si la bolsa va como en el caso normal: para sacar el importe limpio hay que vender algo más y apartar el IRPF hasta junio; (2) en las ventas que propone la protección; (3) en lo ya vendido (gastos pagados con Inversión, transferencias desde Inversión y ventas de la protección): la app lo resta de Objetivos en junio del año siguiente y avisa desde enero.
+- No se tienen en cuenta otras ganancias o pérdidas del año ni los intereses.
 
 ## Metas
 
@@ -175,6 +189,16 @@ Para pagar algo concreto (una avería) no se usa una transferencia, sino un gast
 - **Capacidad de ahorro (%)** = ahorrado ÷ lo que entra.
 - Los gastos extraordinarios pagados desde fondos y lo sacado de los ahorros se muestran por debajo de cero.
 
+## Guardado automático (cifrado)
+
+Opcional, solo en la app instalada desde Netlify (no en el artifact). Los dos móviles comparten una **llave** secreta: un móvil la crea («Empezar en este móvil») y el otro la recibe con su QR, con la foto de la hoja de recuperación o escribiendo sus letras (14 grupos de 4). Con ella, los datos se cifran en el móvil antes de salir; en Netlify solo hay texto cifrado (la copia actual y las 30 anteriores) que nadie puede leer sin la llave, ni Netlify. Para guardar hace falta también el código de familia (el de los avisos).
+- **Bajar es automático; subir, a mano.** Al abrir la app, al volver a ella y cada minuto, el móvil baja lo que haya guardado el otro y lo junta con lo suyo (como «Juntar»). Lo propio solo se sube al pulsar **«Guardar cambios»** (arriba): sale la lista de cambios desde lo último guardado, se puede descartar cada uno (o todos) y «Guardar N cambios» los cifra y los sube. Lo que no se guarda se queda solo en ese móvil: sirve para simular. Si los dos guardan a la vez, el servidor acepta al primero y el otro vuelve a juntar. Sin conexión, se guarda al volver la cobertura.
+- Con el guardado automático no salen la flecha de abrir archivo ni la tarjeta «Te faltan cambios»; arriba solo sale «Guardar cambios» si hay algo sin guardar (o «Revisar guardado» si la llave ya no vale). Al guardar, al otro le llega «X ha guardado N cambios… Ya están guardados: los tendrás al abrir la app».
+- El archivo de iCloud queda como copia de seguridad: guardadla una vez al mes, al cerrar el mes.
+- **Versiones anteriores**: se puede volver a cualquiera de las 30 últimas copias; lo apuntado después se quita en los dos móviles (se puede deshacer).
+- **Cambiar la llave** (si se pierde o roban un móvil): la llave vieja y la hoja antigua dejan de servir; el otro móvil tiene que unirse con la nueva. Se borran las versiones anteriores.
+- Si se pierde la llave en los dos móviles y en la hoja, lo guardado en Netlify no se puede leer: queda la copia de iCloud.
+
 ## Deshacer
 
-La app guarda los 15 últimos cambios en el navegador. Tras cada cambio sale un aviso con el botón **«Deshacer»**, y en Ajustes → Copias y dispositivos → «Últimos cambios» se puede deshacer cualquiera (deja los datos como estaban justo antes de ese cambio y quita los posteriores).
+La app guarda los 15 últimos cambios en el navegador. Tras un cambio solo sale un «Guardado» pequeño durante 1 segundo (se quita antes si lo tocáis). La lista de «Guardar cambios» enseña cada cambio con el antes y el ahora («Importe: 100 € → 120 €»); «Ver detalle» abre todos los campos; las transferencias automáticas salen agrupadas en una sola fila y solo cuentan las que han cambiado de verdad. El otro móvil ve lo mismo al recibirlos: aviso «Ha llegado N cambios» → «Ver» → «Cambios del otro móvil». Para quitar cambios sin guardar: arriba, **«Guardar cambios»** → «Descartar» en cada uno (o «Descartar todos»). Además, en Ajustes → Copias y dispositivos → «Últimos cambios» se puede deshacer cualquiera (deja los datos como estaban justo antes de ese cambio y quita los posteriores).
