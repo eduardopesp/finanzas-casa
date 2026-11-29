@@ -1,6 +1,7 @@
 const fs = require('fs');
 const NETLIFY = process.argv.includes('netlify');
-const NUEVO = process.argv.includes('nuevo'); // diseño simplificado (Hoy · Mi mes · Apuntar · Ahorros)
+// Un solo diseño (el sencillo: Hoy · Mi mes · Apuntar · Ahorros · Ajustes) desde el 29 nov 2026.
+// node build.js → dist/index.html (artifact, con data/real.json); node build.js netlify → netlify/index.html (sin datos).
 const rd = (p) => fs.readFileSync(__dirname + '/' + p, 'utf8');
 const safe = (s) => s.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
 const ICON = {
@@ -20,7 +21,7 @@ const ICON = {
   ninos: '<circle cx="9" cy="7.8" r="2.6"/><circle cx="16.5" cy="9.8" r="2"/><path d="M4.5 19c0-2.8 2-4.8 4.5-4.8s4.5 2 4.5 4.8"/><path d="M14 19c0-2.2 1.1-3.8 2.5-3.8S19.5 16.8 19.5 19"/>',
 };
 // guía de la aplicación para el asistente: todos los docs/*.md en orden
-const guia = () => { const dir = __dirname + (NUEVO ? '/docs-nuevo' : '/docs'); if (!fs.existsSync(dir)) return '[]'; return JSON.stringify(fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => ({ f, txt: fs.readFileSync(dir + '/' + f, 'utf8').trim() }))); };
+const guia = () => { const dir = __dirname + '/docs'; if (!fs.existsSync(dir)) return '[]'; return JSON.stringify(fs.readdirSync(dir).filter((f) => f.endsWith('.md')).sort().map((f) => ({ f, txt: fs.readFileSync(dir + '/' + f, 'utf8').trim() }))); };
 const ico = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n]}</svg>`;
 const mark = `<span class="brand-mark"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 19.5 8.5 12l4 3.2L21 6v13.5Z" fill="currentColor" opacity=".35"/><path d="M3 19.5 8.5 14.5l4 2.3L21 11v8.5Z" fill="currentColor"/></svg></span>`;
 const nav = (r, i, t) => `<a class="nav-a" href="#${r}" data-nav="${r}" data-act="ir" data-r="${r}">${ico(i)}<span>${t}</span></a>`;
@@ -35,7 +36,7 @@ const html = `<!DOCTYPE html>
 <meta name="theme-color" content="#0b0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="${NUEVO ? 'Finanzas+' : 'Finanzas'}">
+<meta name="apple-mobile-web-app-title" content="Finanzas+">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">` : ''}
@@ -49,35 +50,35 @@ ${rd('src/styles.css')}
 <body>
 <div class="app">
   <aside class="side" aria-label="Menú principal">
-    <a class="brand" href="#resumen" data-act="ir" data-r="resumen">${mark}<span><span class="brand-name">Sistema Financiero Familiar</span><br><span class="brand-sub" data-familia></span></span></a>
-${NUEVO ? `    <nav class="nav-g" aria-label="Día a día"><div class="nav-gt">Día a día</div>${nav('hoy','resumen','Hoy')}${nav('mimes','mes','Mi mes')}${nav('registrar','registrar','Foto de saldos')}<a class="nav-a" href="#apuntar" data-act="apuntar">${ico('extra')}<span>Apuntar</span></a></nav>
+    <a class="brand" href="#hoy" data-act="ir" data-r="hoy">${mark}<span><span class="brand-name">Sistema Financiero Familiar</span><br><span class="brand-sub" data-familia></span></span></a>
+    <nav class="nav-g" aria-label="Día a día"><div class="nav-gt">Día a día</div>${nav('hoy','resumen','Hoy')}${nav('mimes','mes','Mi mes')}${nav('registrar','registrar','Foto de saldos')}<a class="nav-a" href="#apuntar" data-act="apuntar">${ico('extra')}<span>Apuntar</span></a></nav>
     <nav class="nav-g" aria-label="Ahorros"><div class="nav-gt">Ahorros</div>${nav('ahorros','evolucion','Ahorros')}</nav>
     <nav class="nav-g" aria-label="Ajustes"><div class="nav-gt">Ajustes</div>${nav('ajustes','configuracion','Ajustes')}${nav('asistente','ia','Asistente')}</nav>
-` : `    <nav class="nav-g" aria-label="Hoy"><div class="nav-gt">Hoy</div>${nav('resumen','resumen','Resumen')}${nav('este-mes','mes','Este mes')}${nav('registrar','registrar','Registrar saldos')}</nav>
-    <nav class="nav-g" aria-label="Dinero"><div class="nav-gt">Dinero</div>${nav('metas','metas','Metas')}${nav('extraordinarios','extra','Extraordinarios')}${nav('patrimonio','evolucion','Patrimonio')}${nav('ahorro','ahorro','Ahorro')}${nav('ninos','ninos','Niños')}</nav>
-    <nav class="nav-g" aria-label="Ajustes"><div class="nav-gt">Ajustes</div>${nav('asistente','ia','Asistente')}${nav('configuracion','configuracion','Configuración')}${nav('datos','datos','Datos y copias')}</nav>
-`}    <div class="side-foot" data-pills></div>
+    <div class="side-foot" data-pills></div>
   </aside>
   <main>
     <header class="top">
-      <a class="brand" href="#resumen" data-act="ir" data-r="resumen">${mark}<span><span class="brand-name" data-familia></span><span class="brand-sub" style="display:block">Sistema financiero</span></span></a>
+      <a class="brand" href="#hoy" data-act="ir" data-r="hoy">${mark}<span><span class="brand-name" data-familia></span><span class="brand-sub" style="display:block">Sistema financiero</span></span></a>
       <span class="sp"></span><span data-pills></span>
     </header>
     <div class="view" id="view"></div>
   </main>
-${NUEVO ? `  <nav class="tabbar nv4" aria-label="Navegación">
+  <nav class="tabbar nv4" aria-label="Navegación">
     ${tab('hoy','resumen','Hoy')}${tab('mimes','mes','Mi mes')}<button class="tab nv-plus" type="button" data-act="apuntar" aria-label="Apuntar algo que ha pasado"><span class="ico-wrap">${ico('plus')}</span>Apuntar</button>${tab('ahorros','evolucion','Ahorros')}
-  </nav>` : `  <nav class="tabbar" aria-label="Navegación">
-    ${tab('resumen','resumen','Resumen')}${tab('este-mes','mes','Este mes')}${tab('registrar','registrar','Registrar')}${tab('extraordinarios','extra','Extras')}
-    <button class="tab" type="button" data-nav="mas" data-act="mas" aria-label="Más: Metas, Niños, Patrimonio, Ahorro, Asistente, Configuración, Datos"><span class="ico-wrap">${ico('mas')}</span>Más</button>
-  </nav>`}
+  </nav>
 </div>
 <div id="sheet-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script type="application/json" id="datos-iniciales">${NETLIFY ? 'null' : safe(rd('data/real.json'))}</script>
 <script type="application/json" id="guia-app">${safe(guia())}</script>
 <script type="application/json" id="datos-ejemplo">${safe(JSON.stringify(JSON.parse(rd('data/ejemplos.json'))))}</script>
-${NUEVO ? '<script>window.SFF_DISENO = "nuevo";</script>\n' : ''}${NUEVO ? `<script>\n${safe(rd('vendor/qrcode.min.js'))}\n</script>\n<script>\n${safe(rd('vendor/jsqr.min.js'))}\n</script>\n` : ''}<script>
+<script>
+${safe(rd('vendor/qrcode.min.js'))}
+</script>
+<script>
+${safe(rd('vendor/jsqr.min.js'))}
+</script>
+<script>
 ${safe(rd('src/engine.js'))}
 </script>
 <script>
@@ -89,7 +90,7 @@ ${safe(rd('src/app.js'))}
 ${NETLIFY ? `<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>\n` : ''}</body>
 </html>
 `;
-const out = __dirname + (NETLIFY ? (NUEVO ? '/netlify-nuevo' : '/netlify') : NUEVO ? '/dist-nuevo' : '/dist');
+const out = __dirname + (NETLIFY ? '/netlify' : '/dist');
 fs.mkdirSync(out, { recursive: true });
 fs.writeFileSync(out + '/index.html', html);
 console.log('built', (html.length/1024).toFixed(1) + ' KB');

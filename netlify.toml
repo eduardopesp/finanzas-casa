@@ -1,9 +1,8 @@
-# Sitio de Netlify del DISEÑO SENCILLO (el de producción).
+# Sitio de Netlify de la app (diseño sencillo, el único desde el 29 nov 2026).
 # Netlify lo publica solo cada vez que se sube un cambio a GitHub.
-# La versión original (carpeta netlify/) sigue siendo una copia que se sube a mano con su zip.
 [build]
-  command = "node build.js netlify nuevo"
-  publish = "netlify-nuevo"
+  command = "node build.js netlify"
+  publish = "netlify"
   functions = "funciones"
 
 [build.environment]

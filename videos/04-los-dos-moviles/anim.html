@@ -1,0 +1,215 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(m.woff2);font-weight:200 800}
+@font-face{font-family:N;src:url(n.woff2);font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0b0e13;color:#e9edf3;font-family:M;font-variant-numeric:tabular-nums}
+.sc{position:absolute;inset:0;display:none}
+.a{position:absolute;will-change:transform,opacity}
+.k{left:80px;top:150px;font-size:30px;font-weight:800;letter-spacing:5px;color:#5fd4b4;text-transform:uppercase}
+.h{left:80px;top:205px;width:920px;font-family:N;font-size:86px;line-height:1.04;font-weight:500}
+.card{background:#151a23;border:2px solid rgba(214,226,255,.12);border-radius:40px;box-shadow:0 40px 70px -35px #000}
+.row{left:80px;width:920px;display:flex;align-items:center;gap:30px;padding:0 38px;font-size:40px;font-weight:600}
+.row b{margin-left:auto;font-size:44px;font-weight:800;white-space:nowrap}
+.row small{display:block;font-size:30px;color:#aab3c2;font-weight:500;margin-top:4px}
+.ic{width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{text-align:center;left:0;width:1080px}
+.pill{border-radius:99px;padding:18px 34px;font-size:34px;font-weight:700;white-space:nowrap;background:#1d2330;border:2px solid rgba(214,226,255,.14)}
+.mint{background:#5fd4b4;color:#052a20;border:0}
+#cap{position:absolute;left:70px;width:940px;top:1500px;display:flex;justify-content:center}
+#cap span{background:rgba(3,5,9,.85);border-radius:24px;padding:18px 30px;font-size:40px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance}
+#bar{position:absolute;left:0;top:0;height:8px;background:#5fd4b4}
+.blob{position:absolute;width:900px;height:900px;border-radius:50%}
+</style><body>
+<div class="blob" id="b1" style="background:radial-gradient(closest-side,rgba(95,212,180,.17),transparent)"></div>
+<div class="blob" id="b2" style="background:radial-gradient(closest-side,rgba(143,131,230,.16),transparent)"></div>
+<div id="root"></div><div id="cap"><span></span></div><div id="bar"></div>
+<script>
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',flag:'M5 21V4h13l-3 4 3 4H5',chart:'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',shieldp:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',drop:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',gym:'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',cart:'M3 4h3l2 11h10l3-8H7M9 20h.1M17 20h.1',money:'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z',bell:'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z',swap:'M4 8h15l-4-4M20 16H5l4 4',check:'M4 12l5 5L20 6',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',tool:'M14 7a5 5 0 016-3l-3 3 1 3 3 1 1-3a5 5 0 01-7 6l-8 8-3-3 8-8a5 5 0 012-4z',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',plane:'M3 13l18-9-6 17-3-7z'};
+const C={m:'#5fd4b4',p:'#8f83e6',e:'#d27454',o:'#4f98db',i:'#b38c2c',g:'#7d8594',n:'#d77fa8',w:'#e7b24c'};
+const ic=(n,c)=>`<div class="ic" style="color:${c};background:${c}26"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></div>`;
+const D=JSON.parse(window.TJ);
+let M,L; // marks de la escena
+const m=(i,o=0)=>(M[i]??0)+o;
+const el=(cls,style,html,at=0,fx='up',extra='')=>`<div class="a ${cls}" style="${style}" data-at="${at}" data-fx="${fx}" ${extra}>${html}</div>`;
+const head=(k,h)=>el('k','',k,0.05)+el('h','',h,0.15);
+const row=(y,icon,col,title,sub,val,at,hh=150)=>el('card row',`top:${y}px;height:${hh}px`,`${ic(icon,col)}<div>${title}${sub?`<small>${sub}</small>`:''}</div>${val?`<b>${val}</b>`:''}`,at,'side');
+const num=(to,suf,at,d=1.1)=>`<span data-num="${to}" data-t="${at}" data-d="${d}">0</span>${suf}`;
+const tap=(y,t,at,cls='mint')=>el('mid',`top:${y}px`,`<span class="pill ${cls}" style="display:inline-block">${t}</span>`,at,'pop');
+const person=(x,y,c,name,at,s=200)=>el('',`left:${x}px;top:${y}px;width:${s}px;text-align:center`,`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c}30;border:5px solid ${c};display:flex;align-items:center;justify-content:center;color:${c}"><svg width="${s*.55}" height="${s*.55}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${P.user}"/></svg></div><div style="font-size:36px;font-weight:700;margin-top:14px">${name}</div>`,at,'pop');
+
+const UPD={};
+const GREEN='#5fd4b4',RED='#ec6f66',AMB='#e7b24c';
+const CT="8ja1FkQ+J8tAodunV341cbf9hmdOXxaG09F7R9zDrgj6EKD2JVWP4AXegPee+tcIPRBhXAtQO9gbxXvi0qPWkqMYaedKRPs1MFbBV0qHRnpggAWK9UL8X7FLmuvF/9F+O0ivwIJ/sI7ltyncLBFT/5HQVbU/vrIGfNAr1O+QW38n3bRy+TNpvcqbl7BolU4U40g6sPKOZkdzGM93BtX5fU0Hes1dGXcPlpIyZRxdWMp2tdkJ72/+m92v5zSXSEMlhPFfFaELFQLYFgVSNsaonKYnpokACivFxeON8+Kzj6f0A39JF0XMydP1w9QfP3mjrj4LAuHFk6TTVyh2NXq7cMh5AdJc++eiSTrPzmvaoMS7FASQeH30X26becsJLTBs+nBoQMBD5+wuccDVAU/hGdvhesDC8ACouwqlYKbM4qpzZa20aURGR1zvkleMbJB0sHETLvxwLY0LU7AHPEiFHfEx3zNEZx4SDS/rTvfmU1ePcfwtXdKOpRsQztLpIolPl239MAqVUzoJ1KsikY0+f03nTgF69MI1V6kB62DhJPlSE2qsuY+aJi33wM7W2ivxWGMYx7H/R9AP5I0x0HkP1Kkcc+1N3r9zDkSWW4lwFkKnLiPZJobu+LEM7ufs3yH7crKiOeQKthzd1mrWnAUv6AGVK1hrGBby3GnONLG9Gtc089g0MQJ0XPgK+2Q0PNL1qmdL3wAjdmiLHkOy0w7KDe/vr+rz+wlqxDtqFyIxKcWffYVvSafK2HI54MU/SKWtBQWQHY3FB6YMhtdk/ypcjyHp6UlUB7X4LhusKwNbfi9KYWjSCxULePU2OBPc32prHp3f1vxdq8aboxdG+in6HMSh3BYW8ulyCSpyfdHYkfoggN8H2+aV8cjWinWvoEDn9lrRe285+jfhZTOXCnT5VoD3zQYachLKcqIR8Jf+4Jtq01kpRvB2EnaF70z7I7JWEHV/CrUSKqD7th7C47AzK8o9RBQ370l9y+37+6PM+GFWDsNs2aSZxWn6uLzCnvd6e2KAiZNKKtlovizkhKjKWtmXPKHfZClMyvwwzuOGKSScahJPm7FN0fbpQNDlMGpERhOn8qIHYfrn7Hrk3eHmlAyqDGDn4YW+oIOYmbDshKs1GGQNaHrTSJEibRt3PQNA33ZxqqM67z3Nn7/WGKHM1oMMoD55OjOQvRYSjiarJGPF9IRD";
+const gib=(n,o=0)=>{let s='';while(s.length<n)s+=CT.slice(o)+CT;return s.slice(0,n)};
+const lines=(n,len,o=0)=>Array.from({length:n},(_,k)=>gib(len,o+k*len)).join('<br>');
+const KEY=(s,c=AMB)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4.5"/><path d="M12 12h10M18 12v4M22 12v3"/></svg>`;
+const LOCK=(s,c)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>`;
+const key=(x,y,s,at,fx='pop',extra='')=>el('',`left:${x}px;top:${y}px;width:${s}px;height:${s}px`,KEY(s),at,fx,extra);
+const txt=(x,y,w,html,at,st='',fx='up',extra='')=>el('',`left:${x}px;top:${y}px;width:${w}px;text-align:center;${st}`,html,at,fx,extra);
+const phone=(x,y,w,h,col,name,at,inner='')=>el('',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:7px solid ${col};border-radius:52px;background:#121722`,`<div style="margin:14px auto 0;width:35%;height:20px;border-radius:12px;background:#000"></div><div style="text-align:center;font-size:32px;font-weight:800;color:${col};margin-top:12px">${name}</div>${inner}`,at,'pop');
+const server=(x,y,w,h,title,at,inner='',col='#8b95a8')=>el('',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:5px solid ${col};border-radius:30px;background:#0f131b`,`<div style="display:flex;align-items:center;gap:14px;padding:18px 24px;border-bottom:3px solid ${col};font-size:30px;font-weight:800"><span style="color:${GREEN}">●</span><span style="color:${AMB}">●</span><span style="margin-left:8px">${title}</span></div>${inner}`,at,'pop');
+const code=(html,col='#7f8aa0',s=22)=>`<div style="font-family:monospace;font-size:${s}px;line-height:1.45;color:${col};padding:16px 18px;word-break:break-all;overflow:hidden">${html}</div>`;
+const line=(x1,y1,x2,y2,at,col='#4a5468')=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),an=Math.atan2(dy,dx)*180/Math.PI;return el('',`left:${x1}px;top:${y1-3}px;width:${L}px;height:6px`,`<div style="width:100%;height:100%;transform-origin:0 50%;transform:rotate(${an}deg);background:repeating-linear-gradient(90deg,${col} 0 18px,transparent 18px 32px)"></div>`,at,'fade')};
+/* paquete que viaja de (x1,y1) a (x2,y2) entre t0 y t0+d */
+const fly=(x1,y1,x2,y2,t0,d,html,stay=0)=>`<div class="fly" style="position:absolute;opacity:0;z-index:5" data-f="${x1},${y1},${x2},${y2},${t0},${d},${stay}">${html}</div>`;
+const pk=(t,col=GREEN)=>`<div style="white-space:nowrap;padding:14px 24px;border-radius:20px;background:#0b0e13;border:4px solid ${col};font-size:30px;font-weight:800;color:${col};display:flex;gap:12px;align-items:center">${t}</div>`;
+const sealed=pk(LOCK(34,AMB)+'<span style="font-family:monospace">'+gib(8,40)+'</span>',AMB);
+const flyUpd=(u,n)=>{for(const e of n.querySelectorAll('.fly')){const[x1,y1,x2,y2,t0,d,st]=e.dataset.f.split(',').map(Number);const p=cl((u-t0)/d),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;e.style.left=(x1+(x2-x1)*q)+'px';e.style.top=(y1+(y2-y1)*q)+'px';e.style.opacity=u<t0?0:(st?1:cl((t0+d+.3-u)/.3))}};
+/* texto que pasa de legible a cifrado (o al revés) */
+const scr=(a,b,t0,d,st)=>`<div class="scr" style="${st};font-family:monospace;white-space:pre;overflow:hidden" data-a="${encodeURIComponent(a)}" data-b="${encodeURIComponent(b)}" data-t="${t0}" data-d="${d}"></div>`;
+const scrUpd=(u,n)=>{for(const e of n.querySelectorAll('.scr')){const A=decodeURIComponent(e.dataset.a).split('\n'),B=decodeURIComponent(e.dataset.b).split('\n'),p=cl((u-e.dataset.t)/e.dataset.d);
+ e.textContent=A.map((l,i)=>{const m=B[i]||'',L=Math.max(l.length,m.length);let s='';for(let j=0;j<L;j++){const h=((i*37+j*91)%101)/101;if(h<p*1.25-.2)s+=m[j]||'';else if(h<p*1.25&&p>0)s+=CT[(i*13+j+Math.floor(u*15))%CT.length];else s+=l[j]||' '}return s}).join('\n');
+ e.style.color=p>.6?(B[0][0]=='{'?'#e9edf3':AMB):(A[0][0]=='{'?'#e9edf3':AMB)}};
+const JS='{\n "fecha": "12 mar",\n "gasto": "Dentista",\n "importe": 80,\n "cuenta": "Emergencia",\n "meta": "Escapada",\n "ahorro": 5740\n}';
+const CIF=Array.from({length:8},(_,k)=>gib(26,100+k*26)).join('\n');
+const vtag=(x,y,v,at,col=GREEN,extra='')=>txt(x,y,220,`<span class="pill" style="display:inline-block;border-color:${col};color:${col}">versión ${v}</span>`,at,'','pop',extra);
+const item=(t,col=GREEN,w=300)=>`<div style="margin:12px auto 0;width:${w}px;border-radius:18px;background:${col}22;border:3px solid ${col};padding:12px;font-size:28px;font-weight:700;text-align:center">${t}</div>`;
+const it=(x,y,w,t,col,at,extra='')=>el('',`left:${x}px;top:${y}px;width:${w}px;border-radius:18px;background:#141a24;border:3px solid ${col};padding:14px;font-size:29px;font-weight:700;text-align:center`,t,at,'pop',extra);
+['gancho','croquis','guardar','aviso','juntar','choque','leer','cifrar','llave','perdida'].forEach(id=>UPD[id]=(u,n)=>{flyUpd(u,n);scrUpd(u,n)});
+const SC={
+gancho(){let s=head('Guardado automático','Dos móviles,<br>las mismas cuentas');
+ s+=phone(90,640,300,560,C.p,'Marta',.3,`<div style="text-align:center;margin-top:60px">${KEY(130)}</div>`+item('Gasto 80 €',C.p,230));
+ s+=phone(690,640,300,560,C.o,'Sergio',.6,`<div style="text-align:center;margin-top:60px">${KEY(130)}</div>`+item('Gasto 80 €',C.o,230));
+ s+=txt(440,760,200,'?',m(1),'font-family:N;font-size:260px;color:'+GREEN,'float');
+ s+=fly(290,1280,610,1280,m(1,.4),2.2,sealed,0);return s},
+croquis(){let s=head('El croquis','Tres piezas');
+ s+=server(290,420,500,330,'Servidor · Netlify',m(1,1.2),code(lines(6,32,0),AMB));
+ s+=phone(60,950,330,470,C.p,'Marta',m(1,0),`<div style="text-align:center;margin-top:34px">${KEY(110)}</div>`+item('datos legibles',C.p,240));
+ s+=phone(690,950,330,470,C.o,'Sergio',m(1,.6),`<div style="text-align:center;margin-top:34px">${KEY(110)}</div>`+item('datos legibles',C.o,240));
+ s+=line(250,935,400,765,m(1,1.8))+line(830,935,680,765,m(1,1.8));
+ s+=txt(70,810,230,'cifrado ⇅',m(1,2.2),'font-size:30px;color:#e7b24c;font-weight:800')+txt(780,810,230,'cifrado ⇅',m(1,2.2),'font-size:30px;color:#e7b24c;font-weight:800');
+ s+=txt(390,1060,300,'🚫<br>sin llave<br>en el servidor',m(2,1),'font-size:34px;font-weight:800;line-height:1.5','pop');
+ s+=fly(110,880,380,700,m(2),1.6,sealed)+fly(660,700,720,880,m(2,1.4),1.6,sealed);return s},
+llave(){let s=head('Paso uno','La llave<br>compartida');
+ s+=phone(70,520,380,700,C.p,'Marta',.2,`<div style="text-align:center;margin-top:40px">${KEY(150)}</div><div style="text-align:center;font-size:28px;color:#aab3c2;margin-top:6px">«Empezar en este móvil»</div>`);
+ let q='';let r=5;for(let i=0;i<225;i++){r=(r*73+41)%251;const x=i%15,y=Math.floor(i/15),f=(x<4&&y<4)||(x>10&&y<4)||(x<4&&y>10);q+=`<i style="width:16px;height:16px;background:${(f?!(x%12==1||y%12==1):r%2)?'#000':'#fff'}"></i>`}
+ s+=el('',`left:131px;top:870px;width:258px;height:258px;padding:9px;background:#fff;border-radius:14px;display:flex;flex-wrap:wrap;align-content:flex-start`,q,m(1),'pop');
+ s+=phone(630,520,380,700,C.o,'Sergio',.5,`<div style="text-align:center;margin-top:60px;font-size:30px;color:#aab3c2">lee el QR<br>con la cámara</div>`);
+ s+=key(750,800,150,m(1,2.4));
+ s+=fly(200,820,740,820,m(1,1),1.5,KEY(130));
+ s+=el('card mid',`left:80px;width:920px;top:1270px;height:190px;padding-top:24px`,`<div style="font-size:28px;color:#aab3c2;font-weight:700">HOJA DE RECUPERACIÓN · 14 grupos de 4 (ejemplo)</div><div style="font-family:monospace;font-size:33px;margin-top:16px;line-height:1.5;color:${AMB}">K7QM-2XHP-9RTA-WC4N-LE8V-3JDS-YB6F<br>5GZU-PN2K-8HQX-R4MD-T9WE-C7LA-6VJS</div>`,m(2),'up');return s},
+cifrar(){let s=head('En el móvil','Se cifra<br>antes de salir');
+ s+=el('card',`left:80px;width:920px;top:470px;height:690px`,'<div style="padding:44px 50px">'+scr(JS,CIF,m(2),2.6,'font-size:40px;line-height:1.75;height:570px')+'</div>',.3,'up');
+ s+=txt(780,430,240,`<span class="pill" style="display:inline-block">datos.json</span>`,.5,'','pop',`data-out="${m(2,1.5)}"`);
+ s+=txt(720,430,300,`<span class="pill" style="display:inline-block;color:${AMB};border-color:${AMB}">cifrado 🔒</span>`,m(2,2),'','pop');
+ s+=fly(80,1250,470,1090,m(1),1.4,KEY(170),0);
+ s+=tap(1240,'🔑 AES-256, el cifrado',m(1,.8),'');
+ s+=txt(80,1370,920,'Datos de ejemplo',.8,'font-size:28px;color:#6b7488','fade');return s},
+servidor(){let s=head('En el servidor','Un archivo<br>ilegible');
+ s+=server(80,470,920,640,'actual · versión 12',.3,code(lines(14,56,200),AMB,25),AMB);
+ for(let k=0;k<6;k++)s+=el('card mid',`left:${80+k*157}px;width:135px;top:1150px;height:130px;padding-top:22px;font-size:22px;font-family:monospace;color:#7f8aa0`,`${LOCK(40,'#7f8aa0')}<br>v${k<5?11-k:'…'}`,m(1,k*.18),'pop');
+ s+=txt(80,1330,920,'🕒 cuándo &nbsp;·&nbsp; 👤 quién &nbsp;·&nbsp; 📦 cuánto ocupa',m(2),'font-size:38px;font-weight:800');return s},
+ladron(){let s=head('Si alguien lo roba','Sin llave,<br>nada');
+ s+=el('card',`left:240px;width:600px;top:470px;height:480px;border-color:${RED}`,code(lines(11,34,333),'#8b95a8',25),.3,'pop');
+ s+=txt(440,610,200,LOCK(200,RED),m(1),'','drop');
+ s+=txt(80,1000,920,'¿llave? &nbsp;❌ &nbsp;❌ &nbsp;❌',m(1,.8),'font-size:56px;font-weight:800','pop');
+ s+=txt(80,1100,920,'2<sup>256</sup> llaves posibles',m(2),`font-family:N;font-size:80px;color:${GREEN}`);
+ s+=el('card mid',`left:80px;width:920px;top:1250px;height:190px;border-color:${AMB};padding-top:28px;font-size:33px;line-height:1.55;font-weight:700`,`<span style="color:${AMB}">⚠ Ojo:</span> móvil desbloqueado en otras manos,<br>o acceso a vuestro GitHub o Netlify`,m(3),'up');return s},
+leer(){let s=head('En el otro móvil','Se abre<br>con la llave');
+ s+=server(330,410,420,190,'Servidor',.2,code(lines(2,28,200),AMB,21));
+ s+=phone(120,680,840,760,C.o,'Sergio',.4);
+ s+=el('',`left:190px;width:700px;top:830px;height:490px`,scr(CIF,JS,m(2,.8),2.2,'font-size:34px;line-height:1.65'),m(1,1.4),'fade');
+ s+=fly(390,520,390,900,m(1),1.4,sealed);
+ s+=key(790,1180,130,m(2));
+ s+=tap(1350,'La app lo muestra ✓',m(3,1.6));return s},
+guardar(){let s=head('Bajar y subir','Guardar<br>cambios');
+ s+=server(310,420,460,200,'Servidor',.2,code(lines(2,30,77),AMB,22));
+ s+=vtag(780,470,12,.5,'#8b95a8',`data-out="${m(3,2)}"`)+vtag(780,470,13,m(3,2.1));
+ s+=phone(80,730,440,710,C.p,'Marta',.3);
+ s+=phone(600,730,400,710,C.o,'Sergio',.4,item('al día ✓',C.o,250));
+ s+=txt(620,990,360,'↓ baja solo<br>al abrir<br>y cada minuto',m(0,.6),`font-size:36px;font-weight:800;color:${GREEN};line-height:1.5`);
+ s+=it(130,900,340,'Dentista<br>80 €',C.p,m(2));
+ s+=txt(130,1050,340,'📱 solo en este móvil',m(2,1),'font-size:28px;color:#aab3c2','up',`data-out="${m(3,1.4)}"`);
+ s+=txt(100,1170,400,`<span class="pill mint" style="display:inline-block">Guardar 1 cambio</span>`,m(1),'','pop');
+ s+=fly(180,900,420,540,m(3,.5),1.6,sealed);return s},
+aviso(){let s=head('Notificación','El otro<br>se entera');
+ s+=server(80,430,400,200,'Datos 🔒',.2,code(lines(2,24,77),AMB,22));
+ s+=server(600,430,400,200,'Avisos 🔔',.3,`<div style="padding:26px;font-size:32px;font-weight:700;text-align:center">Gasto: Dentista 80 €</div>`,C.p);
+ s+=phone(250,720,580,720,C.o,'Sergio',.4);
+ s+=el('card',`left:290px;width:500px;top:850px;height:265px;border-color:${GREEN};padding:22px 28px;background:#1d2330`,`<div style="font-size:31px;font-weight:800">🔔 Marta ha guardado 1 cambio</div><div style="font-size:27px;color:#c9d1de;margin-top:14px;line-height:1.45">Gasto: Dentista 80 €. Ya están guardados: los tendrás al abrir la app.</div>`,m(1),'drop');
+ s+=it(320,1130,440,'Dentista 80 € ✓',GREEN,m(2,2.2));
+ s+=txt(300,1250,480,`<span class="pill" style="display:inline-block">Ha llegado 1 cambio · Ver</span>`,m(2,2.6),'','pop');
+ s+=fly(640,570,420,780,m(0,.6),1.3,pk('🔔 aviso'));
+ s+=fly(150,570,420,1130,m(2,.6),1.5,sealed);return s},
+juntar(){let s=head('Que no se machaquen','Primero baja,<br>luego sube');
+ s+=server(240,420,600,190,'Servidor',.2,code(lines(2,40,500),AMB,22));
+ s+=vtag(840,450,13,.5,'#8b95a8',`data-out="${m(3,1.6)}"`)+vtag(840,450,14,m(3,1.7));
+ s+=phone(190,680,700,760,C.o,'Móvil de Sergio',.3);
+ s+=it(240,840,280,'Suyo<br>Gasolina 60 €',C.o,m(0,.6));
+ s+=it(560,840,280,'De Marta<br>Dentista 80 €',C.p,m(1,1.6));
+ s+=txt(240,1010,600,'↘ se juntan ↙',m(2),`font-size:36px;font-weight:800;color:${GREEN}`);
+ s+=el('card mid',`left:250px;width:580px;top:1090px;height:250px;border-color:${GREEN};padding-top:30px;font-size:38px;font-weight:800;line-height:1.9`,'✓ Dentista 80 €<br>✓ Gasolina 60 €',m(2,.6),'pop');
+ s+=fly(380,520,590,840,m(1),1.5,sealed)+fly(420,1100,420,520,m(3,.3),1.4,sealed);return s},
+choque(){let s=head('A la vez','El servidor<br>pone orden');
+ s+=server(240,420,600,210,'Servidor',.2,`<div style="text-align:center;font-size:44px;font-weight:800;padding:34px">🔒 archivo cifrado</div>`);
+ s+=vtag(840,450,20,.5,'#8b95a8',`data-out="${m(2,1)}"`)+vtag(840,450,21,m(2,1.1),GREEN,`data-out="${m(3,2.6)}"`)+vtag(840,450,22,m(3,2.7));
+ s+=phone(60,950,400,470,C.p,'Marta',.3);s+=phone(620,950,400,470,C.o,'Sergio',.4);
+ s+=it(100,1100,320,'«escribo sobre<br>la 20»',C.p,m(1));s+=it(660,1100,320,'«escribo sobre<br>la 20»',C.o,m(1,.4),`data-out="${m(3,.6)}"`);
+ s+=it(100,1250,320,'✓ aceptado',GREEN,m(2,1.2));
+ s+=it(660,1250,320,'✗ ya va por la 21',RED,m(2,2.6),`data-out="${m(3,.6)}"`);
+ s+=it(660,1100,320,'baja la 21<br>y junta',C.o,m(3,.8));s+=it(660,1250,320,'✓ sube la 22',GREEN,m(3,2.7));
+ s+=fly(120,950,330,560,m(2,0),1,sealed)+fly(740,950,520,700,m(2,1.2),1,pk('✗ versión vieja',RED))+fly(520,560,720,950,m(3,.3),1,sealed)+fly(740,950,520,560,m(3,1.8),.9,sealed);return s},
+reglas(){let s=head('Cómo se junta','Apunte<br>por apunte');
+ s+=row(450,'check',C.m,'Cada apunte, su identificador','gas_a81f · gas_7c2e · met_19bd','',m(0),190);
+ s+=row(670,'swap',C.o,'Distintos: se quedan los dos','Dentista y Gasolina','',m(1),190);
+ s+=row(890,'bell',C.w,'El mismo: gana el más reciente','80 € a las 10:00 → 85 € a las 11:00 = 85 €','',m(2),190);
+ s+=row(1110,'lock',C.e,'Borrado: deja una marca','y no vuelve desde el otro móvil','',m(3),190);return s},
+ajustes(){let s=head('Una precaución','Con los<br>Ajustes');
+ s+=row(500,'tool',C.w,'No se juntan uno a uno','se queda un bloque o el otro','',m(0,.6),190);
+ s+=row(760,'check',C.m,'1 · Cambiad y guardad','«Guardar cambios» enseguida','',m(1),190);
+ s+=row(1000,'user',C.o,'2 · El otro abre la app','antes de apuntar nada','',m(2),190);return s},
+verdad(){let s=head('Para ser claros','Lo que sí<br>se puede leer');
+ s+=row(450,'lock',C.m,'Guardado automático','cifrado: ilegible','🔒',m(0,.6),160);
+ s+=row(650,'bell',C.w,'Avisos: recibos y pasos','de dos meses, con importes','👁',m(1),160);
+ s+=row(840,'bell',C.w,'Avisos: resumen de cambios','«Gasto: Dentista 80 €»','👁',m(2),160);
+ s+=row(1030,'flag',C.o,'Copia de iCloud','archivo .json normal','👁',m(3),160);
+ s+=txt(80,1240,920,'El asistente, con «Consultar mis datos»,<br>también envía datos a Google.',m(3,2),'font-size:32px;color:#aab3c2;line-height:1.5');return s},
+perdida(){let s=head('Imprevistos','Si algo<br>sale mal');
+ s+=row(470,'lock',C.e,'Móvil perdido','«Cambiar la llave»; el otro vuelve a unirse','',m(0),180);
+ s+=el('',`left:230px;top:700px;width:180px;height:180px;opacity:.4`,KEY(180,'#7d8594'),m(1),'pop')+txt(230,730,180,'✗',m(1,.5),`font-size:110px;color:${RED}`,'drop')+key(670,700,180,m(1,1));
+ s+=row(930,'swap',C.o,'Un error','volver a una de las 30 copias (en los dos)','',m(2),180);
+ s+=row(1160,'shield',C.p,'La hoja de recuperación','sin llave, lo del servidor no se abre','',m(3),180);return s},
+final(){let s=head('En resumen','El croquis<br>completo');
+ s+=server(290,420,500,250,'Servidor: cifrado',.2,code(lines(4,32,0),AMB));
+ s+=phone(60,780,320,330,C.p,'Marta',.3,`<div style="text-align:center;margin-top:30px">${KEY(110)}</div>`);
+ s+=phone(700,780,320,330,C.o,'Sergio',.4,`<div style="text-align:center;margin-top:30px">${KEY(110)}</div>`);
+ s+=line(230,765,370,685,.6)+line(850,765,710,685,.6);
+ s+=txt(390,830,300,'baja · junta<br>sube · avisa',m(0,2),`font-size:40px;font-weight:800;color:${GREEN};line-height:1.6`);
+ s+=el('',`left:460px;top:1140px`,`<img src="icono.png" width="160" height="160" style="border-radius:38px">`,m(1),'pop');
+ s+=el('mid h',`left:60px;width:960px;top:1325px;font-size:60px;color:#5fd4b4;font-style:italic`,'Que el dinero no os maneje:<br>manejadlo vosotros.',m(1));return s}
+};
+const root=document.getElementById('root');
+const nodes=D.scenes.map(sc=>{M=sc.marks;const d=document.createElement('div');d.className='sc';d.innerHTML=SC[sc.id]();root.appendChild(d);return d});
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),back=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
+const cap=document.querySelector('#cap span');
+const total=D.scenes.reduce((a,s)=>a+s.frames,0)/30;
+window.render=t=>{
+ let i=D.scenes.findIndex(s=>t<s.start+s.frames/30);if(i<0)i=D.scenes.length-1;
+ const sc=D.scenes[i],u=t-sc.start,dur=sc.frames/30;
+ nodes.forEach((n,j)=>n.style.display=j==i?'block':'none');
+ const fadeOut=i==D.scenes.length-1?1:cl((dur-u)/.25);
+ nodes[i].style.opacity=fadeOut;
+ for(const e of nodes[i].querySelectorAll('.a')){
+  const at=+e.dataset.at,fx=e.dataset.fx,x=cl((u-at)/.5);let o=cl((u-at)/.3),tr='';
+  if(fx=='up')tr=`translateY(${(1-eo(x))*50}px)`;
+  if(fx=='side')tr=`translateX(${(1-eo(x))*120}px)`;
+  if(fx=='drop')tr=`translateY(${(1-back(x))*-90}px)`;
+  if(fx=='pop')tr=`scale(${.6+.4*back(x)})`;
+  if(fx=='float')tr=`translateY(${Math.sin((u+at*5)*2.2)*14}px) scale(${.6+.4*back(x)})`;
+  if(fx=='coin'){const p=u<at?0:((u-at)%1.6)/1.6;tr=`translate(${e.dataset.dx*p}px,${e.dataset.dy*p}px)`;o=u<at?0:cl(Math.min(p,1-p)*8)}
+  if(fx=='wipe')e.style.clipPath=`inset(-20px ${(1-cl((u-at)/e.dataset.d))*100}% -20px -20px)`;
+  if(e.dataset.out)o*=1-cl((u-e.dataset.out)/.25);
+  e.style.opacity=o;e.style.transform=tr;
+ }
+ if(UPD[sc.id])UPD[sc.id](u,nodes[i],sc.marks);
+ for(const e of nodes[i].querySelectorAll('[data-num]'))e.textContent=Math.round(e.dataset.num*eo(cl((u-e.dataset.t)/e.dataset.d))).toLocaleString('de-DE',{useGrouping:true,minimumIntegerDigits:1}).replace(/^(\d)(\d{3})$/,'$1.$2');
+ for(const e of nodes[i].querySelectorAll('[data-bar]'))e.style.width=82*eo(cl((u-e.dataset.bar)/1.5))+'%';
+ let c=null;for(const k of D.caps)if(t>=k[0]-.05)c=k;
+ const on=c&&t<c[1]+.25;cap.style.visibility=on?'visible':'hidden';if(on)cap.textContent=c[2];
+ document.getElementById('bar').style.width=1080*t/total+'px';
+ const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+ b1.style.transform=`translate(${-300+Math.sin(t/7)*200}px,${200+Math.cos(t/9)*200}px)`;
+ b2.style.transform=`translate(${500+Math.cos(t/8)*180}px,${1000+Math.sin(t/6)*220}px)`;
+};
+</script>

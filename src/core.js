@@ -211,11 +211,11 @@
       .sort((a, b) => a.mes - b.mes);
     return { miembroA: lista(o.miembroA), miembroB: lista(o.miembroB), personalPct: Math.min(100, Math.max(0, num(o.personalPct))), reparto: o.reparto === "porcentajes" ? "porcentajes" : "fase" };
   }
-  const COLECCIONES = ["estados", "anexo", "imprevistos", "domiciliaciones", "ordenesPermanentes", "metas", "ingresosExtra", "ingresosPeriodicos", "transferencias", "ninos"];
+  const COLECCIONES = ["estados", "anexo", "imprevistos", "domiciliaciones", "ordenesPermanentes", "metas", "ingresosExtra", "ingresosPeriodicos", "transferencias", "ninos", "controles"];
   const CLAVES_CONOCIDAS = ["formato", "version", "generadoPor", "guardadoEn", "guardadoPor", "estados", "anexo", "ajustes", "borrados", ...COLECCIONES];
 
   function vacio() {
-    return { formato: "sff-datos", version: 3, guardadoEn: "", guardadoPor: "", estados: [], anexo: [], ajustes: { mesesAProyectar: 36 }, borrados: [], imprevistos: [], domiciliaciones: [], ordenesPermanentes: [], metas: [], ingresosExtra: [], ingresosPeriodicos: [], transferencias: [], ninos: [], extra: {} };
+    return { formato: "sff-datos", version: 3, guardadoEn: "", guardadoPor: "", estados: [], anexo: [], ajustes: { mesesAProyectar: 36 }, borrados: [], imprevistos: [], domiciliaciones: [], ordenesPermanentes: [], metas: [], ingresosExtra: [], ingresosPeriodicos: [], transferencias: [], ninos: [], controles: [], extra: {} };
   }
 
   function normSaldos(s) {
@@ -462,6 +462,7 @@
     d.estados.sort((a, b) => (a.fecha + (a.guardadoEn || "")).localeCompare(b.fecha + (b.guardadoEn || "")));
     d.anexo.sort((a, b) => (a.vigenteDesde + (a.guardadoEn || "")).localeCompare(b.vigenteDesde + (b.guardadoEn || "")));
     d.domiciliaciones.sort((a, b) => a.dia - b.dia);
+    if (d.controles) d.controles.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn));
     if (d.transferencias) d.transferencias.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn));
     return d;
   }
@@ -549,7 +550,7 @@
       primerMes: Math.min(12, Math.max(1, Math.round(num(x.primerMes)) || +(String(x.guardadoEn || hoyISO()).slice(5, 7)) || 1)),
       importeTipo: x.importeTipo === "aproximado" ? "aproximado" : "fijo",
       guardadoEn: x.guardadoEn || "",
-    }, ymOk(x.desde) ? { desde: x.desde } : {}, ymOk(x.hasta) ? { hasta: x.hasta } : {}));
+    }, x.personal && (x.cuenta === "personalA" || x.cuenta === "personalB") ? { personal: true } : {}, ymOk(x.desde) ? { desde: x.desde } : {}, ymOk(x.hasta) ? { hasta: x.hasta } : {}));
     d.ordenesPermanentes = (obj.ordenesPermanentes || []).filter((x) => x && x.miembro && x.destino).map((x) => ({
       id: x.id || `ord_${x.miembro}_${x.destino}`,
       // la versión antigua guarda las órdenes de la Común como del miembro A: el destino las delata
@@ -574,6 +575,7 @@
     d.ingresosPeriodicos = (obj.ingresosPeriodicos || []).filter((x) => x && typeof x === "object").map(normPeriodico).filter((x) => x.importe > 0);
     d.transferencias = (obj.transferencias || []).filter((x) => x && typeof x === "object").map(normTransferencia).filter(transfValida);
     d.ninos = (obj.ninos || []).filter((x) => x && typeof x === "object").map(normNino);
+    d.controles = (obj.controles || []).filter((x) => x && typeof x === "object").map(normControl).filter((x) => Object.keys(x.cuentas).length);
     const aj = Object.assign({}, obj.ajustes || {});
     const eventos = aj.eventos;
     delete aj.eventos;
@@ -620,6 +622,7 @@
     };
     if ((d.transferencias || []).length) out.transferencias = d.transferencias;
     if ((d.ninos || []).length) out.ninos = d.ninos;
+    if ((d.controles || []).length) out.controles = d.controles;
     Object.keys(d.extra || {}).forEach((k) => { if (!(k in out)) out[k] = d.extra[k]; });
     return out;
   }
@@ -667,6 +670,7 @@
     v.ingresosExtra = v.ingresosExtra.filter((i) => (i.tipo === "real" ? i.fecha <= fecha && guardadoAntes(i, i.fecha) : guardadoAntes(i)));
     v.ingresosPeriodicos = v.ingresosPeriodicos.filter((x) => guardadoAntes(x));
     v.transferencias = (v.transferencias || []).filter((t) => t.fecha <= fecha && guardadoAntes(t, t.fecha));
+    v.controles = (v.controles || []).filter((x) => x.fecha <= fecha);
     v.ninos = (v.ninos || []).filter((x) => guardadoAntes(x)).map((n) => Object.assign({}, n, { extras: n.extras.filter((e) => e.fecha <= fecha) }));
     return v;
   }
@@ -693,8 +697,8 @@
       const lim = P.limitesOperativos;
       const op = {
         comun: Math.min(ult.operativos.comun, lim.cuentaComun || ult.operativos.comun),
-        personalA: Math.min(ult.operativos.personalA, lim.cuentaPersonal || ult.operativos.personalA),
-        personalB: Math.min(ult.operativos.personalB, lim.cuentaPersonal || ult.operativos.personalB),
+        personalA: Math.min(ult.operativos.personalA, lim.cuentaPersonal ? lim.cuentaPersonal + (P.gastoFamiliar.domiciliadoMiembroA || 0) : ult.operativos.personalA),
+        personalB: Math.min(ult.operativos.personalB, lim.cuentaPersonal ? lim.cuentaPersonal + (P.gastoFamiliar.domiciliadoMiembroB || 0) : ult.operativos.personalB),
       };
       v.estados.push({ id: "proy_" + p.mes, fecha: p.mes + "-05", tipo: "real", nota: "Según el plan", proyectado: true, guardadoEn: p.mes + "-05T08:00:00.000Z", saldos: Object.assign({}, p.saldos), operativos: op, inversionAportado: r2(p.saldos.fondoInversion - mercado), pendientesDeMover: [] });
     });
@@ -754,9 +758,23 @@
     d.anexo.forEach((a) => { if (a.vigenteDesde <= fecha) v = a; });
     return v || d.anexo[0];
   }
+  /**
+   * Recibos de casa que se pagan desde la cuenta de cada uno (media al mes): salen de la lista de recibos,
+   * no del Anexo (decidido con Edu, 28 nov 2026). Un recibo de una cuenta personal marcado `personal`
+   * (solo de esa persona, p. ej. su gimnasio) no cuenta: lo paga su dinero personal.
+   */
+  function domiciliadoCasa(d, ym) {
+    const o = { personalA: 0, personalB: 0 };
+    d.domiciliaciones.filter((x) => (x.cuenta === "personalA" || x.cuenta === "personalB") && !x.personal && activaEn(x, ym)).forEach((x) => (o[x.cuenta] = r2(o[x.cuenta] + x.importe / (x.cadaMeses || 1))));
+    return o;
+  }
+  /** Reglas vigentes en `fecha`; los recibos de casa de cada cuenta personal salen de la lista de recibos (si hay lista) */
   const paramsEnFecha = (d, fecha) => {
     const v = versionEnFecha(d, fecha);
-    return v ? v.params : clone(PARAMS_VACIOS);
+    if (!v) return clone(PARAMS_VACIOS);
+    if (!d.domiciliaciones || !d.domiciliaciones.length) return v.params;
+    const dc = domiciliadoCasa(d, ymDe(fecha));
+    return Object.assign({}, v.params, { gastoFamiliar: Object.assign({}, v.params.gastoFamiliar, { domiciliadoMiembroA: dc.personalA, domiciliadoMiembroB: dc.personalB }) });
   };
   /** Parámetros que rigen el ciclo de un mes (las órdenes salen el día 3) */
   const paramsCiclo = (d, mes) => paramsEnFecha(d, mes + "-03");
@@ -1131,8 +1149,16 @@
     OPERATIVOS.forEach((k) => (ajust[k] = r2(estado.operativos[k] - pend[k] - porMover[k])));
     const r = E.calcularExcedentes(configPara(params, estado.saldos, 1), ajust, fase);
     const claves = ["comun", "personalA", "personalB"];
-    const filas = r.filas.map((f, i) => Object.assign({}, f, { clave: claves[i], saldoReal: estado.operativos[claves[i]], pendiente: pend[claves[i]], descubierto: f.saldo < 0 ? r2(-f.saldo) : 0 }));
-    return { filas, destino: r.destino, total: r.total, fondoDestino: FONDO_DESTINO_EXC[r.destino.tipo], fase, porMover, pendientesDeMover: estado.pendientesDeMover || [] };
+    // límite de cada cuenta personal = el del Anexo + los recibos de casa que se pagan desde ella
+    // (ese dinero está ahí para los recibos, no sobra; decidido con Edu, 29 nov 2026)
+    const extraLim = { comun: 0, personalA: r2(params.gastoFamiliar.domiciliadoMiembroA || 0), personalB: r2(params.gastoFamiliar.domiciliadoMiembroB || 0) };
+    const filas = r.filas.map((f, i) => {
+      const k = claves[i];
+      const limite = r2(f.limite + extraLim[k]);
+      return Object.assign({}, f, { clave: k, limite, limiteBase: f.limite, limiteRecibos: extraLim[k], excedente: Math.max(0, Math.round(f.saldo - limite)), saldoReal: estado.operativos[k], pendiente: pend[k], descubierto: f.saldo < 0 ? r2(-f.saldo) : 0 });
+    });
+    const total = filas.reduce((a, f) => a + f.excedente, 0);
+    return { filas, destino: r.destino, total, fondoDestino: FONDO_DESTINO_EXC[r.destino.tipo], fase, porMover, pendientesDeMover: estado.pendientesDeMover || [] };
   }
 
   /* ---------- saldo esperado para una medición en `fecha` ---------- */
@@ -1912,6 +1938,199 @@
     OPERATIVOS.forEach((k) => (out.gastado[k] = r2(out.disponible[k] - out.cuentas[k])));
     return out;
   }
+
+  /* ---------- control del gasto a mitad de ciclo («¿Cómo voy?») ----------
+   * Mediciones sueltas de las cuentas del día a día (colección opcional `controles`), aparte de la foto de
+   * saldos: no tocan excedentes, lo esperado, lo que sobra ni el plan frente a real. El ciclo va de la foto
+   * del día 5 al día 5 siguiente; se mide del día 5 al último del mes (del 1 al 4 se mezclan la nómina nueva
+   * y las órdenes). Lo gastado = lo que ha bajado la cuenta desde la foto, sin recibos, sin lo que se pasa
+   * a los fondos (excedente, dinero extra) y sin transferencias ni ingresos extra: así no cuenta lo que se
+   * arrastra de meses anteriores. Los gastos extraordinarios pagados desde la Común sí cuentan (decidido con
+   * Edu, 28 nov 2026). Reparto lineal por días, con margen de max(25 €, 5 % del presupuesto).
+   */
+  const MARGEN_CONTROL = { pct: 5, min: 25 };
+  function normControl(x) {
+    const cuentas = {};
+    OPERATIVOS.forEach((k) => { const v = x.cuentas && x.cuentas[k]; if (v != null && v !== "" && isFinite(num(v))) cuentas[k] = r2(num(v)); });
+    const nomina = {};
+    ["A", "B"].forEach((m) => { if (x.nomina && x.nomina[m]) nomina[m] = true; });
+    return Object.assign({}, x, {
+      id: x.id || genId("ctl"),
+      fecha: /^\d{4}-\d{2}-\d{2}/.test(String(x.fecha || "")) ? String(x.fecha).slice(0, 10) : hoyISO(),
+      cuentas, nomina,
+      noCobrados: Array.isArray(x.noCobrados) ? x.noCobrados.map(String) : [],
+      nota: String(x.nota || "").slice(0, 80),
+      guardadoEn: x.guardadoEn || nowISO(),
+    });
+  }
+  const diasEntre = (a, b) => Math.round((Date.UTC(+b.slice(0, 4), +b.slice(5, 7) - 1, +b.slice(8, 10)) - Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10))) / 864e5);
+  /** Ciclo de gasto (día 5 → día 5) que contiene `fecha`: presupuesto, recibos y punto de partida de cada cuenta */
+  function baseCiclo(d, fecha) {
+    const dia = diaDe(fecha);
+    const M = dia >= 5 ? ymDe(fecha) : addMonths(ymDe(fecha), -1);
+    const out = { mes: M, cambio: dia < 5, inicio0: `${M}-05`, fin: `${addMonths(M, 1)}-05`, finMes: `${M}-${pad(diasMes(M))}`, diasCiclo: diasMes(M) };
+    const reales = d.estados.filter((e) => e.tipo !== "plan");
+    const foto = reales.filter((e) => mesBaseDeFecha(e.fecha) === M && e.fecha <= fecha)[0] || null;
+    let ref = foto;
+    if (!foto) {
+      // sin foto de este ciclo: lo esperado para el día 5 (aproximado)
+      const esp = esperadoEn(d, out.inicio0);
+      if (!esp) return Object.assign(out, { sinDatos: true });
+      ref = { fecha: out.inicio0, saldos: esp.saldos, operativos: esp.operativos, pendientesDeMover: [] };
+      out.estimado = true;
+    }
+    out.foto = foto;
+    out.inicio = ref.fecha;
+    out.diasVentana = Math.max(1, diasEntre(ref.fecha, out.fin));
+    const frac = Math.min(1, out.diasVentana / out.diasCiclo);
+    const exc = excedentesDe(d, ref);
+    const excK = {};
+    exc.filas.forEach((f) => (excK[f.clave] = f.excedente || 0));
+    // las reglas vigentes ese día (si se corrigen a mitad de ciclo, cuenta la corrección)
+    const P = paramsEnFecha(d, fecha < out.finMes ? fecha : out.finMes);
+    const N = { A: P.familia.nombreMiembroA, B: P.familia.nombreMiembroB };
+    const g = P.gastoFamiliar;
+    const dp = E.calcularDineroPersonal(P);
+    const kids = ninosMes(d, M);
+    const eqv = equivalenteMensual(d, M);
+    const dn = foto ? difNomina(d, foto) : null;
+    const pres = {};
+    const L = (k, t, v, nota) => { if (Math.abs(v) >= 0.005) pres[k].lineas.push({ t, v: r2(v), nota: nota || "" }); };
+    OPERATIVOS.forEach((k) => (pres[k] = { lineas: [] }));
+    L("comun", "Gasto familiar de las reglas", g.total, "Incluye todos los recibos de casa");
+    L("comun", "Recibos de casa que se pagan desde las cuentas de cada uno", -((g.domiciliadoMiembroA || 0) + (g.domiciliadoMiembroB || 0)), "Ese dinero no pasa por la Común");
+    L("comun", "Cuentas de los niños", -kids);
+    L("comun", "Recibos de la Común", -eqv.comun, "Media al mes: los de verdad se restan aparte");
+    [["A", "personalA"], ["B", "personalB"]].forEach(([m, k]) => {
+      L(k, "Dinero personal", dp[m]);
+      L(k, "Recibos de casa que pagas desde esta cuenta", g["domiciliadoMiembro" + m] || 0, "Por eso pones menos en la Común");
+      L(k, "Recibos de esta cuenta (media al mes)", -eqv[k], "Los de verdad se restan aparte cuando se cobran");
+      if (dn && dn.real[m] != null && Math.abs(dn[m]) >= 0.5) L(k, "Nómina real distinta de las reglas", dn[m], `Llegaron ${eur2(dn.real[m])}`);
+    });
+    // la parte de las pagas extra que se queda en las cuentas del día a día
+    const rep = foto ? repartoDeEstado(foto) : {};
+    pagasDelCiclo(P, M, E.FASES.FASE1).forEach((x) => {
+      const cuenta = x.miembro === "A" ? "personalA" : "personalB";
+      const pt = partesIngreso({ reparto: rep[`paga:${M}:${x.miembro}`] || propuestaPaga(x), cuenta, importe: x.importe }, null);
+      Object.keys(pt.aCuentas).forEach((c) => L(c, `Paga extra de ${N[x.miembro]}`, pt.aCuentas[c], "La parte que se queda en esta cuenta"));
+    });
+    const porMover = { comun: 0, personalA: 0, personalB: 0 };
+    (ref.pendientesDeMover || []).forEach((x) => (porMover[x.cuenta] = r2(porMover[x.cuenta] + x.importe)));
+    OPERATIVOS.forEach((k) => {
+      const p = pres[k];
+      p.total = r2(Math.max(0, p.lineas.reduce((a, l) => a + l.v, 0)));
+      p.ventana = r2(p.total * frac);
+      p.margen = r2(Math.max(MARGEN_CONTROL.min, (p.ventana * MARGEN_CONTROL.pct) / 100));
+      p.saldoFoto = r2(ref.operativos[k] || 0);
+      p.excedente = r2(excK[k] || 0);
+      p.porMover = porMover[k];
+      p.inicio = r2(p.saldoFoto - p.excedente - p.porMover);
+    });
+    out.presupuesto = pres;
+    out.frac = frac;
+    // recibos del ciclo (después del punto de partida y antes del día 5 siguiente)
+    const rec = [];
+    [M, addMonths(M, 1)].forEach((ym) => recibosMes(d, ym).forEach((x) => {
+      const f = `${ym}-${pad(x.dia)}`;
+      if (f > ref.fecha && f < out.fin) rec.push({ id: x.id, concepto: x.concepto, cuenta: x.cuenta, importe: x.importe, aproximado: x.importeTipo === "aproximado", fecha: f });
+    }));
+    out.recibos = rec.sort((a, b) => a.fecha.localeCompare(b.fecha));
+    out.nominaSig = nominaEsperada(d, out.fin);
+    out.nombres = N;
+    return out;
+  }
+  /** Movimientos que no son gasto entre el punto de partida y `fecha`: ingresos extra, transferencias y gastos extraordinarios */
+  function movimientosCiclo(d, B, fecha) {
+    const ent = { comun: 0, personalA: 0, personalB: 0 }, extra = { comun: 0, personalA: 0, personalB: 0 };
+    const det = { comun: [], personalA: [], personalB: [] };
+    const P = paramsCiclo(d, B.mes);
+    const add = (k, v, t) => { if (!OPERATIVOS.includes(k) || Math.abs(v) < 0.005) return; ent[k] = r2(ent[k] + v); det[k].push({ t, v: r2(v) }); };
+    listaIngresos(d).filter((i) => i.tipo === "real" && i.fecha > B.inicio && i.fecha <= fecha).forEach((i) => {
+      const pt = partesIngreso(i, null);
+      Object.keys(pt.aCuentas).forEach((c) => add(c, pt.aCuentas[c], `Ingreso extra: ${i.concepto}`));
+      const resto = r2(i.importe - Object.keys(pt.aCuentas).reduce((a, c) => a + pt.aCuentas[c], 0));
+      // lo que va a los fondos y aún no se ha movido sigue en la cuenta
+      if (resto > 0 && !i.movido) add(i.cuenta, resto, `Ingreso extra sin mover aún: ${i.concepto}`);
+    });
+    transferenciasEntre(d, B.inicio, fecha).forEach((t) => {
+      add(t.origen, -t.importe, `Transferencia a ${nombreCuentaT(t.destino, P, d)}`);
+      add(t.destino, t.importe, `Transferencia de ${nombreCuentaT(t.origen, P, d)}`);
+    });
+    d.imprevistos.filter((i) => i.tipo === "real" && i.fecha > B.inicio && i.fecha <= fecha).forEach((i) => i.origen.forEach((o) => { if (o.cuenta === "comun") extra.comun = r2(extra.comun + o.importe); }));
+    return { ent, extra, det };
+  }
+  /** Cómo va una cuenta en `fecha`: con `saldo` (lo que hay) o, sin él, solo el mínimo que debería haber */
+  function evaluarCuenta(d, B, k, fecha, saldo, ctrl) {
+    const p = B.presupuesto[k];
+    const noC = new Set((ctrl && ctrl.noCobrados) || []);
+    const recC = B.recibos.filter((r) => r.cuenta === k && r.fecha <= fecha && !noC.has(r.id));
+    // para el riesgo de descubierto: los recibos que pasan antes de que la cuenta reciba dinero otra vez
+    // (la Común, el día de las órdenes; cada uno, con la nómina del día 31 o 1)
+    const sig = addMonths(B.mes, 1);
+    const limite = k === "comun" ? `${sig}-0${ordenesDesdeComun(d) ? 2 : 3}` : `${sig}-01`;
+    const recP = B.recibos.filter((r) => r.cuenta === k && (r.fecha > fecha || noC.has(r.id)) && r.fecha <= limite && !(r.fecha > B.finMes && ctrl && ctrl.nomina && k !== "comun" && ctrl.nomina[k === "personalA" ? "A" : "B"]));
+    const cobrados = r2(recC.reduce((a, r) => a + r.importe, 0));
+    const pendientes = r2(recP.reduce((a, r) => a + r.importe, 0));
+    const mv = movimientosCiclo(d, B, fecha);
+    const m = k === "personalA" ? "A" : k === "personalB" ? "B" : null;
+    const nomina = m && ctrl && ctrl.nomina && ctrl.nomina[m] ? r2(B.nominaSig[m]) : 0;
+    const dias = Math.min(B.diasVentana, Math.max(0, diasEntre(B.inicio, fecha)));
+    const previsto = r2(p.ventana * (dias / B.diasVentana));
+    const out = { cuenta: k, fecha, dias, diasRestan: B.diasVentana - dias, previsto, cobrados, pendientes, recibosCobrados: recC, recibosPendientes: recP, entradas: mv.ent[k], movimientos: mv.det[k], extraordinarios: mv.extra[k], nomina };
+    // lo mínimo que debería haber hoy en la cuenta para ir en plan
+    out.minimo = r2(p.inicio - cobrados + mv.ent[k] + nomina - previsto);
+    if (saldo == null) return out;
+    const gastado = r2(p.inicio - cobrados + mv.ent[k] + nomina - saldo);
+    const dif = r2(previsto - gastado); // + vais por debajo del gasto previsto; − por encima
+    out.saldo = r2(saldo);
+    out.gastado = gastado;
+    out.dif = dif;
+    out.estado = dif < -p.margen ? "encima" : dif > p.margen ? "debajo" : "plan";
+    out.quedan = r2(p.ventana - gastado);
+    out.porDia = out.diasRestan > 0 ? r2(Math.max(0, out.quedan) / out.diasRestan) : null;
+    // pronóstico como en la factura de la luz: al ritmo de hoy, cómo acabaría el ciclo
+    out.pronostico = dias >= 3 ? r2(p.ventana - (gastado / dias) * B.diasVentana) : null;
+    // dinero de verdad en la cuenta (con lo que se arrastra) tras los recibos que faltan
+    out.trasRecibos = r2(saldo - nomina - pendientes);
+    out.descubierto = out.trasRecibos < 0;
+    return out;
+  }
+  /** Evalúa una medición «¿Cómo voy?» en su fecha */
+  function evaluarControl(d, ctrl) {
+    const B = baseCiclo(d, ctrl.fecha);
+    if (B.sinDatos || B.cambio) return Object.assign({ control: ctrl }, B);
+    const cuentas = {};
+    OPERATIVOS.forEach((k) => { if (ctrl.cuentas[k] != null) cuentas[k] = evaluarCuenta(d, B, k, ctrl.fecha, ctrl.cuentas[k], ctrl); });
+    return Object.assign({ control: ctrl, cuentas }, B);
+  }
+  /**
+   * El ciclo de gasto de hoy: para cada cuenta del día a día, el presupuesto, lo mínimo que debería haber hoy
+   * y, si hay una medición de este ciclo, cómo iba en su última medición.
+   */
+  function cicloGasto(d, hoy) {
+    hoy = hoy || hoyRef();
+    const B = baseCiclo(d, hoy);
+    if (B.sinDatos || B.cambio) return B;
+    const ctrls = (d.controles || []).filter((c) => c.fecha > B.inicio && c.fecha <= hoy && c.fecha <= B.finMes).sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn));
+    B.controles = ctrls;
+    B.hoy = hoy;
+    B.dias = Math.min(B.diasVentana, diasEntre(B.inicio, hoy));
+    B.cuentas = {};
+    OPERATIVOS.forEach((k) => {
+      const c = ctrls.filter((x) => x.cuentas[k] != null).slice(-1)[0];
+      B.cuentas[k] = { hoy: evaluarCuenta(d, B, k, hoy, null, c && c.fecha === hoy ? c : null), med: c ? evaluarCuenta(d, B, k, c.fecha, c.cuentas[k], c) : null, serie: ctrls.filter((x) => x.cuentas[k] != null).map((x) => evaluarCuenta(d, B, k, x.fecha, x.cuentas[k], x)) };
+    });
+    const sum = (f) => r2(OPERATIVOS.reduce((a, k) => a + f(k), 0));
+    B.total = { presupuesto: sum((k) => B.presupuesto[k].ventana), minimo: sum((k) => B.cuentas[k].hoy.minimo) };
+    const conMed = OPERATIVOS.filter((k) => B.cuentas[k].med);
+    if (conMed.length === 3) {
+      B.total.gastado = sum((k) => B.cuentas[k].med.gastado);
+      B.total.previsto = sum((k) => B.cuentas[k].med.previsto);
+      B.total.quedan = r2(B.total.presupuesto - B.total.gastado);
+      B.total.dif = r2(B.total.previsto - B.total.gastado);
+    }
+    return B;
+  }
   function serieSobrante(d) {
     const est = d.estados.filter((e) => e.tipo !== "plan" && !e.proyectado);
     const out = [];
@@ -2245,6 +2464,7 @@
     const anioHoy = hoy.slice(0, 4);
     A.ahorroAnio = sumaAhorro(ahReal.filter((m) => m.mes.slice(0, 4) === anioHoy));
     A.ahorroAnio.anio = anioHoy;
+    A.gastoCiclo = cicloGasto(d, hoy);
     A.avisos = construirAvisos(d, A);
     return A;
   }
@@ -2475,12 +2695,7 @@
       lineas: noMens.map((x) => ({ t: `${x.concepto} · día ${x.dia} · ${nombreOperativa(x.cuenta, P)}`, v: `${x.importeTipo === "aproximado" ? "≈ " : ""}${eur2(x.importe)}` })),
       ruta: "este-mes",
     });
-    // 10. domiciliaciones vs Anexo (equivalente mensual)
-    const eqv = equivalenteMensual(d);
-    const domA = eqv.personalA;
-    const domB = eqv.personalB;
-    if (d.domiciliaciones.length && (Math.round(domA) !== Math.round(P.gastoFamiliar.domiciliadoMiembroA || 0) || Math.round(domB) !== Math.round(P.gastoFamiliar.domiciliadoMiembroB || 0)))
-      out.push({ nivel: "info", titulo: "Domiciliaciones y Anexo no coinciden", texto: `Recibos en cuentas personales (media al mes): ${A.nombres.A} ${eur(domA)} y ${A.nombres.B} ${eur(domB)}. El Anexo dice ${eur(P.gastoFamiliar.domiciliadoMiembroA || 0)} y ${eur(P.gastoFamiliar.domiciliadoMiembroB || 0)}.`, ruta: "configuracion" });
+    // 10. (quitado el 28 nov 2026: los recibos de casa de cada uno ya salen de la lista, no del Anexo)
     // 11. cuentas de los niños: si sube lo que se les transfiere y el gasto familiar del Anexo no
     const kids = avisoNinosGasto(d, A);
     if (kids) out.push(kids);
@@ -2711,6 +2926,18 @@
       if (A.cambioFase) L.push(`- Próximo cambio de fase: a ${nombreFase(A.cambioFase.fase)} en ${A.cambioFase.mes}.`);
       L.push("");
     });
+    seccion("Para gastar este ciclo («¿Cómo voy?», control del gasto a mitad de mes)", () => {
+      const G = A.gastoCiclo;
+      if (!G || G.sinDatos) { L.push("Sin datos: hace falta una foto de saldos.", ""); return; }
+      if (G.cambio) { L.push("Hoy es del día 1 al 4: se mezclan la nómina nueva y las órdenes, no se mide. El control vuelve tras la foto del día 5.", ""); return; }
+      L.push(`Ciclo del ${G.inicio} al ${G.fin} (día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. «Gastado» no incluye recibos, transferencias, ingresos extra ni lo arrastrado; sí los gastos extraordinarios pagados desde la Común. «Mínimo hoy» = lo que debería haber hoy en la cuenta para ir en plan. Margen: ${MARGEN_CONTROL.pct} % o ${MARGEN_CONTROL.min} €.`, "");
+      const nomK = { comun: "Común", personalA: N.A, personalB: N.B };
+      const EST = { encima: "se pasa", plan: "en plan", debajo: "va bien" };
+      tabla(["Cuenta", "Para gastar en el ciclo", "Mínimo hoy", "Última medición", "Había", "Gastado", "Previsto a esa fecha", "Estado", "Quedan", "Al día hasta el 5", "Al ritmo de ahora, el día 5", "Tras los recibos que faltan (con lo arrastrado)"],
+        OPERATIVOS.map((k) => { const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.ventana), e(c.hoy.minimo), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.previsto) : "—", m ? EST[m.estado] : "—", m ? e(m.quedan) : "—", m && m.porDia != null ? e(m.porDia) : "—", m && m.pronostico != null ? e(m.pronostico) : "—", m ? e(m.trasRecibos) : "—"]; }));
+      OPERATIVOS.forEach((k) => L.push(`- De dónde sale lo de ${nomK[k]}: ${G.presupuesto[k].lineas.map((l) => `${l.t} ${e(l.v)}`).join("; ") || "nada"}.`));
+      L.push("");
+    });
     seccion("Plan vigente (Anexo I de hoy)", () => {
       const P = A.params;
       L.push(`- Nóminas: ${N.A} ${e(P.ingresos.miembroA)}, ${N.B} ${e(P.ingresos.miembroB)} (total ${e(A.ingresos)}).`);
@@ -2810,7 +3037,7 @@
     DESTINOS_COMUN, ordenesDesdeComun, destinosDe, MIEMBROS_ORDEN, mapaComun, repartoInterno, convertirOrdenesGuardadas,
     TIPOS_TRANSF, tipoTransferencia, normTransferencia, transfValida, transferenciasEntre, nombreCuentaT, esOper, esFondo, esNino,
     normNino, aportacionNinoEn, ninosMes, aportadoNino, valorNino, escenarioNino, horquillaNino, resumenNinos, serieAhorro, sumaAhorro,
-    resumenAsistente,
+    resumenAsistente, normControl, domiciliadoCasa, cicloGasto, evaluarControl, baseCiclo, MARGEN_CONTROL, diasEntre,
   };
   root.SFFCore = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

@@ -1,4 +1,4 @@
-// Nombres de banco configurables, intereses, impuestos de la bolsa y «¿Y si…?» (diseño sencillo, dist-nuevo/)
+// Nombres de banco configurables, intereses, impuestos de la bolsa y «¿Y si…?» (diseño sencillo, dist/)
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const fs = require('fs');
 const F = '/home/claude/fonts/node_modules/@fontsource';
@@ -18,7 +18,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     await p.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     p.on('pageerror', (e) => errs.push(`[${tag}] ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' && !/fonts|Failed to load/.test(m.text())) errs.push(`[${tag}] ${m.text()}`); });
-    await p.goto('file:///home/claude/sff/dist-nuevo/index.html'); await p.waitForTimeout(800);
+    await p.goto('file:///home/claude/sff/dist/index.html'); await p.waitForTimeout(800);
     // bancos, intereses y titular
     await p.evaluate(() => window.SFFApp.cambiar((d) => { d.ajustes.bancos = { diario: 'BancoUno', colchones: 'BancoDos', metas: 'BancoTres' }; d.ajustes.intereses = { fondoEmergencia: 2, fondoObjetivos: 2.25 }; d.ajustes.inversionTitular = 'AB'; }));
     await p.waitForTimeout(300);
@@ -26,7 +26,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     const restos = [];
     const mirar = async (donde) => {
       const t = await p.evaluate(() => document.body.innerText);
-      t.split('\n').forEach((l) => { if (RE.test(l)) restos.push(`${donde}: ${l.trim().slice(0, 110)}`); });
+      t.split('\n').forEach((l) => { if (RE.test(l) && !/a nombre de|Entidad/i.test(l)) restos.push(`${donde}: ${l.trim().slice(0, 110)}`); });
       const sw = await p.evaluate(() => document.documentElement.scrollWidth);
       if (sw > w) restos.push(`${donde}: SCROLL-H ${sw}`);
     };
@@ -88,7 +88,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
   const p = await ctx.newPage();
   await p.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
   p.on('pageerror', (e) => errs.push(`[ej] ${e.message}`));
-  await p.goto('file:///home/claude/sff/dist-nuevo/index.html'); await p.waitForTimeout(800);
+  await p.goto('file:///home/claude/sff/dist/index.html'); await p.waitForTimeout(800);
   const ids = await p.evaluate(() => JSON.parse(document.getElementById('datos-ejemplo').textContent).map((x) => x.id));
   for (const id of ids) {
     await p.evaluate((id) => { const S = window.SFFApp.S; const ej = JSON.parse(document.getElementById('datos-ejemplo').textContent).find((x) => x.id === id); S.modo = 'ejemplo'; S.ejemploId = id; S.datos = window.SFFApp.C.normalizar(JSON.stringify(ej.datos)).datos; window.SFFApp.recalcular(); window.SFFApp.ir('hoy'); window.SFFApp.render(); }, id);

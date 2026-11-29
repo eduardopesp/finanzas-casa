@@ -13,7 +13,7 @@ const svg = (fondo) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 102
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   const p = await b.newPage({ viewport: { width: 1024, height: 1024 } });
-  for (const [n, f] of [['original', ['#141a22', '#0b0e13']], ['sencillo', ['#12352d', '#0a1d19']]]) {
+  for (const [n, f] of [['sencillo', ['#12352d', '#0a1d19']]]) {
     await p.setContent(`<html><body style="margin:0">${svg(f)}</body></html>`);
     await p.screenshot({ path: `icono-${n}-1024.png`, clip: { x: 0, y: 0, width: 1024, height: 1024 } });
   }

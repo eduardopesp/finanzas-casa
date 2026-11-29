@@ -4,41 +4,39 @@ App web de finanzas familiares de Edu y María. Está escrita en JavaScript sin 
 
 ## Dónde vive
 
-**Dos versiones conviven mientras Edu prueba la sencilla.** Mismo código (`src/`), mismos datos y mismo formato de archivo; cambia el build.
+**Una sola versión: el diseño sencillo** (Hoy · Mi mes · Apuntar · Ahorros · Ajustes). La versión original se quitó del proyecto el 29 nov 2026 (pedido por Edu): código, carpetas `docs/` y `netlify/` antiguas, icono y pruebas propias. Las pantallas de detalle de siempre (Resumen, Configuración, Datos, Cierre…) siguen: el diseño sencillo las usa por debajo.
 
 | Qué | Nombre del artifact | Slug | Build | Netlify |
 |---|---|---|---|---|
-| **App original** (la de siempre) | «Sistema Financiero Familiar» | `1a4a4bd9-49b6-49bd-a145-e1ade7fa30ad` | `node build.js` → `dist/` | `node build.js netlify` → `netlify/` (ssf-familia.netlify.app, caché `sff-v4-25`) |
-| **App diseño sencillo (producción)** | «Sistema Financiero Familiar · diseño sencillo» | `7eb5a9e6-208d-49f4-97d0-2ceb7e155d9d` | `node build.js nuevo` → `dist-nuevo/` | **GitHub → Netlify automático** (`netlify.toml` de la raíz: `node build.js netlify nuevo` → `netlify-nuevo/`, funciones en `funciones/`; caché `sff-sencillo-9`, icono «Finanzas+»). Ver `PUBLICAR.md`. |
+| **La app (producción)** | «Sistema Financiero Familiar · diseño sencillo» | `7eb5a9e6-208d-49f4-97d0-2ceb7e155d9d` | `node build.js` → `dist/` (con `data/real.json`) | **GitHub → Netlify automático** (`netlify.toml`: `node build.js netlify` → `netlify/`, funciones en `funciones/`; caché en `netlify/sw.js`; icono «Finanzas+»). Ver `PUBLICAR.md`. |
 | Propuesta visual (lienzo, no es la app) | «Propuesta de rediseño simplificado · Sistema Financiero Familiar» | `38e0d612-836a-4830-8cc0-62135b4dc090` | — | — |
-| Manual de usuario (documento, versión original) | «Manual de usuario · Sistema Financiero Familiar» | `2fb2783f-d144-4e10-9486-dbe930a033ff` | — | — |
 
-Guía del asistente: `docs/` para la original y `docs-nuevo/` para la sencilla (el build elige). Si se cambia una pantalla, hay que actualizar la guía de esa versión.
-Publicar: cada artifact con su `index.html` (`dist/` o `dist-nuevo/`), con `list_files`/`get_artifact` para la versión. Los dos tienen la capacidad `downloads`.
+Restos de la original **fuera del proyecto** (no se tocan desde aquí; borrarlos o no lo decide Edu): el artifact «Sistema Financiero Familiar» (`1a4a4bd9-49b6-49bd-a145-e1ade7fa30ad`, con datos reales antiguos), el «Manual de usuario» (`2fb2783f-d144-4e10-9486-dbe930a033ff`, de la versión original) y el sitio de Netlify ssf-familia.netlify.app.
 
-- **Artifact privado (con los datos reales):** slug `1a4a4bd9-49b6-49bd-a145-e1ade7fa30ad`, título «Sistema Financiero Familiar».
-- **Netlify (PWA, sin datos reales):** la original (ssf-familia.netlify.app) se sube a mano con el zip de `netlify/`; el diseño sencillo se publica solo desde GitHub (`eduardopesp/finanzas-casa`, rama `main`).
-- **Los datos de verdad** están en un archivo `.json` en el iCloud de Edu (por ejemplo `Edu-y-Maria.json`). La app lo abre y lo descarga con el mismo nombre. **Desde el 28 nov 2026, en el diseño sencillo hay además guardado automático cifrado** (ver abajo): con él, el archivo de iCloud queda como copia de seguridad mensual. Sin activarlo, todo sigue con el archivo.
+Guía del asistente: `docs/` (la incrusta el build). Si se cambia una pantalla, hay que actualizarla.
+Publicar en el artifact: `list_files` del slug para la versión y `publish_files` con `dist/index.html` como `index.html`. Tiene la capacidad `downloads`.
+
+- **Netlify (PWA, sin datos reales):** se publica solo desde GitHub (`eduardopesp/finanzas-casa`, rama `main`).
+- **Los datos de verdad** están en un archivo `.json` en el iCloud de Edu (por ejemplo `Edu-y-Maria.json`). La app lo abre y lo descarga con el mismo nombre. Desde el 28 nov 2026 hay además guardado automático cifrado (ver abajo): con él, el archivo de iCloud queda como copia de seguridad mensual.
 
 ## Estructura
 
 | Archivo | Qué es |
 |---|---|
 | `src/engine.js` | Motor de reglas (`window.SFFEngine`): fases, aportaciones, dinero personal, excedentes. **No se toca nunca.** |
-| `src/core.js` | Lógica (`window.SFFCore`): normalizar o serializar el JSON, proyecciones, lo esperado al registrar, lo que sobra, plan frente a real, metas, protección de metas frente a la bolsa, horquilla de inversión (simulación de Monte Carlo), avisos… |
-| `src/app.js` | Interfaz (`window.SFFApp`): vistas (Resumen, Este mes, Registrar, Extraordinarios, Metas, Niños, Patrimonio, Ahorro, Configuración, Datos, Cierre), hojas, gráficas en SVG, filtros, cierre de mes, deshacer. |
+| `src/core.js` | Lógica (`window.SFFCore`): normalizar o serializar el JSON, proyecciones, lo esperado al registrar, lo que sobra, plan frente a real, metas, protección, horquilla de inversión, control del gasto del ciclo, avisos, resumen para el asistente. |
+| `src/app.js` | Interfaz (`window.SFFApp`): Hoy, Mi mes, Apuntar, Ahorros, Ajustes y las pantallas de detalle (Resumen, Este mes, Registrar, Extraordinarios, Metas, Niños, Patrimonio, Ahorro, Configuración, Datos, Cierre, Asistente, ¿Y si…?), hojas, gráficas, avisos en el móvil, guardado cifrado, bloqueo. |
 | `src/styles.css` | Estilos. Los ajustes de ordenador van en `@media (min-width: 980px)`. |
-| `build.js` | `node build.js` crea `dist/index.html` (con `data/real.json`). `node build.js netlify` crea `netlify/index.html` (con `datos-iniciales` = null). |
-| `data/real.json` | Copia de los datos reales que se incrusta en el artifact. |
-| `data/ejemplo.json` | Ejemplo de Marta y Sergio (lo genera `gen_ejemplo.js`). |
-| `data/ejemplos.json` | Las 6 familias de ejemplo (lo genera `gen_ejemplos.js`, que incluye `ejemplo.json`). |
-| `docs/*.md` | Guía de la app para el asistente (índice, conceptos, mes, pantallas, recetas, preguntas, JSON). `build.js` la incrusta como `guia-app` (JSON con un elemento por archivo). **Si cambia la app, hay que actualizar la guía.** |
-| `netlify/` | `sw.js` (con la constante `CACHE`, ahora `sff-v4-25`), manifest, iconos y `netlify.toml` (versión original). |
-| `netlify-nuevo/` | `sw.js` del diseño sencillo (`CACHE` = `sff-sencillo-9`, eventos `push`), manifest e iconos. |
-| `funciones/`, `lib-avisos/` | Servidor de avisos (`avisos.mjs`, `avisos-hora.mjs`, `logica.mjs`) y del guardado automático cifrado (`datos.mjs` en las dos carpetas) en Netlify. |
-| `vendor/` | Librerías de terceros que van dentro del diseño sencillo: `qrcode.min.js` (MIT) y `jsqr.min.js` (Apache 2.0). Ver `vendor/LICENCIAS.md`. |
-| `test_asistente.js` | Prueba del asistente simulando la API de Gemini (`node test_asistente.js` usa netlify/, `node test_asistente.js dist` usa los datos reales). |
-| `test_*.js` | Pruebas con Playwright y Chrome (`test_ninos_trf.js, test_ordenes_comun.js`: niños, transferencias, ahorro, filtros y nombre del archivo). |
+| `build.js` | `node build.js` → `dist/index.html` (con `data/real.json`, para el artifact). `node build.js netlify` → `netlify/index.html` (`datos-iniciales` = null). |
+| `data/real.json` | Copia de los datos reales que se incrusta en el artifact (no va en el zip ni en GitHub). |
+| `data/ejemplo.json`, `data/ejemplos.json` | Ejemplos (los generan `gen_ejemplo.js` y `gen_ejemplos.js`). |
+| `docs/*.md` | Guía de la app para el asistente. **Si cambia la app, hay que actualizarla.** |
+| `netlify/` | `sw.js` (`CACHE`, ahora `sff-sencillo-12`; eventos `push`), manifest e iconos. |
+| `funciones/`, `lib-avisos/` | Servidor de avisos y del guardado automático cifrado en Netlify. |
+| `videos/` | Vídeos explicativos. **Antes de hacer uno, leer `videos/CATALOGO.md` y `videos/LEEME.md`.** |
+| `vendor/` | `qrcode.min.js` (MIT) y `jsqr.min.js` (Apache 2.0). Ver `vendor/LICENCIAS.md`. |
+| `iconos/` | Icono «Finanzas+» (`icono.js` genera el PNG de 1024 px). |
+| `test_*.js` | Pruebas con Playwright y Chrome, todas contra `dist/` o `netlify/`. |
 
 ## Reglas que hay que respetar
 
@@ -47,21 +45,23 @@ Publicar: cada artifact con su `index.html` (`dist/` o `dist-nuevo/`), con `list
 3. **Nunca se inventan datos en el JSON real.** Los datos reales solo van en el artifact; el build de Netlify no lleva datos.
 4. **Los cambios para ordenador no pueden alterar cómo se ve el móvil.**
 5. **Las respuestas y textos, siempre en español,** con lenguaje llano y sin anglicismos.
-6. **El asistente tiene que saber siempre todo lo nuevo (pedido por Edu, 28 nov 2026).** Cada cambio de la app no está terminado hasta que el asistente lo tiene en cuenta: (a) la guía de las dos versiones (`docs/` y `docs-nuevo/`: conceptos, pantallas, cómo se hace, preguntas y JSON); (b) si hay cálculos o datos nuevos, una línea en `C.resumenAsistente` (core.js) con las cifras, para que no tenga que calcularlas él; (c) si cambia cómo se llama algo para la familia, en `iaSistema` (app.js). Comprobarlo con `node test_asistente.js netlify-nuevo` y leyendo el resumen de un ejemplo.
+6. **El asistente tiene que saber siempre todo lo nuevo (pedido por Edu, 28 nov 2026).** Cada cambio de la app no está terminado hasta que el asistente lo tiene en cuenta: (a) la guía (`docs/`: conceptos, pantallas, cómo se hace, preguntas y JSON); (b) si hay cálculos o datos nuevos, una línea en `C.resumenAsistente` (core.js) con las cifras, para que no tenga que calcularlas él; (c) si cambia cómo se llama algo para la familia, en `iaSistema` (app.js). Comprobarlo con `node test_asistente.js netlify-nuevo` y leyendo el resumen de un ejemplo.
+7. **Flujo de cada cambio (pedido por Edu, 28 nov 2026).** (a) Todo cambio se aplica primero en el artifact de la app (`7eb5a9e6-…`) y se le dice que lo pruebe. (b) El zip para GitHub se hace SOLO cuando Edu lo ha validado (o lo pide), no tras cada cambio. (c) Antes de dar un cambio por terminado, actualizar siempre lo del asistente (regla 6: guía `docs/`, `resumenAsistente`, `iaSistema`/instrucciones) y reconstruir las dos salidas (`node build.js` y `node build.js netlify`), porque algunos tests usan `netlify/`.
 
 ## Cómo se trabaja
 
-1. Cambiar `src/*` (y, si hace falta, `gen_ejemplos.js` y luego `node gen_ejemplos.js q` para regenerar los ejemplos).
+1. Cambiar `src/*` (y, si hace falta, `gen_ejemplos.js` y luego `node gen_ejemplos.js q`).
 2. `node build.js && node build.js netlify`.
-3. Probar: `node test_asistente.js`, `node test_metas.js`, `node test_browser.js`, `node test_proteccion.js`, `node test_cierre.js`, `node test_cierre2.js`, `node test_registro.js`, `node test_ingreso_registro.js`, `node test_extra_registro.js`, `node test_filtro_mes.js`, `node test_ninos_trf.js`, `node test_ordenes_comun.js` y `node test_core.js`. Diseño sencillo: `node test_nuevo.js`, `node test_nuevo_foto.js`, `node test_nuevo_bloqueo.js`, `node test_avisos_app.js`, `node test_avisos_servidor.mjs`, `node test_bancos_ysi.js`, `node test_datos_servidor.mjs`, `node test_sync_app.js` y `node test_asistente.js netlify-nuevo`.
-   - Fallos que ya estaban antes del 27 nov (noche), no son de los cambios: `test_ordenes_comun.js` (3 fallos: espera que el ejemplo tenga órdenes directas, pero desde el 27 nov todos van por la Común) y `test_browser.js` (se cae en un `fill`). `test_asistente.js` saca dos errores 400 a propósito (clave mala).
-   - `data/real.json` no va en el zip ni en GitHub: para publicar el artifact se saca del `datos-iniciales` del artifact publicado (`read_file` con `paths`).
-   - Usan Playwright en `/opt/npm-tools/node_modules/playwright`, Chrome en `/usr/bin/google-chrome` y las fuentes de `/home/claude/fonts/node_modules/@fontsource`, con la ruta de trabajo `/home/claude/sff`. Si el entorno es otro, hay que ajustar esas rutas o instalar lo necesario.
-   - Algunas pruebas fijan la fecha (`page.clock.setFixedTime`) en noviembre o diciembre de 2026.
+3. Probar: `node test_core.js`, `node test_comovoy.js`, `node test_nuevo.js`, `node test_nuevo_foto.js`, `node test_hoy_scroll.js`, `node test_ajustes_ia.js`, `node test_bancos_ysi.js`, `node test_sync_app.js`, `node test_nuevo_bloqueo.js`, `node test_avisos_app.js`, `node test_avisos_servidor.mjs`, `node test_datos_servidor.mjs`, `node test_asistente.js` (los dos errores 400 son a propósito), `node test_metas.js`, `node test_cierre.js`, `node test_cierre2.js`, `node test_registro.js`, `node test_extra_registro.js`, `node test_ingreso_registro.js`, `node test_filtro_mes.js`, `node test_proteccion.js`, `node test_ninos_trf.js` (necesita la versión anterior de `src/` en `/home/claude/viejo/src/`).
+   - `test_ordenes_comun.js` está desfasada (parte de órdenes directas y de la orden única a Trade Republic): hay que rehacerla. `test_browser.js` (de la original) se borró.
+   - Las de `test_metas.js` y las que la reutilizan entran con la bienvenida vista y la vista completa.
+   - Usan Playwright en `/opt/npm-tools/node_modules/playwright`, Chrome en `/usr/bin/google-chrome`, las fuentes de `/home/claude/fonts/node_modules/@fontsource` (`npm i @fontsource/manrope @fontsource/newsreader`) y la ruta `/home/claude/sff` (enlace a la carpeta del proyecto).
 4. Revisar con capturas a 390 px (móvil) y a 1440 px (ordenador).
-4b. **Asistente al día** (regla 6): guía de las dos versiones, `resumenAsistente` y, si hace falta, `iaSistema`.
-5. **Publicar en el artifact:** `list_files` del slug para obtener la versión, y después `publish_files` con `dist/index.html` como `index.html` y esa versión como `base_version`.
-6. **Diseño sencillo:** subir `CACHE` en `netlify-nuevo/sw.js` y hacer commit; Edu hace `git push` y Netlify publica solo. **Zip de Netlify (solo la original):** subir `CACHE` en `netlify/sw.js` (ahora `sff-v4-25` → `sff-v4-26`…), comprobar que `netlify/index.html` lleva `"datos-iniciales">null`, crear el zip con el contenido de `netlify/` (sin la carpeta) y enviarlo.
+4b. **Asistente al día** (regla 6): `docs/`, `resumenAsistente` y, si hace falta, `iaSistema`.
+5. **Publicar en el artifact** (`publish_files` con `dist/index.html`).
+6. **Zip para GitHub** (solo cuando Edu lo valida): subir `CACHE` en `netlify/sw.js`, zip de la carpeta sin `data/real.json`, `dist/`, `netlify/index.html`, `node_modules/` ni `shots/`. Edu hace `git push` y Netlify publica solo.
+
+> Lo que sigue es el histórico: donde dice `docs-nuevo/`, `netlify-nuevo/`, `dist-nuevo/` o «la original», hoy es `docs/`, `netlify/`, `dist/` y ya no existe la original.
 
 ## Conceptos clave (para no perderse)
 
@@ -142,7 +142,7 @@ Publicar: cada artifact con su `index.html` (`dist/` o `dist-nuevo/`), con `list
 
 ## Hecho el 27 nov 2026 (noche): bancos, intereses, impuestos y «¿Y si…?»
 
-Publicado en el artifact del diseño sencillo (versión `1795822701-00ef`, 28 nov; con el guardado automático, `1795825323-234a`). **Falta:** que Edu lo pruebe y haga `git push` (la caché ya está en `sff-sencillo-9`); la original no se ha publicado (tiene el mismo código: Configuración y Metas también lo llevan).
+Publicado en el artifact del diseño sencillo (versión `1795822701-00ef`, 28 nov; con el guardado automático, `1795825323-234a`). **Falta:** que Edu lo pruebe y haga `git push` (la caché ya está en `sff-sencillo-11`); la original no se ha publicado (tiene el mismo código: Configuración y Metas también lo llevan).
 
 - **Nombres de banco** (`ajustes.bancos` = {diario, colchones, metas}; si falta, Santander, Revolut y Trade Republic). Uno por banco, no por cuenta (decidido con Edu): no cambia órdenes ni datos. En `core.js`, `BN.d`, `BN.c` y `BN.m` (getters sobre `bancosCtx`), `bancosDe`, `fijarBancos` (lo llaman `analizar` y `render`). Todos los textos de `core.js` y `app.js` se pasaron a `${BN.x}` con un script de acorn (`/home/claude/scripts/bancos.js`); se dejaron fijas las comparaciones con textos antiguos de `o.hacia` (compatibilidad). Las constantes de nivel superior pasaron a getters (`DESTINOS`, `DESTINOS_COMUN`, ayuda de `desvio`) o a funciones (`QUE_()`, `BV_()`). Las cuentas de niños sin entidad siguen con «Trade Republic» por defecto (es su dato). El asistente recibe una línea con la equivalencia (la guía sigue con los nombres de siempre).
 - **Intereses** (`ajustes.intereses` = % bruto al año en `fondoPersonalMiembroA/B`, `fondoEmergencia`, `fondoObjetivos`). `proyectarMeses` suma cada mes el interés neto del 19 % (`tasasInteres`) sobre el saldo al empezar el ciclo (`p.intereses`, `p.interesesTotal`). Así entra en la previsión, las metas y lo esperado del día 5. No cuenta como ahorro. `A.intereses`, `A.interesesMes`.
@@ -190,6 +190,23 @@ Hechas la 1 (guardado automático, 28 nov), la 2, la 3 y la 4 (ver arriba). Qued
 5. **Foto de saldos desde capturas, leída en el móvil:** elegir las capturas de las apps del banco y leer los importes con OCR dentro del navegador (Tesseract.js alojado en el propio sitio, sin enviar nada fuera). Para cada cuenta se propone el importe que más se acerca a lo esperado; Edu solo confirma.
 6. **Domiciliaciones desde los movimientos del banco:** importar el Excel de movimientos de Santander (si la banca lo da) en el navegador y proponer cambios: recibos que han subido, recibos nuevos y los que ya no pasan.
 
+## Vídeos explicativos (pedido por Edu, 28 nov 2026)
+Edu hará más vídeos explicando funciones de la app, sobre todo para María; todo queda en casa y no se publica nada, así que **no hay que mirar permisos comerciales** de voces, iconos o fuentes. Le gustó mucho el formato del primer vídeo, y hay que repetirlo siempre igual: vertical 1080×1920, escenas dibujadas (sin capturas de la app), voz masculina de España pausada y de radio, subtítulos grandes, música suave y eslogan al final. Todo está en `videos/`: `LEEME.md` (formato y pasos), `guion.py` (texto), `anim.html` (escenas), `voz.py`, `film.py`, `musica.py` y `hacer_video.sh`. Reglas: contar solo lo que ya existe (mirar `docs-nuevo/`), usar siempre la familia de ejemplo Marta y Sergio con cifras inventadas, mirar los fotogramas antes de renderizar y renderizar una sola vez. Primer vídeo hecho (28 nov): presentación completa de 2:51 con configuración, Anexo, huchas, recibos, transferencias, flujo del mes, foto del día 5, control de gasto, botón +, proyección, asistente y avisos.
+
+## Hecho el 28 nov 2026 (tarde): «¿Cómo voy?» y «Para gastar este ciclo»
+
+Idea de Edu: anotar cualquier día el saldo de una cuenta de Santander y saber si se gasta de más según el día, sin contar lo que se arrastra. Decidido con Edu: reparto igual cada día con margen (max(25 €, 5 %)); **los gastos extraordinarios pagados desde la Común sí restan** del ciclo; **sin avisos push**. Publicado en el artifact sencillo (versión `1795893417-daf7`); falta que Edu lo pruebe (regla 7) antes del zip/push.
+- **Datos**: colección opcional `controles` [{id, fecha, cuentas {comun?, personalA?, personalB?}, nomina {A?, B?: true}, noCobrados [idRecibo], nota, guardadoEn}] (en `COLECCIONES`, `AV_COLS`, `vistaEnFecha`, `ordenar`). No es una foto de saldos: no toca excedentes, esperado, sobrante ni plan frente a real. La versión anterior la conserva en `extra`.
+- **Cálculo** (`core.js`): `baseCiclo(d, fecha)` (ciclo de la foto del día 5 al día 5; del 1 al 4 `cambio`; sin foto del ciclo, `esperadoEn` del día 5 con `estimado`; presupuesto por cuenta con `lineas`: Común = gasto familiar − domiciliados personales − niños − media de recibos de la Común; cada uno = dinero personal + domiciliados de familia − media de recibos de su cuenta + diferencia de nómina real + parte de la paga que se queda; `ventana` prorratea si la foto es posterior al 5; punto de partida = foto − excedente − pendiente de mover; recibos del ciclo), `evaluarCuenta` (gastado = partida − recibos cobrados + ingresos extra y transferencias + nómina nueva marcada − saldo; previsto lineal; estado; quedan; al día; pronóstico desde el día 3; `trasRecibos` con los recibos hasta el día de órdenes (Común) o el día 1 (personales)), `evaluarControl`, `cicloGasto(d, hoy)` → `A.gastoCiclo` (última medición por cuenta, `serie`, mínimo de hoy, totales).
+- **Interfaz** (`app.js`, bloque «CONTROL DEL GASTO», prefijo `cg`): tarjeta `cardCiclo` en Hoy (tras «Lo que toca ahora») y en el Resumen de la original; hoja `abrirComoVoy` (+ Apuntar → «¿Cómo voy de gasto?»; resultado en vivo; recibos de los 2 últimos días desmarcables; del 25, «¿Ha entrado ya la nómina?»); detalle `abrirCiclo(k)` con gráfica SVG (`svgCiclo`), desglose, recibos, movimientos e historial (editar/borrar). «¿Qué es esto?» `ciclo` (`CG_QUE()`). Estilos `.cg-*` y `.chk`.
+- **Asistente**: sección «Para gastar este ciclo» en `resumenAsistente`; guías `docs/` y `docs-nuevo/` (conceptos, pantallas, cómo se hace, preguntas, JSON).
+- Prueba: `node test_comovoy.js dist-nuevo` (y `dist`).
+- **Corregido (28 nov, noche, tras probarlo Edu):** el presupuesto usaba las reglas del inicio del ciclo (salía 202 € de recibos de casa en la cuenta de Edu, ya corregido a 152 € el 22 nov): ahora usa las vigentes el día de la medición. Una medición por día: «¿Cómo voy?» abre la de hoy para corregirla (`abrirComoVoyHoy`, botón «Corregir lo de hoy»); pista con lo último apuntado (`cgUltimo`). Tarjeta más clara: estado junto al nombre, en grande «te quedan hasta el 5», frase «llevas X € más/menos de lo que tocaba… Para no pasarte: Y € al día», leyenda de la barra y una sola nota para las cuentas sin medir.
+- **Recibos de casa de cada uno, fuera del Anexo (pedido por Edu, 28 nov noche):** `gastoFamiliar.domiciliadoMiembroA/B` ya no se escriben: `paramsEnFecha` los calcula con `domiciliadoCasa(d, ym)` (media al mes de los recibos activos de cada cuenta personal sin `personal: true`) si hay lista de recibos; sin lista, el valor guardado. Campo nuevo opcional en domiciliaciones `personal` (botones «De casa / Solo de esta persona» en el formulario, solo en cuentas personales). Quitados los campos del Anexo (queda una nota con lo calculado), el aviso 10 «Domiciliaciones y Anexo no coinciden» y el aviso de Configuración. Con los datos reales las órdenes no cambian (152 € = lista). La versión anterior de la app sigue leyendo el valor del Anexo (puede quedar desfasado). Guías al día.
+- `test_ajustes_ia.js` falla en «la orden vieja para quitar» con los datos reales del 28 nov (noche): Edu ya borró la orden única antigua (`ord_c_C_tradeRepublic`), así que es correcto que no salga. Con los datos anteriores pasa. Hay que adaptarla para que no dependa de los datos reales.
+- **Límite de las cuentas personales (pedido por Edu, 29 nov):** `excedentesDe` suma al límite del Anexo los recibos de casa de esa cuenta (`domiciliadoMiembroX`, ya calculado con la lista): 500 € + 100 € de recibos = 600 €. Filas con `limite`, `limiteBase` y `limiteRecibos`; el total se recalcula fuera del motor (que no se toca). También en `vistaFutura`. Nota en el Anexo y guías.
+- Posibles mejoras: aprender el ritmo real de gasto de cada familia con las mediciones; enseñar el resultado del ciclo anterior los días 1–4.
+
 ## Ideas pendientes (no hechas)
 
 - **Mejoras de la rutina del mes (ideas del 27 nov 2026, sin hacer; pensadas para el diseño sencillo).** Se decidió mantener **una sola foto de saldos el día 5** (no dos mediciones: el día 5 ya está todo en su sitio, «lo que sobra» se mide de día 5 a día 5 y es menos trabajo). Mejoras propuestas:
@@ -225,8 +242,35 @@ Hechas la 1 (guardado automático, 28 nov), la 2, la 3 y la 4 (ver arriba). Qued
 - «Guardar cambios»: «Descartar» de cada cambio pide confirmar (como borrar un gasto); al quedar la lista vacía desaparece el botón de arriba (`actualizarPendiente` usa la lista de cambios).
 - Ajustes: al volver de una opción (‹ Ajustes) se recupera el scroll (`S.ajY`).
 - Hoy: tarjeta «Recibos domiciliados» (total del mes y lo que queda por pasar según el día); pulsarla abre Ajustes › Recibos (`hoy-recibos`).
-- Aviso «Guardado» pequeño (1 s, se cierra al pulsarlo) tras cada cambio en el diseño sencillo; `toast(msg, accion, ms)` y `toast-cerrar`. Caché `sff-sencillo-9`.
+- Aviso «Guardado» pequeño (1 s, se cierra al pulsarlo) tras cada cambio en el diseño sencillo; `toast(msg, accion, ms)` y `toast-cerrar`. Caché `sff-sencillo-11`.
 - El asistente: sin cambios de datos que contar (solo interfaz).
 - «Guardar cambios» más claro: cada fila muestra el antes → ahora («Importe: 100 € → 120 €», hasta 2 campos; «Ver detalle» abre un cuadro con todos). Las transferencias automáticas salen agrupadas en una sola fila. Una orden que no cambia ya no cuenta como cambiada (`guardarOrdenes` la deja igual; el diff ignora `guardadoEn`). Código: `gcLista`, `gcCampos`, `gcFila`, `abrirDetalleCambio`.
 - El otro móvil ve lo mismo: al llegar cambios, aviso «Ha llegado N cambios» con «Ver» → «Cambios del otro móvil» (`abrirLlegados`, `SY.llegados`), mismo formato, sin «Descartar». En los avisos push las transferencias automáticas cuentan como un único cambio.
 - Pendiente: en el modo sin guardado automático (archivo + avisos) la tarjeta «Pendiente de actualizar» sigue con el texto simple, sin antes/ahora.
+- Los cambios que llegan del otro móvil se guardan en este (`SY_K.llegados`): tarjeta en Hoy hasta «Ya los he visto» y entrada fija en Ajustes › Guardado automático › «Últimos cambios del otro móvil» (`syLeerLlegados`, `syLlegadosHoyHTML`).
+
+## Estado al cerrar la conversación (29 nov, mañana) — leer al empezar la siguiente
+**Zip v23**: quitada la versión original (pedido por Edu). Carpetas renombradas: `docs-nuevo/` → `docs/`, `netlify-nuevo/` → `netlify/`, `dist-nuevo/` → `dist/`; `netlify.toml` publica `netlify/` con `node build.js netlify`. En `app.js` ya no existe `NUEVO` (`INICIO = "hoy"`). Caché `sff-sencillo-12`. **Ojo al hacer `git push`:** al descomprimir encima, hay que borrar antes del repositorio las carpetas antiguas `docs-nuevo/` y `netlify-nuevo/` (o descomprimir en una carpeta limpia conservando `.git`).
+
+## Estado anterior (29 nov, madrugada)
+**Zip v22** = lo último (pedido por Edu para publicar): «¿Cómo voy?» y «Para gastar este ciclo», recibos de casa desde la lista (fuera del Anexo, con «De casa / Solo de esta persona»), límite personal + recibos de casa. Caché `sff-sencillo-11`. Artifact sencillo publicado (versión `1795913226-9b24`). Edu hace `git push`. La original no se ha publicado en su artifact ni en su zip de Netlify (tiene el mismo código).
+
+## Estado anterior (28 nov, mañana)
+**Publicado en el artifact sencillo** (`7eb5a9e6-…`) todo lo de este documento. **Zip v19** = lo último; caché `sff-sencillo-11`. Edu hace `git push` desde su ordenador (el conector de GitHub no se pudo usar).
+
+**Pendiente (por orden de utilidad):**
+1. Sin guardado automático (archivo + avisos): la tarjeta «Pendiente de actualizar» sigue con texto simple, sin antes/ahora ni agrupar (se puede reutilizar `gcLista`/`gcFila`; habría que mandar `det` en el envío de avisos o calcularlo al abrir el archivo).
+2. Reescribir `test_ordenes_comun.js` (queda anticuado por la separación Trade Republic Objetivos/Inversión). `test_browser.js` se rompe en `fill` desde antes.
+3. Los tests `test_sync_app.js` y otros usan `netlify-nuevo/index.html`: reconstruir con `node build.js netlify nuevo` antes de lanzarlos (además de `node build.js nuevo`).
+4. Ideas sin hacer: foto de saldos con OCR; importar movimientos del banco para domiciliaciones; varias familias en el mismo sitio (hermana de Edu; cajones por familia con código de invitación); decidir si el «Hecho» del día 4 vuelve.
+
+**Pasos manuales de Edu:** activar el guardado cifrado en su móvil, guardar la hoja de recuperación y unir el de María; poner nombres de bancos, intereses y titular en Ajustes › Bancos, intereses e impuestos; cambiar en Santander la orden del día 3 a Trade Republic (Objetivos e Inversión por separado).
+
+**Reglas que no hay que olvidar:** 6 (asistente al día) y 7 (artifact primero, zip solo al validar).
+
+## Pendientes detectados el 28 nov 2026 (al hacer el vídeo de los dos móviles)
+
+Sin corregir; hay que hablarlo con Edu y seguir la regla 7 (primero en el artifact, que lo pruebe).
+
+1. **Se puede perder un cambio de Ajustes.** `C.fusionar` (core.js) junta las colecciones apunte a apunte, pero `ajustes` entra en bloque y solo si el archivo que llega tiene `guardadoEn` más nuevo. Caso: un móvil cambia un ajuste y guarda; el otro apunta algo antes de haberlo bajado; su `guardadoEn` es posterior, se queda con sus ajustes viejos y al guardar pisa el cambio. Reproducido llamando a `fusionar`. Al corregirlo, revisar la escena `ajustes` del vídeo 04.
+2. **La guía se queda corta** (`docs-nuevo/05`, «¿Netlify puede leer nuestros datos…?»): dice que desde fuera solo se ve cuánto ocupa y cuándo se guardó, pero el servidor guarda también quién (`por`).

@@ -3,7 +3,7 @@
 // node test_avisos_app.js   (necesita node build.js netlify nuevo)
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const DIR = path.join(__dirname, 'netlify-nuevo');
+const DIR = path.join(__dirname, 'netlify');
 const OUT = '/home/claude/work';
 fs.mkdirSync(OUT, { recursive: true });
 const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');

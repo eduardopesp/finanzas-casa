@@ -8,7 +8,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
     await ctx.addInitScript(() => localStorage.setItem('sff4.bienvenida', '1'));
     const p = await ctx.newPage(); await p.clock.setFixedTime(new Date('2026-11-27T13:00:00'));
     p.on('pageerror', (e) => errs.push(e.message));
-    await p.goto('file:///home/claude/sff/dist-nuevo/index.html'); await p.waitForTimeout(700);
+    await p.goto('file:///home/claude/sff/dist/index.html'); await p.waitForTimeout(700);
     console.log(tag, 'Hoy toca:', (await p.textContent('.nv-toca .h2')).trim(), '| botón foto en Hoy:', await p.locator('.nv-toca [data-r="registrar"]').count());
     await p.evaluate(() => window.SFFApp.ir('mimes')); await p.waitForTimeout(300);
     console.log(tag, 'Mi mes, botón «Anotar los saldos de hoy»:', await p.locator('[data-r="registrar"]:has-text("Anotar")').count());

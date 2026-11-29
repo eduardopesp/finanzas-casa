@@ -1,0 +1,221 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(m.woff2);font-weight:200 800}
+@font-face{font-family:N;src:url(n.woff2);font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0b0e13;color:#e9edf3;font-family:M;font-variant-numeric:tabular-nums}
+.sc{position:absolute;inset:0;display:none}
+.a{position:absolute;will-change:transform,opacity}
+.k{left:80px;top:150px;font-size:30px;font-weight:800;letter-spacing:5px;color:#5fd4b4;text-transform:uppercase}
+.h{left:80px;top:205px;width:920px;font-family:N;font-size:86px;line-height:1.04;font-weight:500}
+.card{background:#151a23;border:2px solid rgba(214,226,255,.12);border-radius:40px;box-shadow:0 40px 70px -35px #000}
+.row{left:80px;width:920px;display:flex;align-items:center;gap:30px;padding:0 38px;font-size:40px;font-weight:600}
+.row b{margin-left:auto;font-size:44px;font-weight:800;white-space:nowrap}
+.row small{display:block;font-size:30px;color:#aab3c2;font-weight:500;margin-top:4px}
+.ic{width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{text-align:center;left:0;width:1080px}
+.pill{border-radius:99px;padding:18px 34px;font-size:34px;font-weight:700;white-space:nowrap;background:#1d2330;border:2px solid rgba(214,226,255,.14)}
+.mint{background:#5fd4b4;color:#052a20;border:0}
+#cap{position:absolute;left:70px;width:940px;top:1500px;display:flex;justify-content:center}
+#cap span{background:rgba(3,5,9,.85);border-radius:24px;padding:18px 30px;font-size:40px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance}
+#bar{position:absolute;left:0;top:0;height:8px;background:#5fd4b4}
+.blob{position:absolute;width:900px;height:900px;border-radius:50%}
+</style><body>
+<div class="blob" id="b1" style="background:radial-gradient(closest-side,rgba(95,212,180,.17),transparent)"></div>
+<div class="blob" id="b2" style="background:radial-gradient(closest-side,rgba(143,131,230,.16),transparent)"></div>
+<div id="root"></div><div id="cap"><span></span></div><div id="bar"></div>
+<script>
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',flag:'M5 21V4h13l-3 4 3 4H5',chart:'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',shieldp:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',drop:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',gym:'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',cart:'M3 4h3l2 11h10l3-8H7M9 20h.1M17 20h.1',money:'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z',bell:'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z',swap:'M4 8h15l-4-4M20 16H5l4 4',check:'M4 12l5 5L20 6',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',tool:'M14 7a5 5 0 016-3l-3 3 1 3 3 1 1-3a5 5 0 01-7 6l-8 8-3-3 8-8a5 5 0 012-4z',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',plane:'M3 13l18-9-6 17-3-7z'};
+const C={m:'#5fd4b4',p:'#8f83e6',e:'#d27454',o:'#4f98db',i:'#b38c2c',g:'#7d8594',n:'#d77fa8',w:'#e7b24c'};
+const ic=(n,c)=>`<div class="ic" style="color:${c};background:${c}26"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></div>`;
+const D=JSON.parse(window.TJ);
+let M,L; // marks de la escena
+const m=(i,o=0)=>(M[i]??0)+o;
+const el=(cls,style,html,at=0,fx='up',extra='')=>`<div class="a ${cls}" style="${style}" data-at="${at}" data-fx="${fx}" ${extra}>${html}</div>`;
+const head=(k,h)=>el('k','',k,0.05)+el('h','',h,0.15);
+const row=(y,icon,col,title,sub,val,at,hh=150)=>el('card row',`top:${y}px;height:${hh}px`,`${ic(icon,col)}<div>${title}${sub?`<small>${sub}</small>`:''}</div>${val?`<b>${val}</b>`:''}`,at,'side');
+const num=(to,suf,at,d=1.1)=>`<span data-num="${to}" data-t="${at}" data-d="${d}">0</span>${suf}`;
+const tap=(y,t,at,cls='mint')=>el('mid',`top:${y}px`,`<span class="pill ${cls}" style="display:inline-block">${t}</span>`,at,'pop');
+const person=(x,y,c,name,at,s=200)=>el('',`left:${x}px;top:${y}px;width:${s}px;text-align:center`,`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c}30;border:5px solid ${c};display:flex;align-items:center;justify-content:center;color:${c}"><svg width="${s*.55}" height="${s*.55}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${P.user}"/></svg></div><div style="font-size:36px;font-weight:700;margin-top:14px">${name}</div>`,at,'pop');
+
+const UPD={};
+const big=(y,t,sub,col,at,hh=190)=>el('card mid',`left:80px;width:920px;top:${y}px;height:${hh}px;border-color:${col};padding-top:30px`,`<div style="font-size:52px;font-weight:800;color:${col}">${t}</div><div style="font-size:34px;margin-top:12px;color:#c7cfdc">${sub}</div>`,at,'pop');
+const bank=(y,t,at)=>el('',`left:80px;top:${y}px;font-size:34px;font-weight:800;color:#aab3c2;letter-spacing:3px`,t,at,'fade');
+const mv=(y,icon,col,t,sub,val,at,hh=150)=>row(y,icon,col,t,sub,val,at,hh);
+const SC={
+gancho(){let s=head('Cuentas y movimientos','Cada cuenta,<br>un trabajo');
+ [['cart',C.g,'Común'],['user',C.p,'Marta'],['user',C.o,'Sergio'],['shield',C.p,'Colchón Marta'],['shield',C.o,'Colchón Sergio'],['bolt',C.e,'Emergencia'],['flag',C.o,'Metas'],['chart',C.i,'Inversión']].forEach(([n,c,t],k)=>
+  s+=el('card',`left:${80+(k%2)*470}px;top:${500+(k/2|0)*190}px;width:450px;height:165px;display:flex;align-items:center;gap:24px;padding:0 28px;font-size:34px;font-weight:700`,ic(n,c)+t,m(0,.2+k*.22),'pop'));
+ s+=tap(1310,'Ejemplo: Marta y Sergio · cifras inventadas',m(1),'');return s},
+diario(){let s=head('Santander · para gastar','Las cuentas<br>del día a día');
+ s+=mv(500,'cart',C.g,'Cuenta común','Compra · luz · recibos','',m(1),210);
+ s+=mv(740,'user',C.p,'Cuenta de Marta','Su nómina y su dinero: 300 €','',m(2),190);
+ s+=mv(955,'user',C.o,'Cuenta de Sergio','Su nómina y su dinero: 240 €','',m(2,.4),190);
+ s+=tap(1180,'Ejemplo: una cena con amigos',m(2,3.4),'');
+ s+=big(1280,'Si pasa del límite…','lo que sobra va a las huchas',C.m,m(3,1.5),180);return s},
+colchones(){let s=head('Revolut personal','El colchón<br>de cada uno');
+ s+=mv(520,'shield',C.p,'Colchón de Marta','Solo suyo','',m(0),180);s+=mv(730,'shield',C.o,'Colchón de Sergio','Solo suyo','',m(0,.4),180);
+ s+=el('mid',`top:990px`,'<span style="font-size:36px;color:#aab3c2">Imprevistos propios, por ejemplo:</span>',m(1));
+ s+=tap(1080,'📱 Un móvil roto',m(1,1.4),'');s+=tap(1210,'🎁 Un regalo caro',m(1,2.5),'');return s},
+emergencia(){let s=head('Revolut común','La hucha de<br>emergencia');
+ s+=mv(500,'bolt',C.e,'Emergencia','De los dos','',m(0),180);
+ s+=tap(760,'🔧 Una avería grande',m(1,1),'');s+=tap(890,'Quedarse sin trabajo',m(1,2.4),'');
+ s+=el('card mid',`left:80px;width:920px;top:1060px;height:330px;border-color:${C.e};padding-top:36px`,`<div style="font-size:34px;color:#aab3c2">Meta: 6 meses × 2.240 €</div><div style="font-family:N;font-size:120px;color:${C.e}">${num(13440,' €',m(2,.2))}</div><div style="font-size:34px">Ahora hay 4.870 €</div>`,m(2),'pop');return s},
+largo(){let s=head('Trade Republic','Metas<br>e Inversión');
+ s+=mv(500,'flag',C.o,'Metas','Cuenta remunerada · con fecha','',m(1),180);
+ ['Vacaciones','Un coche','Un piso'].forEach((t,k)=>s+=el('pill',`left:${[100,430,740][k]}px;top:720px`,t,m(1,1.5+k*.9),'pop'));
+ s+=mv(880,'chart',C.i,'Inversión','Fondo indexado · largo plazo','',m(2),180);
+ s+=el('card',`left:80px;width:920px;top:1090px;height:260px`,'',m(2,1),'fade');
+ s+=el('',`left:120px;top:1110px`,`<svg width="840" height="220" viewBox="0 0 840 220"><path d="M0 190 L90 150 L170 175 L260 110 L350 140 L430 80 L520 135 L610 90 L700 100 L840 30" fill="none" stroke="${C.i}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`,m(2,1.2),'wipe','data-d="2.5"');
+ s+=tap(1385,'Sube y baja',m(2,2.5),'');return s},
+nomina(){let s=head('Final de mes → día 2','Llegan las nóminas<br>y van a la común');
+ s+=person(120,490,C.p,'Marta',m(0,1),190)+person(770,490,C.o,'Sergio',m(0,1.2),190);
+ s+=el('mid',`top:560px`,'<span class="pill">Nóminas 💶</span>',m(0,1.8),'pop');
+ s+=el('card mid',`left:300px;width:480px;top:900px;height:170px;font-size:46px;font-weight:800;padding-top:34px`,'Cuenta común<br><span style="font-size:28px;color:#aab3c2">Santander</span>',m(1),'pop');
+ const coins=(x,c,at)=>{for(let k=0;k<4;k++)s+=el('',`left:${x}px;top:760px;width:56px;height:56px;border-radius:50%;background:${c};color:#0b0e13;font-weight:800;font-size:32px;text-align:center;line-height:56px`,'€',at+k*.4,'coin',`data-dx="${x<540?260:-260}" data-dy="140"`)};
+ coins(200,C.p,m(1,.3));coins(830,C.o,m(1,.5));
+ s+=mv(1120,'swap',C.p,'Marta → Común','de 2.000 €','1.700 €',m(2),120);
+ s+=mv(1255,'swap',C.o,'Sergio → Común','de 1.600 €','1.360 €',m(2,2),120);
+ s+=el('mid',`top:1405px`,'<span class="pill mint">Les quedan 300 € y 240 €</span>',m(3),'pop');return s},
+dia3(){let s=head('Día 3','La común envía<br>el ahorro');
+ s+=big(500,'Cuenta común: 3.060 €','1.700 € + 1.360 €',C.g,.3);
+ s+=el('mid',`top:715px;font-size:70px;color:#5fd4b4`,'↓',m(0,1.5),'fade');
+ s+=mv(820,'shield',C.p,'→ Revolut','colchones y emergencia','1.070 €',m(1),140);
+ s+=mv(980,'flag',C.o,'→ Metas','Trade Republic','193 €',m(2),140);
+ s+=mv(1140,'chart',C.i,'→ Inversión','Trade Republic','97 €',m(2,2.2),140);
+ s+=el('mid',`top:1360px`,'<span class="pill mint">Quedan 1.700 € para la casa</span>',m(3),'pop');return s},
+dia4(){let s=head('Día 4','Repartís lo<br>de Revolut');
+ s+=big(500,'Llegan 1.070 €','a Revolut',C.p,.3);
+ s+=mv(760,'shield',C.p,'Colchón de Marta','','100 €',m(1),150);s+=mv(930,'shield',C.o,'Colchón de Sergio','','100 €',m(1,.5),150);
+ s+=mv(1100,'bolt',C.e,'Emergencia','','870 €',m(1,1.8),150);
+ s+=tap(1340,'Primera etapa · la app dice los importes',m(2),'');return s},
+dia5(){let s=head('Día 5','Foto de saldos<br>y cierre');
+ s+=el('card mid',`left:390px;width:300px;top:480px;height:250px;border-color:#5fd4b4`,`<div style="background:#5fd4b4;color:#052a20;font-size:34px;font-weight:800;border-radius:36px 36px 0 0;padding:10px">CADA MES</div><div style="font-family:N;font-size:140px">5</div>`,.3,'pop');
+ s+=mv(800,'cam',C.m,'1 · Apuntar los saldos','La app compara con lo esperado','',m(1),160);
+ s+=mv(990,'swap',C.p,'2 · Mover lo que sobre','','',m(2),160);
+ s+=mv(1180,'check',C.o,'3 · Cerrar el mes','','',m(2,1.3),160);return s},
+coche(){let s=head('Un imprevisto','El coche<br>se para');
+ const wheel=x=>`<g class="wh" data-x="${x}"><circle r="46" fill="#05070a" stroke="#7d8594" stroke-width="12"/><path d="M-30 0H30M0-30V30" stroke="#7d8594" stroke-width="7"/></g>`;
+ const guy=`<circle cx="0" cy="-150" r="36" fill="#e8b996"/><path d="M-36 -158q6-44 40-40t32 36q-30-20-72 4z" fill="#4a3024"/><path d="M0 -112V-20M0 -20L-30 55M0 -20L30 55" stroke="#4f98db" stroke-width="24" stroke-linecap="round" fill="none"/><path class="arms" d="" stroke="#4f98db" stroke-width="18" stroke-linecap="round" fill="none"/><path class="mouth" d="M-12 -135q12-12 24 0" stroke="#4a2a20" stroke-width="5" fill="none"/><circle cx="-12" cy="-155" r="4" fill="#222"/><circle cx="12" cy="-155" r="4" fill="#222"/>`;
+ const svg=`<svg id="road" width="1080" height="960" viewBox="0 0 1080 960">
+ <rect width="1080" height="960" fill="#17233a"/><circle cx="880" cy="140" r="70" fill="#e7b24c"/>
+ <path d="M0 600Q250 420 520 590T1080 540V700H0z" fill="#1f3b38"/><rect y="660" width="1080" height="300" fill="#2a303c"/>
+ <g id="lines" stroke="#e9edf3" stroke-width="12" stroke-dasharray="80 70"><path d="M-200 850H1280"/></g>
+ <g id="car"><path d="M0 -60Q0 -120 60 -125L120 -215Q135 -235 165 -235H330Q360 -235 380 -212L440 -135L520 -118Q555 -108 555 -60V-30H0z" fill="#8f83e6"/>
+  <path d="M145 -205H235V-135H100zM260 -205H330Q345 -205 355 -192L400 -135H260z" fill="#bfe0ff"/>
+  <g id="driver"><circle cx="305" cy="-170" r="24" fill="#e8b996"/><path d="M281 -175q4-30 28-28t22 24q-22-14-50 4z" fill="#4a3024"/></g>
+  <path id="hood" d="M430 -135L540 -114" stroke="#6d61c9" stroke-width="16" stroke-linecap="round"/>
+  <circle id="lamp" cx="545" cy="-75" r="14" fill="#ffd98a"/>
+  <g transform="translate(115,-20)">${wheel(0)}</g><g transform="translate(440,-20)">${wheel(0)}</g></g>
+ <g id="smoke"></g>
+ <g id="man">${guy}</g>
+ <g id="tow"><path d="M0 -50V-85H600V-50z" fill="#d27454"/><path d="M600 -50V-250H710L770 -150V-50z" fill="#e7b24c"/><path d="M632 -225H698L733 -167H632z" fill="#bfe0ff"/><circle id="beacon" cx="655" cy="-266" r="18" fill="#ff9d2e"/><g id="load"></g><g transform="translate(110,-30)">${wheel(0)}</g><g transform="translate(260,-30)">${wheel(0)}</g><g transform="translate(680,-30)">${wheel(0)}</g></g>
+ <g id="say"><rect x="-150" y="-60" width="300" height="100" rx="40" fill="#fff"/><path d="M-20 38l20 34 18-34z" fill="#fff"/><text text-anchor="middle" y="8" font-family="M" font-weight="800" font-size="40" fill="#0b0e13">¡No arranca!</text></g>
+ </svg>`;
+ s+=el('',`left:0;top:430px`,svg,0,'fade');
+ s+=el('card mid',`left:140px;width:800px;top:1335px;height:150px;border-color:#ec6f66;padding-top:8px;z-index:2`,'<div style="font-size:34px;color:#aab3c2">🔧 Presupuesto del taller</div><div style="font-family:N;font-size:76px;line-height:1.15;color:#ec6f66">900 €</div>',m(2,2),'pop');
+ return s},
+decuenta(){let s=head('¿De dónde sale?','De la hucha de<br>emergencia');
+ s+=mv(500,'bolt',C.e,'Emergencia','Revolut común','− 900 €',m(0,1),170);
+ s+=el('mid',`top:690px;font-size:70px;color:#5fd4b4`,'↓',m(1),'fade');
+ s+=mv(800,'cart',C.g,'Cuenta común','Santander','+ 900 €',m(1,.8),170);
+ s+=el('mid',`top:990px;font-size:70px;color:#5fd4b4`,'↓',m(1,2.5),'fade');
+ s+=mv(1100,'tool',C.w,'Taller','reparación','900 €',m(1,3),150);
+ s+=tap(1300,'Si no llega: Metas → Inversión',m(2),'');return s},
+apuntar(){let s=head('Apuntarlo','Que la app<br>lo sepa');
+ s+=el('',`left:450px;top:470px;width:180px;height:180px;border-radius:50%;background:#5fd4b4;color:#052a20;font-size:140px;line-height:160px;text-align:center`,'+',m(0,1),'pop');
+ s+=tap(690,'He pagado algo que no es del día a día',m(0,2.2),'');
+ s+=mv(820,'tool',C.e,'Familiar imprevisto serio','Avería del coche','900 €',m(1),150);
+ s+=el('mid',`top:1010px`,'<span class="pill" style="border-color:#ec6f66;color:#ec6f66">✕ No apuntar además la transferencia</span>',m(1,2),'pop');
+ s+=el('card mid',`left:80px;width:920px;top:1130px;height:270px;padding-top:30px`,`<div style="font-size:34px;color:#aab3c2">Hucha de emergencia</div><div style="font-family:N;font-size:96px"><span style="color:#7c8698">4.870</span> → <span style="color:${C.e}">3.970 €</span></div><div style="font-size:34px;color:#5fd4b4">Se repone en los meses siguientes</div>`,m(2),'pop');return s},
+tipos(){let s=head('Según el gasto','No todo sale<br>del mismo sitio');
+ s+=mv(500,'user',C.p,'Personal','móvil roto','Colchón',m(1),180);
+ s+=mv(710,'cart',C.g,'Familiar pequeño','','Común',m(2),180);
+ s+=mv(920,'bolt',C.e,'Imprevisto serio','avería del coche','Emergencia',m(3),180);
+ s+=mv(1130,'cal',C.o,'Ya previsto','','Metas',m(3,2),180);
+ s+=tap(1360,'Primera cuenta; si no llega, la app propone otra',m(3,3),'').replace('class="pill mint"','class="pill mint" ').replace('class="pill "','class="pill" style="font-size:28px"');return s},
+riesgo(){let s=head('Protección de metas','La bolsa<br>puede caer');
+ s+=mv(500,'flag',C.o,'Meta con fecha','usa Metas y también Inversión','',m(1),180);
+ s+=el('card',`left:80px;width:920px;top:760px;height:560px`,'',m(2),'fade');
+ s+=el('',`left:120px;top:800px`,`<svg width="840" height="460"><path d="M0 330 L110 270 L200 300 L310 190 L420 220 L520 120 L600 150 L660 330 L720 390 L840 360" fill="none" stroke="#ec6f66" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><line x1="720" x2="720" y1="20" y2="440" stroke="#e9edf3" stroke-width="5" stroke-dasharray="14 14"/><text x="705" y="50" text-anchor="end" font-family="M" font-size="34" font-weight="700" fill="#e9edf3">Lo necesitáis aquí</text></svg>`,m(2,.2),'wipe','data-d="2.5"');
+ return s},
+reglas(){let s=head('Las reglas','¿Cuánto antes<br>se protege?');
+ s+=mv(500,'shieldp',C.m,'En general','','3 años',m(0,2.5),170);
+ s+=mv(695,'shield',C.e,'Meta grande','más de un año de ahorro<br>o de media inversión','5 años',m(1),200);
+ s+=mv(920,'drop',C.o,'Meta pequeña','menos de 3 meses de ahorro','1 año',m(1,2),170);
+ s+=mv(1115,'chart',C.i,'Mal año: no llegaríais','se adelanta (máx. 5 años)','+2 años',m(2),170);
+ s+=tap(1340,'O lo elegís vosotros: de 1 a 5 años',m(2,3.6),'');return s},
+proteger(){let s=head('Ejemplo','Entrada del piso<br>junio 2032');
+ s+=el('',`left:80px;top:470px;width:920px;height:16px;border-radius:9px;background:#252c39`,'',.4,'fade');
+ s+=el('',`left:540px;top:470px;width:460px;height:16px;border-radius:9px;background:#5fd4b4`,'',m(1,2.6),'wipe','data-d="1"');
+ s+=el('',`left:80px;top:505px;font-size:30px;color:#aab3c2`,'Hoy',.5,'fade');
+ s+=el('',`left:480px;top:505px;font-size:30px;color:#5fd4b4;font-weight:800`,'Julio 2029',m(1,2.6),'fade');
+ s+=el('',`left:870px;top:505px;font-size:30px;font-weight:800`,'🏠 2032',.7,'fade');
+ s+=el('card mid',`left:80px;width:920px;top:580px;height:250px;border-color:#5fd4b4;padding-top:28px`,'<div style="font-size:36px;font-weight:700">¿Proteger 8.000 € de Inversión?</div><div style="margin-top:34px;display:flex;gap:30px;justify-content:center"><span class="pill mint">Aplicar</span><span class="pill">Ahora no</span></div>',m(1,3),'pop');
+ s+=mv(870,'swap',C.o,'Dinero nuevo de la meta','ya no va a Inversión: va a Metas','',m(2),170);
+ s+=mv(1065,'money',C.m,'Cambiáis las transferencias','en vuestro banco','',m(3),160);
+ s+=mv(1250,'cal',C.i,'¿No basta?','vender poco a poco: últimos 12-18 meses<br>(la venta paga IRPF si hay ganancia)','',m(4),190);return s},
+final(){let s='';
+ s+=el('',`left:390px;top:300px`,`<img src="icono.png" width="300" height="300" style="border-radius:68px">`,.2,'pop');
+ s+=el('mid h',`left:0;top:680px;font-size:84px`,'Sistema Financiero<br>Familiar',.5);
+ s+=tap(940,'Día 2 · 3 · 4 · 5',m(0,1.5));
+ s+=el('mid h',`left:60px;width:960px;top:1090px;font-size:66px;color:#5fd4b4;font-style:italic`,'Que el dinero no os maneje:<br>manejadlo vosotros.',m(1));return s}
+};
+UPD.coche=(u,n,M)=>{
+ const $=q=>n.querySelector(q),cl=x=>Math.max(0,Math.min(1,x)),ez=x=>x*x*(3-2*x);
+ const t1=M[1],t2=M[2];
+ const drive=cl(u/(t1+.8)),px=-560+ez(drive)*870; // entra y frena
+ const cough=u>t1-.8&&u<t1+.8?Math.sin(u*38)*7:0;
+ $('#car').setAttribute('transform',`translate(${px},${790+(drive<1?Math.sin(u*14)*3:0)+cough})`);
+ $('#lines').setAttribute('transform','translate(0,0)');
+ n.querySelectorAll('#car .wh').forEach(w=>w.setAttribute('transform',`rotate(${px*1.2})`));
+ $('#lamp').setAttribute('fill',u>t1&&Math.sin(u*9)>0?'#ff9d2e':'#ffd98a');
+ $('#hood').setAttribute('d',u>t1+1.2?'M430 -135L510 -225':'M430 -135L540 -114');
+ $('#driver').style.display=u<t1+1.2?'':'none';
+ let sm='';if(u>t1)for(let k=0;k<14;k++){const p=((u-t1)*.55+k/14)%1;if((u-t1)*.55<k/14)continue;sm+=`<circle cx="${px+500+Math.sin(k*3+u*2)*30+p*40}" cy="${640-p*370}" r="${20+p*65}" fill="#aab3c2" opacity="${.75*(1-p)}"/>`}
+ $('#smoke').innerHTML=sm;
+ const man=$('#man');man.style.display=u>t1+1.2?'':'none';man.setAttribute('transform','translate(180,835) scale(1.15)');
+ const up=u<t2?cl((u-t1-1.6)/.4):0;
+ $('#man .arms').setAttribute('d',up>.5?'M0 -90L-55 -120L-28 -178M0 -90L55 -120L28 -178':'M0 -90L-40 -30M0 -90L40 -30');
+ const say=$('#say');say.style.display=u>t1+1.8&&u<t2+.3?'':'none';say.setAttribute('transform','translate(200,480)');
+ const tow=$('#tow'),load=$('#load'),towing=u>t2;
+ tow.style.display=towing?'':'none';$('#car').style.display=towing?'none':'';
+ if(towing){man.style.display='none';$('#smoke').innerHTML='';
+  if(!load.innerHTML){const c=$('#car').cloneNode(true);c.removeAttribute('id');c.style.display='';c.querySelector('#hood').setAttribute('d','M430 -135L540 -114');c.querySelector('#driver').style.display='none';c.querySelector('#lamp').removeAttribute('id');c.setAttribute('transform','translate(25,-125) scale(.98)');load.appendChild(c)}
+  tow.setAttribute('transform',`translate(${-800+ez(cl((u-t2)/1.8))*955},850)`)}
+ $('#beacon').setAttribute('opacity',Math.sin(u*10)>0?1:.3);
+};
+const root=document.getElementById('root');
+const nodes=D.scenes.map(sc=>{M=sc.marks;const d=document.createElement('div');d.className='sc';d.innerHTML=SC[sc.id]();root.appendChild(d);return d});
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),back=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
+const cap=document.querySelector('#cap span');
+const total=D.scenes.reduce((a,s)=>a+s.frames,0)/30;
+window.render=t=>{
+ let i=D.scenes.findIndex(s=>t<s.start+s.frames/30);if(i<0)i=D.scenes.length-1;
+ const sc=D.scenes[i],u=t-sc.start,dur=sc.frames/30;
+ nodes.forEach((n,j)=>n.style.display=j==i?'block':'none');
+ const fadeOut=i==D.scenes.length-1?1:cl((dur-u)/.25);
+ nodes[i].style.opacity=fadeOut;
+ for(const e of nodes[i].querySelectorAll('.a')){
+  const at=+e.dataset.at,fx=e.dataset.fx,x=cl((u-at)/.5);let o=cl((u-at)/.3),tr='';
+  if(fx=='up')tr=`translateY(${(1-eo(x))*50}px)`;
+  if(fx=='side')tr=`translateX(${(1-eo(x))*120}px)`;
+  if(fx=='drop')tr=`translateY(${(1-back(x))*-90}px)`;
+  if(fx=='pop')tr=`scale(${.6+.4*back(x)})`;
+  if(fx=='float')tr=`translateY(${Math.sin((u+at*5)*2.2)*14}px) scale(${.6+.4*back(x)})`;
+  if(fx=='coin'){const p=u<at?0:((u-at)%1.6)/1.6;tr=`translate(${e.dataset.dx*p}px,${e.dataset.dy*p}px)`;o=u<at?0:cl(Math.min(p,1-p)*8)}
+  if(fx=='wipe')e.style.clipPath=`inset(-20px ${(1-cl((u-at)/e.dataset.d))*100}% -20px -20px)`;
+  if(e.dataset.out)o*=1-cl((u-e.dataset.out)/.25);
+  e.style.opacity=o;e.style.transform=tr;
+ }
+ if(UPD[sc.id])UPD[sc.id](u,nodes[i],sc.marks);
+ for(const e of nodes[i].querySelectorAll('[data-num]'))e.textContent=Math.round(e.dataset.num*eo(cl((u-e.dataset.t)/e.dataset.d))).toLocaleString('de-DE',{useGrouping:true,minimumIntegerDigits:1}).replace(/^(\d)(\d{3})$/,'$1.$2');
+ for(const e of nodes[i].querySelectorAll('[data-bar]'))e.style.width=82*eo(cl((u-e.dataset.bar)/1.5))+'%';
+ let c=null;for(const k of D.caps)if(t>=k[0]-.05)c=k;
+ const on=c&&t<c[1]+.25;cap.style.visibility=on?'visible':'hidden';if(on)cap.textContent=c[2];
+ document.getElementById('bar').style.width=1080*t/total+'px';
+ const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+ b1.style.transform=`translate(${-300+Math.sin(t/7)*200}px,${200+Math.cos(t/9)*200}px)`;
+ b2.style.transform=`translate(${500+Math.cos(t/8)*180}px,${1000+Math.sin(t/6)*220}px)`;
+};
+</script>

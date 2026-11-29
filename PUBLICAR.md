@@ -1,10 +1,10 @@
-# Publicar el diseño sencillo con GitHub y Netlify (con avisos)
+# Publicar la app con GitHub y Netlify (con avisos)
 
-El diseño sencillo (el de producción) ya no se sube con un zip. El código vive en un repositorio
+La app (diseño sencillo, el único desde el 29 nov 2026) ya no se sube con un zip. El código vive en un repositorio
 privado de GitHub y Netlify lo publica solo cada vez que llega un cambio. Así funcionan las
 funciones del servidor de avisos, que con el zip arrastrado no se publican.
 
-La versión original sigue igual: es una copia y se sube a mano con el zip de la carpeta `netlify/`.
+La versión original se quitó el 29 nov 2026 (código, carpetas y guía). Su sitio de Netlify (ssf-familia.netlify.app) y su artifact son cosa aparte: se borran a mano si se quiere.
 
 ## Una sola vez (desde el ordenador)
 
@@ -25,7 +25,7 @@ dirección; si cambia la dirección, la app sale vacía (habría que abrir el ar
 y hay que volver a añadir el icono.
 
 1. Netlify → el sitio del diseño sencillo → **Site configuration › Build & deploy › Continuous deployment** → **Link repository** → GitHub → elegir `finanzas-casa`.
-2. Netlify lee `netlify.toml` y rellena lo demás (build `node build.js netlify nuevo`, carpeta `netlify-nuevo`, funciones `funciones`). No hay que tocar nada.
+2. Netlify lee `netlify.toml` y rellena lo demás (build `node build.js netlify`, carpeta `netlify`, funciones `funciones`). No hay que tocar nada.
 
 ### 3. Poner las claves de los avisos
 Netlify → el sitio → **Site configuration › Environment variables** → añadir las cuatro del archivo
@@ -47,7 +47,7 @@ Después: **Deploys → Trigger deploy → Deploy site** para que las funciones 
 
 ## Cada vez que haya cambios
 `git push` (o «Push» en GitHub Desktop). Netlify publica solo en un par de minutos.
-Antes, subir `CACHE` en `netlify-nuevo/sw.js` (`sff-sencillo-4` → `-5`…) para que los móviles
+Antes, subir `CACHE` en `netlify/sw.js` (`sff-sencillo-12` → `-13`…) para que los móviles
 cojan la versión nueva.
 
 ## Coste

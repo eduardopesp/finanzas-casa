@@ -2,9 +2,7 @@
   "use strict";
   const C = window.SFFCore;
   const E = window.SFFEngine;
-  // diseño nuevo (simplificado): lo activa el build «nuevo»
-  const NUEVO = window.SFF_DISENO === "nuevo";
-  const INICIO = NUEVO ? "hoy" : "resumen";
+  const INICIO = "hoy";
   const doc = document;
   const root = doc.documentElement;
   const $ = (s, r) => (r || doc).querySelector(s);
@@ -178,17 +176,17 @@
     S.ultimoSerial = txt;
     LS.set(S.modo === "ejemplo" ? claveEj(ejemploActual().id) : K.real, txt);
     if (S.modo === "real") actualizarPendiente();
-    if (NUEVO && S.modo === "real") avTrasGuardar();
+    if (S.modo === "real") avTrasGuardar();
   }
   /* Copia pendiente = lo que hay en la app es distinto de lo que tiene tu archivo (el último cargado o descargado) */
   function firmaDatos(d) { const o = C.serializar(d); delete o.guardadoEn; delete o.guardadoPor; delete o.generadoPor; return C.hash(JSON.stringify(o)); }
   function actualizarPendiente() {
     // con el guardado automático, lo pendiente es lo que difiere de la última copia subida
-    if (NUEVO && syActivo()) { const b = syBase(); S.sinCopiar = !b || syFirma(datosCompletos()) !== syFirma(b); if (S.sinCopiar) LS.set(K.pend, "1"); else LS.del(K.pend); return; }
+    if (syActivo()) { const b = syBase(); S.sinCopiar = !b || syFirma(datosCompletos()) !== syFirma(b); if (S.sinCopiar) LS.set(K.pend, "1"); else LS.del(K.pend); return; }
     const f = LS.get(K.firma);
     S.sinCopiar = f == null ? true : firmaDatos(datosCompletos()) !== f;
     // diseño sencillo: si ya no queda ningún cambio en la lista, no hay nada que guardar
-    if (NUEVO && S.sinCopiar) { const l = cambiosSinGuardar(); if (l && !l.length) S.sinCopiar = false; }
+    if (S.sinCopiar) { const l = cambiosSinGuardar(); if (l && !l.length) S.sinCopiar = false; }
     if (S.sinCopiar) LS.set(K.pend, "1"); else LS.del(K.pend);
   }
   function recordarArchivo(datos, nombre) {
@@ -218,8 +216,7 @@
     pintarShell();
     render();
     // diseño sencillo: solo un «Guardado» pequeño de 1 segundo (se revisa y se descarta en «Guardar cambios», arriba)
-    if (msg && NUEVO) toast("Guardado", null, 1000);
-    if (msg && !NUEVO) toast(msg, [{ t: "Deshacer", act: "deshacer" }].concat(S.modo === "real" && puedeDescargar() ? [{ t: "Descargar", act: "descargar" }] : []));
+    if (msg) toast("Guardado", null, 1000);
   }
 
   /* ---------------- tema ---------------- */
@@ -259,7 +256,7 @@
     if (tab) S.ui.extraTab = tab;
     r = ALIAS[r] || r;
     if (!RUTAS[r]) r = INICIO;
-    const alVolverAj = NUEVO && S.volverAjustes && r === "ajustes" && S.ajY != null;
+    const alVolverAj = S.volverAjustes && r === "ajustes" && S.ajY != null;
     const yAj = S.ajY;
     if (r !== "ajustes") { if (!S.volverSig) S.ajY = null; } else S.ajY = null;
     S.volverAjustes = !!S.volverSig && r !== "ajustes"; S.volverSig = false;
@@ -285,7 +282,7 @@
   function pintarShell() {
     $$("[data-nav]").forEach((a) => {
       const r = a.getAttribute("data-nav");
-      const on = NUEVO ? r === grupoDe(S.ruta) : r === S.ruta || (r === "mas" && MAS.includes(S.ruta));
+      const on = r === grupoDe(S.ruta);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     const N = S.A.nombres;
@@ -294,14 +291,10 @@
     const CORTO = { metas: ["metas", "Metas"], ninos: ["ninos", "Niños"], patrimonio: ["patrimonio", "Patrim."], ahorro: ["ahorro", "Ahorro"], configuracion: ["configuracion", "Ajustes"], datos: ["datos", "Datos"] };
     $$(".tab[data-nav=mas]").forEach((b) => { const c = CORTO[S.ruta]; b.innerHTML = `<span class="ico-wrap">${ico(c ? c[0] : "mas")}</span>${c ? c[1] : "Más"}`; });
     const pills = [];
-    if (!enViaje() && !NUEVO) pills.push(`<label class="pill" title="Abrir un archivo .json" aria-label="Abrir archivo">${ico("upload")}<span class="pill-t">Abrir</span><input type="file" accept=".json,application/json,text/plain" data-file-rapido class="hidden"></label>`);
     if (S.modo === "ejemplo") pills.push(`<a class="pill accent" href="#datos" data-act="ir" data-r="datos"><span class="dot"></span>Ejemplo</a>`);
-    const accion = puedeDescargar() ? `data-act="descargar"` : `data-act="ir" data-r="datos"`;
-    if (NUEVO && S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="guardar-cambios" title="Ver lo que has cambiado y guardarlo"><span class="dot"></span>Guardar cambios</button>`);
-    else if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="copia-menu" title="${puedeDescargar() ? "Descargar el archivo .json" : "Ir a Datos y copias"}"><span class="dot"></span>Copia pendiente${puedeDescargar() ? ico("download") : ""}</button>`);
-    else if (puedeDescargar() && !NUEVO) pills.push(`<button type="button" class="pill" data-act="descargar" aria-label="Descargar copia" title="Descargar el archivo .json">${ico("download")}Copia</button>`);
-    if (NUEVO) { const sp = syPildora(); if (sp) pills.push(sp); }
-    if (NUEVO) pills.push(`<a class="pill pill-aj${grupoDe(S.ruta) === "ajustes" && S.ruta !== "asistente" ? " accent" : ""}" href="#ajustes" data-act="ir" data-r="ajustes" aria-label="Ajustes" title="Ajustes">${ico("configuracion")}</a>`);
+    if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="guardar-cambios" title="Ver lo que has cambiado y guardarlo"><span class="dot"></span>Guardar cambios</button>`);
+    { const sp = syPildora(); if (sp) pills.push(sp); }
+    pills.push(`<a class="pill pill-aj${grupoDe(S.ruta) === "ajustes" && S.ruta !== "asistente" ? " accent" : ""}" href="#ajustes" data-act="ir" data-r="ajustes" aria-label="Ajustes" title="Ajustes">${ico("configuracion")}</a>`);
     pills.unshift(`<a class="pill pill-ia${S.ruta === "asistente" ? " accent" : ""}" href="#asistente" data-act="ia-alternar" aria-label="${S.ruta === "asistente" ? "Cerrar el asistente y volver" : "Asistente"}" title="Asistente"${S.ruta === "asistente" ? ' aria-current="page"' : ""}>${ico("ia")}</a>`);
     $$("[data-pills]").forEach((el) => (el.innerHTML = pills.join("")));
   }
@@ -317,7 +310,7 @@
     limpiarGraficas();
     const v = $("#view");
     let html;
-    try { html = RUTAS[S.ruta].f(); if (NUEVO && S.volverAjustes && !/^aj-/.test(S.ruta) && S.ruta !== "ajustes") html = `<div class="nv-col aj-volver"><button type="button" class="btn small ghost" data-act="ir" data-r="ajustes">${ico("left")}Ajustes</button></div>` + html; }
+    try { html = RUTAS[S.ruta].f(); if (S.volverAjustes && !/^aj-/.test(S.ruta) && S.ruta !== "ajustes") html = `<div class="nv-col aj-volver"><button type="button" class="btn small ghost" data-act="ir" data-r="ajustes">${ico("left")}Ajustes</button></div>` + html; }
     catch (e) { console.error(e); html = `<div class="card"><p class="err">Algo ha fallado al pintar esta pantalla: ${esc(e.message)}</p></div>`; }
     v.innerHTML = banners() + html;
     if (anim) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
@@ -326,7 +319,7 @@
   function banners() {
     const out = [];
     if (S.modo === "ejemplo") { const ej = ejemploActual(); out.push(`<div class="banner">${ico("info")}<span>Ejemplo ficticio: <b>${esc(ej.nombre)}</b>${ej.etiqueta ? ` · ${esc(ej.etiqueta)}` : ""}. Tus datos no se tocan.</span><span class="sp"></span>${EJEMPLOS.length > 1 ? `<button class="btn small" data-act="ejemplo-elegir">Cambiar</button>` : ""}<button class="btn small" data-act="ejemplo-off">Volver a mis datos</button></div>`); }
-    if (S.ruta !== "asistente" && (!NUEVO || enViaje() || (completa() && ["resumen", "patrimonio", "ahorro", "ahorros"].includes(S.ruta)))) out.push(barraTiempo());
+    if (S.ruta !== "asistente" && (enViaje() || (completa() && ["resumen", "patrimonio", "ahorro", "ahorros"].includes(S.ruta)))) out.push(barraTiempo());
     if (inicialMasNuevo()) { const f = new Date(GUARDADO_INICIAL); out.push(`<div class="banner">${ico("info")}<span>Dentro de la app hay un archivo más nuevo que lo guardado en este navegador (del ${esc(f.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }))}). Júntalo para ver lo último; no se pierde nada de lo vuestro.</span><span class="sp"></span><button class="btn small primary" data-act="inicial-juntar">Juntar</button><button class="btn small" data-act="inicial-ignorar">Ahora no</button></div>`); }
     if (!S.almacen) out.push(`<div class="banner" style="background:color-mix(in srgb,var(--warn) 14%,transparent)">${ico("alert")}<span>Este navegador no guarda datos entre visitas. Copia tus datos antes de cerrar.</span></div>`);
     return out.join("");
@@ -876,7 +869,7 @@
     const rp = S.regRes ? null : repasoPeriodo(espRegistro());
     const repasoPC = rp ? `<section class="card repaso-pc">${cardHead("Apuntado en el periodo", rp.resumen)}${rp.cuerpo}</section>` : "";
     const asidePC = S.datos.estados.length ? `<aside class="reg-aside">${repasoPC}<section class="card">${cardHead("Últimas mediciones", `${S.datos.estados.length} en total. Toca una para verla o corregirla.`)}<div class="rows">${ultimas}</div><div class="btn-row" style="margin-top:12px"><button type="button" class="btn small" data-act="ir" data-r="datos">Ver el historial</button></div></section></aside>` : "";
-    return head(NUEVO ? "Foto de saldos · día 5" : "Registrar saldos · día 5", res ? "Medición guardada" : "Apunta los saldos de hoy", res ? "" : lede) + `<div class="reg-lay"><div class="reg-main">${res}` +
+    return head("Foto de saldos · día 5", res ? "Medición guardada" : "Apunta los saldos de hoy", res ? "" : lede) + `<div class="reg-lay"><div class="reg-main">${res}` +
       (res ? `<section class="card"><details class="fold card-fold" style="border:0;margin:0"><summary>${ico("chev")}Corregir o registrar otra medición</summary><div class="fold-b"><p class="note">${lede}</p>${formHTML}</div></details></section>` : `<section class="card">${formHTML}</section>`) + `</div>${asidePC}</div>`;
   }
   function formRegistro() {
@@ -1191,7 +1184,7 @@
         <div class="btn-row" style="margin-top:12px">${cerrado ? `<span class="tag ok-t">${ico("check")}${nombre[0].toUpperCase() + nombre.slice(1)} cerrado</span>` : `<button type="button" class="btn primary" data-act="cierre-cerrar">${ico("check")}Cerrar ${esc(nombre)}</button>`}${S.modo === "real" ? `<button type="button" class="btn" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}Guardar copia</button>` : ""}</div>
         ${X.pasado ? `<p class="note">Es un mes ya pasado: lo que quedara por mover, las órdenes y las metas salen en el cierre de ${esc(nombreMes(act))}.</p>` : ""}
         ${cerrado && sig ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn primary" data-act="cierre-mes" data-m="${sig === act ? "" : sig}">Ir al cierre de ${esc(nombreMes(sig))}${ico("chev")}</button></div>` : ""}
-        ${S.modo === "real" ? `<p class="note">${NUEVO && syActivo() ? "Pulsad «Guardar cambios» (arriba) para que el cierre llegue al otro móvil. Una vez al mes, guardad también la copia en iCloud: es vuestra copia de seguridad." : "Guardad la copia en iCloud al terminar: es el archivo con todo."}</p>` : ""}`;
+        ${S.modo === "real" ? `<p class="note">${syActivo() ? "Pulsad «Guardar cambios» (arriba) para que el cierre llegue al otro móvil. Una vez al mes, guardad también la copia en iCloud: es vuestra copia de seguridad." : "Guardad la copia en iCloud al terminar: es el archivo con todo."}</p>` : ""}`;
     }
     const nav = `<ol class="cierre-pasos" style="grid-template-columns:repeat(${X.pasos.length}, minmax(0, 1fr))">${X.pasos.map((q, i) => `<li><button type="button" class="${i === paso ? "act" : ""} ${q.hecho ? "hecho" : ""}" data-act="cierre-paso" data-i="${i}" ${!X.est && i > 0 ? "disabled" : ""}><span>${q.hecho ? ico("check") : i + 1}</span>${esc(q.t)}</button></li>`).join("")}</ol>`;
     const pie = `<div class="btn-row cierre-pie">${paso > 0 ? `<button type="button" class="btn" data-act="cierre-paso" data-i="${paso - 1}">${ico("left")}Anterior</button>` : ""}<span style="flex:1"></span>${paso < X.pasos.length - 1 ? `<button type="button" class="btn ${p.hecho || p.vacio ? "primary" : ""}" data-act="cierre-paso" data-i="${paso + 1}" ${!X.est ? "disabled" : ""}>${p.hecho || p.vacio ? "Siguiente" : "Saltar este paso"}</button>` : `<button type="button" class="btn" data-act="ir" data-r="resumen">Volver al Resumen</button>`}</div>`;
@@ -1355,7 +1348,6 @@
     pintarShell();
     render();
     window.scrollTo(0, 0);
-    if (!NUEVO) toast("Medición guardada", { t: "Deshacer", act: "deshacer" });
   }
   function resultadoRegistro() {
     const A = S.A;
@@ -2700,6 +2692,166 @@
     cambiar((d) => { d.transferencias = d.transferencias || []; const i = d.transferencias.findIndex((x) => x.id === obj.id); if (i >= 0) d.transferencias[i] = obj; else d.transferencias.push(obj); d.transferencias.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn)); }, nuevo ? `Transferencia apuntada: ${C.TIPOS_TRANSF[C.tipoTransferencia(obj)].nombre.toLowerCase()}` : "Transferencia actualizada");
   }
 
+  /* ================= CONTROL DEL GASTO («¿Cómo voy?») =================
+   * Mediciones sueltas de las cuentas del día a día a mitad de ciclo (colección `controles`). El cálculo está
+   * en core.js (cicloGasto, evaluarControl). Tarjeta «Para gastar este ciclo» en Hoy;
+   * hoja para apuntar; hoja de detalle por cuenta con la gráfica del ciclo.
+   */
+  const CG_EST = { encima: ["Te pasas", "mal-t"], plan: ["En plan", ""], debajo: ["Vas bien", "ok-t"] };
+  const CG_COLOR = { encima: "var(--bad)", plan: "var(--accent)", debajo: "var(--good)" };
+  function cgNombre(k) { const N = S.A.nombres; return k === "comun" ? "Común" : k === "personalA" ? N.A : N.B; }
+  const cgDif = (m) => (Math.abs(m.dif) < 0.5 ? "justo lo previsto" : `${eur(Math.abs(m.dif))} por ${m.dif > 0 ? "debajo" : "encima"} de lo previsto`);
+  function cgBarra(p, m) {
+    const v = p.ventana || 1;
+    const pg = Math.max(0, Math.min(1, m.gastado / v)), pp = Math.max(0, Math.min(1, m.previsto / v));
+    return `<div class="cg-bar" style="--c:${CG_COLOR[m.estado]}" aria-hidden="true"><i style="width:${(pg * 100).toFixed(1)}%"></i><b style="left:${(pp * 100).toFixed(1)}%"></b></div>`;
+  }
+  function cgFila(G, k) {
+    const p = G.presupuesto[k], c = G.cuentas[k], m = c.med;
+    const nom = (tag) => `<span class="cg-n"><b>${esc(cgNombre(k))}${tag || ""}</b><small>${eur(p.ventana)} para todo el ciclo</small></span>`;
+    if (!m) return `<button type="button" class="cg-fila" data-act="cg-ver" data-k="${k}">${nom()}<span class="cg-v"><span class="cg-big"><span class="num">${eur(c.hoy.minimo)}</span><small>mínimo hoy en la cuenta</small></span></span>${ico("chev")}</button>`;
+    const [et, cls] = CG_EST[m.estado];
+    const cuando = m.fecha === G.hoy ? "hoy" : `el ${C.fechaCorta(m.fecha)}`;
+    const grande = `<span class="cg-big">${m.quedan >= 0 ? `<span class="num">${eur(m.quedan)}</span><small>te quedan hasta el 5</small>` : `<span class="num delta-neg">${eur(-m.quedan)}</span><small>gastado de más</small>`}</span>`;
+    const frase = Math.abs(m.dif) < 0.5 ? `Medido ${cuando}: justo lo previsto.` : `Medido ${cuando}: llevas ${eur(Math.abs(m.dif))} ${m.dif < 0 ? "más" : "menos"} de lo que tocaba gastar a estas alturas.`;
+    const consejo = m.quedan > 0 && m.porDia != null ? ` Para no pasarte: ${eur(m.porDia)} al día.` : m.quedan <= 0 ? " Ya no queda dinero del ciclo." : "";
+    return `<button type="button" class="cg-fila con-med" data-act="cg-ver" data-k="${k}">${nom(` <span class="tag ${cls}">${et}</span>`)}<span class="cg-v">${grande}</span>${ico("chev")}
+      <span class="cg-pie">${cgBarra(p, m)}<small>${frase}${consejo}</small>${m.descubierto ? `<small class="delta-neg">Ojo: con lo que hay no llega para los recibos que faltan (${eur(-m.trasRecibos)} menos).</small>` : ""}</span></button>`;
+  }
+  function cardCiclo(compacta) {
+    const G = S.A && S.A.gastoCiclo;
+    if (!G || G.sinDatos) return "";
+    const tit = "Para gastar este ciclo";
+    if (G.cambio) return `<section class="card cg-card">${cardHead(tit, "")}<p class="sub" style="margin:0">Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas. El control del gasto vuelve después de la foto del día 5.</p></section>`;
+    const sub = `Del ${C.fechaCorta(G.inicio)} al ${C.fechaCorta(G.fin)} · día ${G.dias} de ${G.diasVentana}${G.estimado ? " · sin foto de saldos de este ciclo: se parte de lo esperado" : ""}`;
+    const filas = C.OPERATIVOS.map((k) => cgFila(G, k)).join("");
+    const T = G.total;
+    const tot = T.gastado != null ? `<div class="nv-fila cg-tot"><span>Entre las tres<small>${Math.abs(T.dif) < 0.5 ? "Justo lo previsto" : `${eur(Math.abs(T.dif))} ${T.dif < 0 ? "más" : "menos"} de lo que tocaba`}</small></span><span class="num">${T.quedan >= 0 ? eur(T.quedan) : "−" + eur(-T.quedan)}<small>${T.quedan >= 0 ? "os quedan" : "gastado de más"} de ${eur(T.presupuesto)}</small></span></div>`
+      : `<div class="nv-fila cg-tot"><span>Entre las tres<small>Para ir en plan, hoy debería haber al menos</small></span><span class="num">${eur(T.minimo)}<small>de ${eur(T.presupuesto)} para gastar</small></span></div>`;
+    const finMes = G.hoy > G.finMes;
+    const ley = C.OPERATIVOS.some((k) => G.cuentas[k].med) ? `<p class="note cg-ley"><span class="cg-ley-b"></span>lo gastado <span class="cg-ley-r"></span>lo que tocaría llevar gastado hoy</p>` : "";
+    return `<section class="card cg-card" id="sec-ciclo">${cardHead(tit, esc(sub))}${ley}<div class="cg-filas">${filas}</div>${tot}
+      <div class="btn-row" style="margin-top:10px">${finMes ? "" : `<button type="button" class="btn ${compacta ? "small" : ""} primary" data-act="cg-nuevo" ${enViaje() ? "disabled" : ""}>${(G.controles || []).some((x) => x.fecha === G.hoy) ? `${ico("registrar")}Corregir lo de hoy` : `${ico("plus")}¿Cómo voy? Apuntar lo que hay`}</button>`}${queBtn("ciclo", "¿Cómo se calcula?")}</div></section>`;
+  }
+  const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va de la foto de saldos del día 5 al día 5 siguiente. En cada cuenta de ${BN.d} hay un dinero para gastar: en la Común, el gasto de casa de vuestras reglas sin los recibos (los de verdad se restan aparte, así un seguro anual no parece un exceso) ni lo de los niños; en la de cada uno, su dinero personal, más lo que cambie la nómina real. Lo que arrastráis de meses anteriores no cuenta: se mira cuánto ha bajado la cuenta desde la foto, sin los recibos, sin lo que se pasa a las huchas y sin transferencias ni ingresos extra. Los gastos extraordinarios pagados desde la Común sí cuentan. Se reparte por igual cada día; hay un margen (5 % o 25 €) antes de decir que os pasáis. Con «¿Cómo voy?» apuntáis lo que hay en una cuenta cualquier día del 5 al último del mes: no es la foto de saldos y no cambia el cierre del mes.`];
+  /* ----- hoja para apuntar ----- */
+  function abrirComoVoy(id) {
+    if (bloqueadoPorViaje()) return;
+    const G = S.A.gastoCiclo;
+    const ex = id ? (S.datos.controles || []).find((x) => x.id === id) : null;
+    const v = (x) => (x == null ? "" : fmtIn(x));
+    S.cg = ex ? { id: ex.id, nuevo: false, fecha: ex.fecha, cuentas: { comun: v(ex.cuentas.comun), personalA: v(ex.cuentas.personalA), personalB: v(ex.cuentas.personalB) }, nomina: Object.assign({}, ex.nomina), noCobrados: ex.noCobrados.slice(), nota: ex.nota || "" }
+      : { id: C.genId("ctl"), nuevo: true, fecha: G && !G.cambio && hoyVista() > G.finMes ? G.finMes : hoyVista(), cuentas: { comun: "", personalA: "", personalB: "" }, nomina: {}, noCobrados: [], nota: "" };
+    abrirSheet({ titulo: ex ? (ex.fecha === hoyVista() ? "Corregir lo de hoy" : "Corregir «¿Cómo voy?»") : "¿Cómo voy?", cuerpo: `<div data-cg-cuerpo>${htmlComoVoy()}</div>`, pie: `<span class="err" data-cg-err style="flex:1 1 140px"></span>${ex ? `<button class="btn danger" data-act="cg-borrar" data-2step="Borrar de verdad">Borrar</button>` : ""}<button class="btn primary" data-act="cg-guardar">Guardar</button>`, onClose: () => (S.cg = null) });
+    notaComoVoy();
+  }
+  /** Si ya hay algo apuntado hoy, se abre eso para corregirlo (no una medición nueva) */
+  function abrirComoVoyHoy() {
+    const h = (S.datos.controles || []).filter((x) => x.fecha === hoyVista()).slice(-1)[0];
+    abrirComoVoy(h ? h.id : null);
+  }
+  function cgControlTmp() {
+    const X = S.cg;
+    const cuentas = {};
+    C.OPERATIVOS.forEach((k) => { const t = String(X.cuentas[k] || "").trim(); if (t !== "") cuentas[k] = C.num(t); });
+    return C.normControl({ id: X.id, fecha: X.fecha, cuentas, nomina: X.nomina, noCobrados: X.noCobrados, nota: String(X.nota || "").trim(), guardadoEn: C.nowISO() });
+  }
+  /** Lo último apuntado en esa cuenta antes de este día (de pista en el campo vacío) */
+  function cgUltimo(k, X) {
+    const c = (S.datos.controles || []).filter((x) => x.id !== X.id && x.fecha <= X.fecha && x.cuentas[k] != null).slice(-1)[0];
+    return c ? `El ${C.fechaCorta(c.fecha)}: ${fmtIn(c.cuentas[k])}` : "";
+  }
+  function htmlComoVoy() {
+    const X = S.cg;
+    const B = C.baseCiclo(S.datos, X.fecha);
+    const N = S.A.nombres;
+    const ok = !B.sinDatos && !B.cambio && X.fecha > B.inicio && X.fecha <= B.finMes;
+    const cuentas = C.OPERATIVOS.map((k) => {
+      const min = ok ? C.evaluarControl(S.datos, C.normControl({ fecha: X.fecha, cuentas: { [k]: 0 }, nomina: X.nomina, noCobrados: X.noCobrados })).cuentas[k].minimo : null;
+      return `<div class="reg-row"><div class="reg-n"><span class="dot-c" style="--c:var(--f-comun)"></span>${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></div><div class="reg-e"><span>${min != null ? `Para ir en plan, al menos ${eur(min)}` : ""}</span></div><input class="input num-in" inputmode="decimal" autocomplete="off" data-cg-k="${k}" value="${esc(X.cuentas[k])}" placeholder="${esc(cgUltimo(k, X) || "Lo que hay")}" aria-label="Saldo de ${esc(cgNombre(k))}"></div>`;
+    }).join("");
+    // recibos que el banco puede cobrar con un día o dos de retraso
+    const dudosos = ok ? B.recibos.filter((r) => r.fecha <= X.fecha && C.diasEntre(r.fecha, X.fecha) <= 2) : [];
+    const rec = dudosos.length ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Recibos de estos días</h3><p class="note" style="margin:0 0 6px">A veces el banco los cobra un día o dos tarde. Desmarca los que aún no veas en la cuenta.</p>${dudosos.map((r) => `<label class="chk"><input type="checkbox" data-cg-rec="${esc(r.id)}" ${X.noCobrados.includes(r.id) ? "" : "checked"}><span>${esc(r.concepto)} · ${eur2(r.importe)} <small>${esc(cgNombre(r.cuenta))}, día ${C.diaDe(r.fecha)}</small></span></label>`).join("")}</div>` : "";
+    const nom = ok && C.diaDe(X.fecha) >= 25 ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">¿Ha entrado ya la nómina?</h3><p class="note" style="margin:0 0 6px">Si ya está en la cuenta, la app la quita: es del ciclo siguiente.</p>${["A", "B"].map((m) => `<label class="chk"><input type="checkbox" data-cg-nom="${m}" ${X.nomina[m] ? "checked" : ""}><span>La de ${esc(N[m])} <small>${eur(B.nominaSig[m])} según las reglas</small></span></label>`).join("")}</div>` : "";
+    const aviso = B.sinDatos ? "Hace falta al menos una foto de saldos." : B.cambio ? "Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas: elige un día del 5 al último del mes." : X.fecha <= B.inicio ? `Elige un día posterior a la foto de saldos (${C.fechaCorta(B.inicio)}).` : X.fecha > B.finMes ? "Elige un día hasta el último del mes." : "";
+    return `<p class="sub" style="margin:0 0 10px">Apunta lo que hay hoy en una o varias cuentas de ${BN.d}. No es la foto de saldos: no cambia el cierre del mes.</p>
+      <div class="field"><label for="cg-f">Día</label><input id="cg-f" class="input" type="date" data-cg="fecha" value="${esc(X.fecha)}" max="${esc(hoyVista())}"></div>
+      ${aviso ? `<div class="callout warn" style="margin-top:10px">${esc(aviso)}</div>` : `${cuentas}${rec}${nom}<div class="cg-res" data-cg-res></div>`}`;
+  }
+  function notaComoVoy() {
+    const X = S.cg;
+    if (!X) return;
+    const el = $("[data-cg-res]");
+    const b = $("[data-act=cg-guardar]");
+    const ctl = cgControlTmp();
+    const n = Object.keys(ctl.cuentas).length;
+    const R = el && n ? C.evaluarControl(S.datos, ctl) : null;
+    if (el) el.innerHTML = R && R.cuentas ? Object.keys(R.cuentas).map((k) => {
+      const m = R.cuentas[k], p = R.presupuesto[k];
+      const [et, cls] = CG_EST[m.estado];
+      return `<div class="cg-r"><div class="nv-fila" style="padding:0"><b>${esc(cgNombre(k))}</b><span class="tag ${cls}">${et}</span></div><p class="note" style="margin:2px 0 0">Gastado ${eur(m.gastado)} de ${eur(p.ventana)} (lo previsto a día ${m.dias}: ${eur(m.previsto)}): ${cgDif(m)}. ${m.quedan > 0 ? `Quedan ${eur(m.quedan)}${m.porDia != null ? `, ${eur(m.porDia)} al día` : ""}.` : `Te has pasado ${eur(-m.quedan)}.`}${m.pronostico != null ? ` Al ritmo de ahora, el día 5 ${m.pronostico >= 0 ? `sobrarían ${eur(m.pronostico)}` : `faltarían ${eur(-m.pronostico)}`}.` : ""}</p>${m.descubierto ? `<p class="note delta-neg" style="margin:2px 0 0">Ojo: no llega para los recibos que quedan (faltan ${eur(-m.trasRecibos)}).</p>` : ""}</div>`;
+    }).join("") : "";
+    const B = C.baseCiclo(S.datos, X.fecha);
+    const fechaOk = /^\d{4}-\d{2}-\d{2}$/.test(String(X.fecha || "")) && !B.sinDatos && !B.cambio && X.fecha > B.inicio && X.fecha <= B.finMes && X.fecha <= hoyVista();
+    if (b) b.disabled = !n || !fechaOk;
+  }
+  function guardarComoVoy() {
+    const X = S.cg;
+    if (!X) return;
+    const obj = cgControlTmp();
+    if (!Object.keys(obj.cuentas).length) { const err = $("[data-cg-err]"); if (err) err.textContent = "Apunta al menos una cuenta."; return; }
+    const nuevo = X.nuevo;
+    cerrarSheet(true);
+    cambiar((d) => { d.controles = d.controles || []; const i = d.controles.findIndex((x) => x.id === obj.id); if (i >= 0) d.controles[i] = obj; else d.controles.push(obj); d.controles.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn)); }, nuevo ? "Apuntado cómo vais de gasto" : "Medición del gasto actualizada");
+  }
+  /* ----- detalle de una cuenta: gráfica del ciclo, de dónde sale el presupuesto y las mediciones ----- */
+  function svgCiclo(G, k) {
+    const p = G.presupuesto[k], serie = G.cuentas[k].serie;
+    const W = 320, H = 150, m = { l: 8, r: 8, t: 12, b: 22 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const maxV = Math.max(p.ventana, ...serie.map((x) => x.gastado), 1) * 1.08;
+    const x = (dd) => m.l + (dd / G.diasVentana) * iw, y = (v) => m.t + ih - (Math.max(0, v) / maxV) * ih;
+    const banda = `M${x(0)},${y(Math.max(0, -p.margen))} L${x(G.diasVentana)},${y(p.ventana - p.margen)} L${x(G.diasVentana)},${y(p.ventana + p.margen)} L${x(0)},${y(p.margen)} Z`;
+    const pts = serie.map((s) => `<circle cx="${x(s.dias).toFixed(1)}" cy="${y(s.gastado).toFixed(1)}" r="5" fill="${CG_COLOR[s.estado]}" stroke="var(--card)" stroke-width="2"></circle>`).join("");
+    const lin = serie.length > 1 ? `<polyline points="${serie.map((s) => `${x(s.dias).toFixed(1)},${y(s.gastado).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--ink-3)" stroke-width="1.5" stroke-dasharray="3 3"></polyline>` : "";
+    const xh = x(Math.min(G.dias, G.diasVentana));
+    return `<svg class="cg-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gastado en el ciclo frente a lo previsto">
+      <line x1="${m.l}" y1="${y(0)}" x2="${W - m.r}" y2="${y(0)}" stroke="var(--axis)"></line>
+      <path d="${banda}" fill="var(--accent-soft)"></path>
+      <line x1="${x(0)}" y1="${y(0)}" x2="${x(G.diasVentana)}" y2="${y(p.ventana)}" stroke="var(--accent)" stroke-width="2"></line>
+      <line x1="${xh}" y1="${m.t}" x2="${xh}" y2="${y(0)}" stroke="var(--ink-3)" stroke-dasharray="2 3"></line>
+      ${lin}${pts}
+      <text x="${m.l}" y="${H - 6}" font-size="11" fill="var(--ink-3)">${esc(C.fechaCorta(G.inicio))}</text>
+      <text x="${xh}" y="${H - 6}" font-size="11" fill="var(--ink-2)" text-anchor="middle">hoy</text>
+      <text x="${W - m.r}" y="${H - 6}" font-size="11" fill="var(--ink-3)" text-anchor="end">${esc(C.fechaCorta(G.fin))}</text>
+      <text x="${W - m.r}" y="${y(p.ventana) - 6}" font-size="11" fill="var(--accent)" text-anchor="end">${esc(eur(p.ventana))}</text></svg>`;
+  }
+  function abrirCiclo(k) {
+    const G = S.A.gastoCiclo;
+    if (!G || G.cambio || G.sinDatos) return;
+    const p = G.presupuesto[k], c = G.cuentas[k], m = c.med, h = c.hoy;
+    const lin = (t, v, s, cls) => `<div class="nv-fila cg-l ${cls || ""}"><span>${esc(t)}${s ? `<small>${esc(s)}</small>` : ""}</span><span class="num">${cls === "tot" ? eur2(v) : (v > 0 ? "+" : "") + eur2(v)}</span></div>`;
+    const pres = `<div class="cg-cas">${p.lineas.map((l) => lin(l.t, l.v, l.nota)).join("")}${p.ventana < p.total - 0.5 ? lin(`Desde la foto del ${C.fechaCorta(G.inicio)}`, p.ventana - p.total, `Quedan ${G.diasVentana} de ${G.diasCiclo} días`) : ""}${lin("Para gastar este ciclo", p.ventana, "", "tot")}</div>`;
+    const inicio = `<div class="cg-cas">${lin(`Foto de saldos del ${C.fechaCorta(G.inicio)}`, p.saldoFoto, G.estimado ? "Sin foto: lo esperado" : "", "tot")}${p.excedente ? lin("Lo que sobra, a las huchas", -p.excedente) : ""}${p.porMover ? lin("Dinero extra pendiente de mover", -p.porMover) : ""}${lin("Punto de partida", p.inicio, "", "tot")}</div>`;
+    const ev = m || h;
+    const recs = B_recibos(G, k, ev);
+    const movs = ev.movimientos.length || ev.extraordinarios ? `<h3 class="h3" style="margin:14px 0 4px">Otros movimientos (no son gasto)</h3><div class="cg-cas">${ev.movimientos.map((x) => lin(x.t, x.v)).join("")}${ev.extraordinarios ? `<p class="note">Gastos extraordinarios pagados desde la Común: ${eur2(ev.extraordinarios)}. Cuentan como gasto del ciclo.</p>` : ""}</div>` : "";
+    const res = m ? `<div class="callout ${m.estado === "encima" ? "warn" : m.estado === "debajo" ? "accent" : ""}"><b>${m.fecha === G.hoy ? "Hoy" : `El ${C.fechaCorta(m.fecha)}`} había ${eur2(m.saldo)}.</b> Gastado ${eur2(m.gastado)}; lo previsto a día ${m.dias} era ${eur2(m.previsto)}: ${cgDif(m)}. ${m.quedan > 0 ? `Quedan ${eur2(m.quedan)}${m.porDia != null ? ` (${eur2(m.porDia)} al día)` : ""}.` : `Te has pasado ${eur2(-m.quedan)}.`}${m.pronostico != null ? ` Al ritmo de ahora, el día 5 ${m.pronostico >= 0 ? `sobrarían ${eur(m.pronostico)}` : `faltarían ${eur(-m.pronostico)}`}.` : ""} Con lo que arrastráis, en la cuenta quedarían ${eur2(m.trasRecibos)} tras los recibos que faltan.</div>`
+      : `<div class="callout">Para ir en plan, hoy debería haber al menos <b>${eur2(h.minimo)}</b> en la cuenta. Compáralo con la app del banco o apúntalo con «¿Cómo voy?».</div>`;
+    const hist = c.serie.length ? `<h3 class="h3" style="margin:14px 0 4px">Mediciones de este ciclo</h3><div class="rows">${c.serie.slice().reverse().map((s) => { const ct = G.controles.filter((x) => x.fecha === s.fecha && x.cuentas[k] != null).slice(-1)[0]; const [et, cls] = CG_EST[s.estado]; return `<button class="row" data-act="cg-edit" data-id="${esc(ct ? ct.id : "")}"><div><div class="row-t">${C.fechaLarga(s.fecha)}</div><div class="row-s">Había ${eur2(s.saldo)} · gastado ${eur(s.gastado)} de ${eur(s.previsto)} previstos</div></div><span class="tag ${cls}">${et}</span></button>`; }).join("")}</div>` : "";
+    abrirSheet({ titulo: `${cgNombre(k)} · para gastar este ciclo`, cuerpo: `${res}<figure class="cg-fig">${svgCiclo(G, k)}<figcaption class="note">La línea es lo que tocaría llevar gastado cada día; la franja, el margen; los puntos, lo gastado en cada medición.</figcaption></figure>
+      <h3 class="h3" style="margin:14px 0 4px">De dónde sale lo que hay para gastar</h3>${pres}
+      <h3 class="h3" style="margin:14px 0 4px">El punto de partida</h3>${inicio}${recs}${movs}${hist}`,
+      pie: G.hoy > G.finMes ? "" : `<button class="btn primary" data-act="cg-nuevo">${ico("plus")}¿Cómo voy?</button>` });
+  }
+  function B_recibos(G, k, ev) {
+    const todos = G.recibos.filter((r) => r.cuenta === k);
+    if (!todos.length) return "";
+    const cob = new Set(ev.recibosCobrados.map((r) => r.id + r.fecha));
+    return `<h3 class="h3" style="margin:14px 0 4px">Recibos del ciclo</h3><div class="rows">${todos.map((r) => `<div class="row"><div><div class="row-t">${esc(r.concepto)}</div><div class="row-s">${C.fechaCorta(r.fecha)}${r.aproximado ? " · aproximado" : ""}</div></div><div style="display:grid;justify-items:end;gap:4px"><span class="row-v">${eur2(r.importe)}</span><span class="tag ${cob.has(r.id + r.fecha) ? "" : "sim"}">${cob.has(r.id + r.fecha) ? "Cobrado" : "Por pasar"}</span></div></div>`).join("")}</div>`;
+  }
+
   function cardPlan() {
     const A = S.A;
     const pv = A.plan;
@@ -2781,11 +2933,11 @@
   const ANEXO_CAMPOS = (N) => [
     { s: "Familia", f: [["familia.nombreMiembroA", "Nombre (miembro A)", "t"], ["familia.nombreMiembroB", "Nombre (miembro B)", "t"]] },
     { s: "Nóminas netas al mes", f: [["ingresos.miembroA", `Nómina de ${N.A}`], ["ingresos.miembroB", `Nómina de ${N.B}`]] },
-    { s: "Gasto familiar", f: [["gastoFamiliar.total", "Gasto familiar mensual"], ["gastoFamiliar.domiciliadoMiembroA", `Recibos en la cuenta de ${N.A}`], ["gastoFamiliar.domiciliadoMiembroB", `Recibos en la cuenta de ${N.B}`]] },
+    { s: "Gasto familiar", f: [["gastoFamiliar.total", "Gasto familiar mensual"]], nota: () => { const dc = C.domiciliadoCasa(S.datos, C.ymDe(hoyVista())); return `Con todos los recibos de casa. Los que pagáis desde la cuenta de cada uno salen solos de Ajustes › Recibos (ahora, al mes: ${N.A} ${eur2(dc.personalA)} y ${N.B} ${eur2(dc.personalB)}).`; } },
     { s: "Dinero personal", f: [["dineroPersonal.limiteMaximoMayorAportante", "Máximo (quien más gana)"], ["dineroPersonal.limiteMinimo", "Mínimo"]] },
     { s: "Fondos personales", f: [["fondosPersonales.objetivoMiembroA", `Objetivo de ${N.A}`], ["fondosPersonales.objetivoMiembroB", `Objetivo de ${N.B}`], ["fondosPersonales.cuotaMensual", "Cuota al mes por persona"]] },
     { s: "Fondo de emergencia", f: [["fondoEmergencia.mesesCobertura", "Meses de cobertura", "n"]] },
-    { s: "Límite de las cuentas del día a día", f: [["limitesOperativos.cuentaComun", "Cuenta común"], ["limitesOperativos.cuentaPersonal", "Cada cuenta personal"]] },
+    { s: "Límite de las cuentas del día a día", f: [["limitesOperativos.cuentaComun", "Cuenta común"], ["limitesOperativos.cuentaPersonal", "Cada cuenta personal"]], nota: () => { const dc = C.domiciliadoCasa(S.datos, C.ymDe(hoyVista())); return dc.personalA || dc.personalB ? `A la cuenta personal de cada uno se le suman sus recibos de casa (ese dinero está para los recibos, no sobra): ${N.A} +${eur2(dc.personalA)}, ${N.B} +${eur2(dc.personalB)}.` : ""; } },
     { s: "Fase 1 · reparto de la capacidad de ahorro (%)", f: [["porcentajesCapacidadAhorro.fase1.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase1.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase1.inversion", "Inversión", "p"]], suma: "fase1" },
     { s: "Fase 2 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase2.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase2.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase2.inversion", "Inversión", "p"]], suma: "fase2" },
     { s: "Fase 3 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase3.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase3.inversion", "Inversión", "p"]], suma: "fase3" },
@@ -2933,7 +3085,7 @@
         ${rsSel.length ? `<div class="rows" style="margin-top:6px">${rsSel.map((x) => `<div class="row"><div><div class="row-t">${esc(x.concepto)}</div><div class="row-s">Día ${x.dia} · ${esc(C.nombreOperativa(x.cuenta, P))}${x.cadaMeses > 1 ? ` · ${esc(PERIODO_TXT[x.cadaMeses].toLowerCase())}` : ""}</div></div><div class="row-v">${impDom(x)}</div></div>`).join("")}</div>` : `<p class="note" style="text-align:center">Ese mes no hay recibos.</p>`}</div>`;
     }
     const recChart = d.domiciliaciones.length ? `<div style="margin-top:16px"><h3 class="h3">${mx <= 0 ? "Sin recibos con estos filtros en los próximos 12 meses" : mx > mn * 1.15 ? `El mes más cargado es ${MESES_L[+mesMax.mes.slice(5, 7) - 1]}: ${eur(mx)}` : `Recibos estables: unos ${eur(mx)} al mes`}</h3><p class="sub">Próximos 12 meses, por cuenta de cargo${actDom ? " · con los filtros de arriba" : ""}</p><div class="fig short" id="g-rec" aria-label="Recibos de los próximos 12 meses"></div>${legend([{ n: "Cuenta común", c: GR.comun.c }, { n: "Cuentas personales", c: GR.personales.c }])}</div>` : "";
-    const avisoDom = v && d.domiciliaciones.length && (Math.round(porCuenta.personalA) !== Math.round(P.gastoFamiliar.domiciliadoMiembroA) || Math.round(porCuenta.personalB) !== Math.round(P.gastoFamiliar.domiciliadoMiembroB)) ? `<p class="note warn">En el Anexo: ${N.A} ${eur(P.gastoFamiliar.domiciliadoMiembroA)} y ${N.B} ${eur(P.gastoFamiliar.domiciliadoMiembroB)} al mes en recibos. Aquí la media sale ${eur2(porCuenta.personalA)} y ${eur2(porCuenta.personalB)}.</p>` : "";
+    const avisoDom = "";
     const margen = d.ajustes.margenAproximados != null ? d.ajustes.margenAproximados : 15;
     const domCard = `<section class="card" id="sec-dom">${cardHead("Domiciliaciones", d.domiciliaciones.length ? `Media al mes: común ${eur2(porCuenta.comun)} · ${esc(N.A)} ${eur2(porCuenta.personalA)} · ${esc(N.B)} ${eur2(porCuenta.personalB)}` : "Recibos que se cargan en vuestras cuentas. Sirven para calcular excedentes y descubiertos.")}
       ${bloqueMes}${d.domiciliaciones.length ? `<h3 class="h3" style="margin:4px 0 2px">${actDom ? "Domiciliaciones filtradas" : "Todas las domiciliaciones"}</h3>${filtrosDom}${domRows ? `<div class="rows">${domRows}</div>` : `<div class="empty">Ninguna con estos filtros.</div>`}` : ""}${avisoDom}${d.domiciliaciones.some((x) => x.importeTipo === "aproximado") ? `<p class="note">A los recibos aproximados se les suma un ${String(margen).replace(".", ",")}&nbsp;% al calcular excedentes y descubiertos. Lo cambias en Ajustes.</p>` : ""}${recChart}<div class="btn-row" style="margin-top:12px"><button class="btn" data-act="dom-nueva">${ico("plus")}Añadir domiciliación</button></div></section>`;
@@ -2954,7 +3106,7 @@
       </div>
       <div class="field" style="margin-top:14px"><span class="lbl">Tema</span><div class="seg" role="group" aria-label="Tema">${[["oscuro", "Oscuro"], ["claro", "Claro"], ["sistema", "Sistema"]].map(([k, t]) => `<button data-act="tema" data-v="${k}" aria-pressed="${tema === k}">${t}</button>`).join("")}</div></div></section>`;
     // diseño sencillo, entrando desde Ajustes: solo la sección elegida
-    const solo = NUEVO && S.cfgSolo ? { "sec-anexo": anexoCard, "sec-dom": domCard, "sec-ordenes": ordCard, "sec-bancos": cardBancos(), "sec-escenario": cardEscenario() + ajCard }[S.cfgSolo] : null;
+    const solo = S.cfgSolo ? { "sec-anexo": anexoCard, "sec-dom": domCard, "sec-ordenes": ordCard, "sec-bancos": cardBancos(), "sec-escenario": cardEscenario() + ajCard }[S.cfgSolo] : null;
     if (solo) return `<div class="stack-l nv-col">${solo}</div>`;
     return head("Configuración", "Las reglas de la familia", "Anexo I con versiones, recibos domiciliados y órdenes permanentes.") +
       `<div class="grid-2 lay-cols"><div class="stack-l">${anexoCard}${domCard}</div><div class="stack-l">${ordCard}${cardBancos()}${cardEscenario()}${ajCard}</div></div>`;
@@ -3004,7 +3156,7 @@
     const secs = ANEXO_CAMPOS(N).map((sec) => {
       const cap = sec.suma ? capacidadFase(P, sec.suma) : 0;
       const tit = sec.suma ? `${sec.s.replace(" (%)", "")} · ${eur(cap)}/mes` : sec.s;
-      return `<div><h3 class="h3" style="margin-bottom:4px">${esc(tit)}</h3><div class="kv">${sec.f.map(([p, l, t]) => `<span>${esc(l)}</span><span>${fmtV(t, getP(P, p))}${t === "p" && sec.suma ? ` · <b>${eur(Math.round((cap * C.num(getP(P, p))) / 100))}</b>` : ""}</span>`).join("")}</div>${sec.suma === "fase1" ? `<p class="note" style="margin-top:4px">En fase 1 la capacidad descuenta ${eur(2 * C.num(P.fondosPersonales.cuotaMensual))} que van a los fondos personales.</p>` : ""}</div>`;
+      return `<div><h3 class="h3" style="margin-bottom:4px">${esc(tit)}</h3>${sec.nota && sec.nota() ? `<p class="note" style="margin:0 0 4px">${esc(sec.nota())}</p>` : ""}<div class="kv">${sec.f.map(([p, l, t]) => `<span>${esc(l)}</span><span>${fmtV(t, getP(P, p))}${t === "p" && sec.suma ? ` · <b>${eur(Math.round((cap * C.num(getP(P, p))) / 100))}</b>` : ""}</span>`).join("")}</div>${sec.suma === "fase1" ? `<p class="note" style="margin-top:4px">En fase 1 la capacidad descuenta ${eur(2 * C.num(P.fondosPersonales.cuotaMensual))} que van a los fondos personales.</p>` : ""}</div>`;
     }).join("");
     const pe = C.normPagas(P.pagasExtra);
     const secPagas = `<div><h3 class="h3" style="margin-bottom:4px">Pagas extra</h3><div class="kv"><span>${esc(N.A)}</span><span>${esc(pagasTxt(pe.miembroA))}</span><span>${esc(N.B)}</span><span>${esc(pagasTxt(pe.miembroB))}</span><span>Se queda cada uno</span><span>${String(pe.personalPct).replace(".", ",")}&nbsp;%</span><span>El resto va a</span><span>${pe.reparto === "porcentajes" ? "% de la fase" : "Destino de la fase"}</span></div></div>`;
@@ -3031,7 +3183,7 @@
     S.anx = { vals: base, vigenteDesde: editando ? fuente.vigenteDesde : hoyVista(), motivo: editando ? fuente.motivo || "" : "", editId: editando ? fuente.id : null };
     const N = { A: base.familia.nombreMiembroA, B: base.familia.nombreMiembroB };
     S.anx.modo = { fase1: "p", fase2: "p", fase3: "p" };
-    const secs = ANEXO_CAMPOS(N).map((sec) => sec.suma ? `<fieldset style="border:0;padding:0;margin:0" class="field" data-anx-fase="${sec.suma}">${repartoHTML(sec.suma)}</fieldset>` : `<fieldset style="border:0;padding:0;margin:0" class="field"><legend class="h3" style="margin-bottom:8px">${esc(sec.s)}</legend><div class="form-grid two">${sec.f.map(([p, l, t]) => `<div class="field"><label for="anx-${p}">${esc(l)}</label><input id="anx-${p}" class="input ${t === "t" ? "" : "num-in"}" ${t === "t" ? "" : 'inputmode="decimal"'} data-anx="${p}" data-t="${t || "e"}" value="${esc(t === "t" ? getP(base, p) : String(getP(base, p)).replace(".", ","))}"></div>`).join("")}</div>${sec.suma ? `<p class="note" data-anx-suma="${sec.suma}"></p>` : ""}</fieldset>`).join("");
+    const secs = ANEXO_CAMPOS(N).map((sec) => sec.suma ? `<fieldset style="border:0;padding:0;margin:0" class="field" data-anx-fase="${sec.suma}">${repartoHTML(sec.suma)}</fieldset>` : `<fieldset style="border:0;padding:0;margin:0" class="field"><legend class="h3" style="margin-bottom:8px">${esc(sec.s)}</legend><div class="form-grid two">${sec.f.map(([p, l, t]) => `<div class="field"><label for="anx-${p}">${esc(l)}</label><input id="anx-${p}" class="input ${t === "t" ? "" : "num-in"}" ${t === "t" ? "" : 'inputmode="decimal"'} data-anx="${p}" data-t="${t || "e"}" value="${esc(t === "t" ? getP(base, p) : String(getP(base, p)).replace(".", ","))}"></div>`).join("")}</div>${sec.suma ? `<p class="note" data-anx-suma="${sec.suma}"></p>` : ""}${sec.nota && sec.nota() ? `<p class="note">${esc(sec.nota())}</p>` : ""}</fieldset>`).join("");
     abrirSheet({
       titulo: editando ? "Corregir versión del Anexo I" : "Nueva versión del Anexo I",
       cuerpo: `<p class="note">${editando ? "Corriges esta versión en su sitio: el plan, la proyección y los avisos se recalculan con ella. Si las reglas han cambiado a partir de una fecha, mejor crea una versión nueva." : "Se guarda como una versión nueva. Las anteriores se conservan para el histórico y el plan."}</p>
@@ -3103,7 +3255,7 @@
 
   function abrirDom(id) {
     const ex = id ? S.datos.domiciliaciones.find((x) => x.id === id) : null;
-    S.dom = ex ? { id: ex.id, nuevo: false, concepto: ex.concepto, importe: fmtIn(ex.importe), dia: String(ex.dia), cuenta: ex.cuenta, cadaMeses: ex.cadaMeses || 1, primerMes: ex.primerMes || 1, importeTipo: ex.importeTipo || "fijo", desde: ex.desde || "", hasta: ex.hasta || "" } : { id: C.genId("dom"), nuevo: true, concepto: "", importe: "", dia: "10", cuenta: "comun", cadaMeses: 1, primerMes: +C.hoyISO().slice(5, 7), importeTipo: "fijo" };
+    S.dom = ex ? { id: ex.id, nuevo: false, concepto: ex.concepto, importe: fmtIn(ex.importe), dia: String(ex.dia), cuenta: ex.cuenta, cadaMeses: ex.cadaMeses || 1, primerMes: ex.primerMes || 1, importeTipo: ex.importeTipo || "fijo", desde: ex.desde || "", hasta: ex.hasta || "", personal: !!ex.personal } : { id: C.genId("dom"), nuevo: true, concepto: "", importe: "", dia: "10", cuenta: "comun", cadaMeses: 1, primerMes: +C.hoyISO().slice(5, 7), importeTipo: "fijo" };
     const P = S.A.params;
     const D = S.dom;
     abrirSheet({
@@ -3114,7 +3266,8 @@
         <div class="form-grid two"><div class="field"><label for="dom-cada">Cada cuánto</label><select id="dom-cada" class="input" data-dom="cadaMeses">${C.PERIODOS.map((n) => `<option value="${n}" ${D.cadaMeses === n ? "selected" : ""}>${PERIODO_TXT[n]}</option>`).join("")}</select></div><div class="field ${D.cadaMeses > 1 ? "" : "hidden"}" data-dom-wrap="mes"><label for="dom-pm">Un mes en que se cobra</label><select id="dom-pm" class="input" data-dom="primerMes">${MESES_L.map((m, i) => `<option value="${i + 1}" ${D.primerMes === i + 1 ? "selected" : ""}>${m[0].toUpperCase() + m.slice(1)}</option>`).join("")}</select></div></div>
         <p class="note" data-dom-meses></p>
         ${camposFechas("dom", D, "Ej.: un préstamo a 12 meses. Sin fechas, no caduca.")}
-        <div class="field"><span class="lbl">Cuenta</span><div class="seg block" role="group">${C.OPERATIVOS.map((c) => `<button type="button" data-act="dom-cuenta" data-v="${c}" aria-pressed="${D.cuenta === c}">${esc(C.nombreOperativa(c, P))}</button>`).join("")}</div></div>`,
+        <div class="field"><span class="lbl">Cuenta</span><div class="seg block" role="group">${C.OPERATIVOS.map((c) => `<button type="button" data-act="dom-cuenta" data-v="${c}" aria-pressed="${D.cuenta === c}">${esc(C.nombreOperativa(c, P))}</button>`).join("")}</div></div>
+        <div class="field ${D.cuenta === "comun" ? "hidden" : ""}" data-dom-wrap="personal"><span class="lbl">¿De quién es este recibo?</span><div class="seg block" role="group"><button type="button" data-act="dom-personal" data-v="0" aria-pressed="${!D.personal}">De casa</button><button type="button" data-act="dom-personal" data-v="1" aria-pressed="${!!D.personal}">Solo de esta persona</button></div><p class="note">De casa (luz, comunidad…): esa persona pone menos en la Común. Solo suyo (su gimnasio): lo paga su dinero personal.</p></div>`,
       pie: `${D.nuevo ? "" : `<button class="btn danger" data-act="dom-borrar" data-2step="Borrar de verdad">Borrar</button>`}<span style="flex:1"></span><button class="btn primary" data-act="dom-guardar">Guardar</button>`,
       onClose: () => (S.dom = null),
     });
@@ -3228,7 +3381,7 @@
     render();
   }
   async function copiar(forzar) {
-    if (!forzar && NUEVO && S.modo === "real" && avFrenar(() => copiar(true))) return;
+    if (!forzar && S.modo === "real" && avFrenar(() => copiar(true))) return;
     const txt = JSON.stringify(C.serializar(datosCompletos(), S.ui.quien || undefined), null, 2);
     let ok = false;
     try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {
@@ -3264,7 +3417,7 @@
   /** Nombre con el que se descarga: el base más la fecha y la hora, para que cada copia diga de cuándo es */
   const nombreDescarga = () => nombreArchivo().replace(/\.json$/i, "") + "_" + marcaHora() + ".json";
   function marcarCopiado() {
-    if (NUEVO && S.modo === "real") avAlGuardarCopia(); // antes de recordar el archivo: compara con el anterior
+    if (S.modo === "real") avAlGuardarCopia(); // antes de recordar el archivo: compara con el anterior
     if (S.modo === "real") { recordarArchivo(datosCompletos()); cerrarSheet(true); S.sinCopiar = false; LS.del(K.pend); LS.set(K.copia, C.nowISO()); }
     pintarShell();
     if (S.ruta === "datos") render();
@@ -3272,7 +3425,7 @@
   const descargaDirecta = () => !window.claude;
   const puedeDescargar = () => !!S.dl || descargaDirecta();
   async function descargar(forzar) {
-    if (!forzar && NUEVO && S.modo === "real" && avFrenar(() => descargar(true))) return;
+    if (!forzar && S.modo === "real" && avFrenar(() => descargar(true))) return;
     const txt = JSON.stringify(C.serializar(datosCompletos(), S.ui.quien || undefined), null, 2);
     if (!S.dl && descargaDirecta()) {
       try {
@@ -3936,6 +4089,12 @@
     "nex-guardar": () => guardarExtraNino(),
     "nex-borrar": (el) => { if (!armar(el)) return; const X = S.nex; cerrarSheet(true); cambiar((d) => { const n = (d.ninos || []).find((x) => x.id === X.ninoId); if (n) { n.extras = n.extras.filter((e) => e.id !== X.id); n.guardadoEn = C.nowISO(); } }, "Aportación extra borrada"); },
     "ninos-anexo-ok": (el) => { const v = Number(el.getAttribute("data-ref")) || 0; cambiar((d) => (d.ajustes.ninosEnGasto = v), "Anotado: el gasto familiar ya incluye lo de los niños"); },
+    "cg-nuevo": () => abrirComoVoyHoy(),
+    "cg-edit": (el) => { const id = el.getAttribute("data-id"); if (id) abrirComoVoy(id); },
+    "cg-ver": (el) => abrirCiclo(el.getAttribute("data-k")),
+    "cg-guardar": () => guardarComoVoy(),
+    "cg-que": () => { const q = CG_QUE(); abrirSheet({ titulo: q[0], cuerpo: `<p class="lede" style="margin:0">${q[1]}</p>` }); },
+    "cg-borrar": (el) => { if (!armar(el)) return; const id = S.cg.id; cerrarSheet(true); cambiar((d) => { d.controles = (d.controles || []).filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Medición del gasto borrada"); },
     "trf-nueva": () => abrirTransferencia(null, { fecha: S.reg ? S.reg.fecha : hoyVista() }),
     "trf-edit": (el) => abrirTransferencia(el.getAttribute("data-id")),
     "trf-guardar": () => guardarTransferencia(),
@@ -3998,11 +4157,13 @@
     "dom-nueva": () => abrirDom(null),
     "dom-edit": (el) => abrirDom(el.getAttribute("data-id")),
     "dom-tipo": (el) => { S.dom.importeTipo = el.getAttribute("data-v"); $$("[data-act=dom-tipo]").forEach((b) => b.setAttribute("aria-pressed", b === el)); notaDom(); },
-    "dom-cuenta": (el) => { S.dom.cuenta = el.getAttribute("data-v"); $$("[data-act=dom-cuenta]").forEach((b) => b.setAttribute("aria-pressed", b === el)); },
+    "dom-cuenta": (el) => { S.dom.cuenta = el.getAttribute("data-v"); $$("[data-act=dom-cuenta]").forEach((b) => b.setAttribute("aria-pressed", b === el)); const w = $("[data-dom-wrap=personal]"); if (w) w.classList.toggle("hidden", S.dom.cuenta === "comun"); },
+    "dom-personal": (el) => { S.dom.personal = el.getAttribute("data-v") === "1"; $$("[data-act=dom-personal]").forEach((b) => b.setAttribute("aria-pressed", b === el)); },
     "dom-guardar": () => {
       const D = S.dom;
       if (!D.concepto.trim() || !(C.num(D.importe) > 0)) { toast("Pon concepto e importe"); return; }
       const obj = { id: D.id, concepto: D.concepto.trim(), importe: C.r2(C.num(D.importe)), dia: Math.min(31, Math.max(1, Math.round(C.num(D.dia)) || 1)), cuenta: D.cuenta, cadaMeses: Number(D.cadaMeses) || 1, primerMes: Number(D.primerMes) || 1, importeTipo: D.importeTipo === "aproximado" ? "aproximado" : "fijo", guardadoEn: C.nowISO() };
+      if (D.personal && D.cuenta !== "comun") obj.personal = true;
       if (ymValido(D.desde)) obj.desde = D.desde.trim();
       if (ymValido(D.hasta)) obj.hasta = D.hasta.trim();
       if (obj.desde && obj.hasta && obj.hasta < obj.desde) { toast("La fecha de fin es anterior al inicio"); return; }
@@ -4050,7 +4211,8 @@
     },
     "guardar-cambios": () => abrirGuardar(),
     "gc-ver": (el) => abrirDetalleCambio(Number(el.getAttribute("data-i")), el.getAttribute("data-o")),
-    "sy-ver-llegados": () => { if (!sheetState) render(); abrirLlegados(); },
+    "sy-ver-llegados": () => { if (!sheetState) render(); abrirLlegados(); if (S.ruta === "hoy") render(); },
+    "sy-llegados-visto": () => { SY.llegadosVisto = true; syGuardarLlegados(); render(); },
     "gc-descartar": (el) => { if (!armar(el)) return; descartarCambio(Number(el.getAttribute("data-i"))); },
     "toast-cerrar": () => { clearTimeout(toastT); $("#toast").classList.remove("on", "con-accion", "corto"); },
     "descartar-cambios": (el) => {
@@ -4209,7 +4371,7 @@
       "- Para dudas de uso, básate solo en la GUÍA DE LA APLICACIÓN de abajo. Indica la pantalla y los pasos exactos (por ejemplo: «Más → Configuración → Anexo I → Nueva versión»). Si la guía no lo cubre, dilo claramente; no inventes pantallas, botones ni funciones.",
       "- No des recomendaciones de inversión como si fueras un asesor. Puedes explicar cómo funciona la app y qué dicen sus cálculos.",
     ];
-    if (NUEVO) partes.push(syActivo() ? "- En este móvil está activado el «Guardado automático»: lo que cambian se guarda al pulsar «Guardar cambios» (arriba), que enseña la lista de cambios (cada uno con el valor de antes y el de ahora; «Ver detalle» abre todos los campos; las transferencias automáticas salen juntas) y deja descartar cada uno, pidiendo confirmar; al llegar cambios del otro móvil sale «Ha llegado N cambios» y «Ver» abre la misma lista; se sube cifrado y el otro móvil lo recibe al abrir la app. Lo que no se guarda se queda solo en ese móvil (sirve para simular). El archivo de iCloud es solo copia de seguridad mensual." : "- En este móvil no está activado el «Guardado automático»: los datos se pasan con el archivo de iCloud (descargar y abrir). Se puede activar en Ajustes → Guardado automático.");
+    partes.push(syActivo() ? "- En este móvil está activado el «Guardado automático»: lo que cambian se guarda al pulsar «Guardar cambios» (arriba), que enseña la lista de cambios (cada uno con el valor de antes y el de ahora; «Ver detalle» abre todos los campos; las transferencias automáticas salen juntas) y deja descartar cada uno, pidiendo confirmar; al llegar cambios del otro móvil sale «Ha llegado N cambios» y «Ver» abre la misma lista (queda guardada: tarjeta en Hoy hasta «Ya los he visto» y, siempre, Ajustes › Guardado automático › «Últimos cambios del otro móvil»); se sube cifrado y el otro móvil lo recibe al abrir la app. Lo que no se guarda se queda solo en ese móvil (sirve para simular). El archivo de iCloud es solo copia de seguridad mensual." : "- En este móvil no está activado el «Guardado automático»: los datos se pasan con el archivo de iCloud (descargar y abrir). Se puede activar en Ajustes → Guardado automático.");
     const bn = C.bancosDe(d), bd = C.BANCOS_DEF;
     if (bn.diario !== bd.diario || bn.colchones !== bd.colchones || bn.metas !== bd.metas)
       partes.push(`- Sus bancos tienen otro nombre que en la guía: donde la guía dice «${bd.diario}», para ellos es «${bn.diario}» (día a día); «${bd.colchones}» es «${bn.colchones}» (colchones y emergencia); «${bd.metas}» es «${bn.metas}» (Objetivos e Inversión). Usa siempre sus nombres.`);
@@ -4493,6 +4655,7 @@
     if (t.hasAttribute("data-nino") && S.nino) { const k = t.getAttribute("data-nino"); S.nino[k] = t.value; if (k === "importe" || k === "inicio") notaNino(); return; }
     if (t.hasAttribute("data-nex") && S.nex) { S.nex[t.getAttribute("data-nex")] = t.value; validarExtraNino(); return; }
     if (t.hasAttribute("data-trf") && S.trf) { S.trf[t.getAttribute("data-trf")] = t.value; notaTransferencia(); return; }
+    if (t.hasAttribute("data-cg-k") && S.cg) { S.cg.cuentas[t.getAttribute("data-cg-k")] = t.value; notaComoVoy(); return; }
     if (t.hasAttribute("data-reg-nom") && S.reg) { const m = t.getAttribute("data-reg-nom"); S.reg.nom[m] = t.value; const el = $(`[data-nom-dif="${m}"]`); if (el) el.textContent = difNomTxt(m, C.nominaEsperada(S.datos, S.reg.fecha)); refrescarEsperados(); return; }
     if (t.hasAttribute("data-imp") && S.imp) {
       const k = t.getAttribute("data-imp");
@@ -4567,6 +4730,9 @@
     if (t.hasAttribute("data-ysi") && S.ysi) { ysiFijar(t.getAttribute("data-ysi"), t.value); pintarYsi(); return; }
     if (t.hasAttribute("data-banco")) { const k = t.getAttribute("data-banco"); const v = String(t.value).replace(/\s+/g, " ").trim().slice(0, 30); cambiar((d) => { d.ajustes.bancos = Object.assign({}, d.ajustes.bancos || {}); if (v && v !== C.BANCOS_DEF[k]) d.ajustes.bancos[k] = v; else delete d.ajustes.bancos[k]; if (!Object.keys(d.ajustes.bancos).length) delete d.ajustes.bancos; }, `Banco: ${v || C.BANCOS_DEF[k]}`); return; }
     if (t.hasAttribute("data-interes")) { const f = t.getAttribute("data-interes"); const raw = String(t.value).trim(); const n = raw === "" ? 0 : Math.min(20, Math.max(0, C.num(raw))); cambiar((d) => { d.ajustes.intereses = Object.assign({}, d.ajustes.intereses || {}); if (n > 0) d.ajustes.intereses[f] = n; else delete d.ajustes.intereses[f]; if (!Object.keys(d.ajustes.intereses).length) delete d.ajustes.intereses; }, n > 0 ? `Interés: ${String(n).replace(".", ",")} % bruto` : "Sin interés"); return; }
+    if (t.getAttribute("data-cg") === "fecha" && S.cg) { S.cg.fecha = t.value || hoyVista(); const c = $("[data-cg-cuerpo]"); if (c) c.innerHTML = htmlComoVoy(); notaComoVoy(); return; }
+    if (t.hasAttribute("data-cg-rec") && S.cg) { const id = t.getAttribute("data-cg-rec"); S.cg.noCobrados = S.cg.noCobrados.filter((x) => x !== id); if (!t.checked) S.cg.noCobrados.push(id); const c = $("[data-cg-cuerpo]"); if (c) { const y = c.closest(".sheet-b").scrollTop; c.innerHTML = htmlComoVoy(); c.closest(".sheet-b").scrollTop = y; } notaComoVoy(); return; }
+    if (t.hasAttribute("data-cg-nom") && S.cg) { const m = t.getAttribute("data-cg-nom"); if (t.checked) S.cg.nomina[m] = true; else delete S.cg.nomina[m]; const c = $("[data-cg-cuerpo]"); if (c) { const y = c.closest(".sheet-b").scrollTop; c.innerHTML = htmlComoVoy(); c.closest(".sheet-b").scrollTop = y; } notaComoVoy(); return; }
     if (t.hasAttribute("data-trf-sel") && S.trf) { S.trf[t.getAttribute("data-trf-sel")] = t.value; notaTransferencia(); return; }
     if (t.hasAttribute("data-nex-sel") && S.nex) { S.nex[t.getAttribute("data-nex-sel")] = t.value; validarExtraNino(); return; }
     if (t.hasAttribute("data-f-txt")) { const [k, c] = t.getAttribute("data-f-txt").split("."); filtro(k)[c] = String(t.value).trim().slice(0, 60); guardarUI(); render(); return; }
@@ -4632,7 +4798,7 @@
   window.addEventListener("hashchange", () => { const r = rutaHash(); if (r !== S.ruta) ir(r); });
 
   /* ================= DISEÑO NUEVO (simplificado) =================
-   * Se activa con window.SFF_DISENO = "nuevo" (build «nuevo»). Mismos datos, mismo motor y las mismas pantallas
+   * Desde el 29 nov 2026 es el único diseño (la versión original se quitó). Mismos datos, mismo motor y las mismas pantallas
    * de siempre por debajo: cambia la organización (Hoy · Mi mes · Apuntar · Ahorros · Ajustes), las palabras
    * y cuánto se ve (vista sencilla o completa, guardada en este navegador).
    */
@@ -4653,6 +4819,7 @@
     foto: ["La foto de saldos", "Una vez al mes (el día 5) se apunta lo que hay en cada hucha y en cada cuenta para gastar. Junto a cada una sale lo esperado: si coincide, perfecto; si no, ha pasado algo que la app no sabe (un gasto o un ingreso extra) y os ayuda a apuntarlo."],
     sobra: ["Lo que sobra", "Cada cuenta para gastar tiene un límite. Si al hacer la foto hay más, lo que sobra se pasa a una hucha (la que toque según la etapa). La app os dice cuánto y adónde."],
     reglas: ["Nuestras reglas", "Lo que cobra cada uno, lo que cuesta la casa, el dinero que se queda cada uno y lo que debe tener cada hucha. Con eso la app calcula cuánto ahorráis y cómo repartirlo. Si algo cambia (una subida de sueldo), se crea una versión nueva y lo anterior se conserva."],
+    ciclo: CG_QUE(),
     vista: ["Vista sencilla o completa", "Las dos tienen las mismas funciones y los mismos datos. La sencilla enseña lo de cada día y cada mes y esconde lo avanzado tras «Ver detalle». La completa lo enseña todo desplegado. Se elige en cada móvil."],
   });
   const queBtn = (k, t) => `<button type="button" class="nv-que" data-act="nv-que" data-k="${k}">${ico("info")}${t || "¿Qué es esto?"}</button>`;
@@ -4711,7 +4878,7 @@
     const recPend = C.r2(recH.filter((x) => x.dia > C.diaDe(A.hoy)).reduce((a, x) => a + x.importe, 0));
     const recAprox = recH.some((x) => x.importeTipo === "aproximado");
     const recibosCard = S.datos.domiciliaciones.length ? `<button type="button" class="card nv-recibos" data-act="hoy-recibos" data-mes="${ymH}"><div class="nv-fila"><span class="kicker" style="margin:0">Recibos domiciliados · ${esc(C.mesLargo(ymH).split(" de ")[0])}</span>${ico("chev")}</div><div class="nv-fila"><b class="num h2" style="margin:0">${recAprox ? "≈ " : ""}${eur(recTot)}</b><span class="sub" style="margin:0">${recPend > 0 ? `quedan ${recAprox ? "≈ " : ""}${eur(recPend)}` : "ya cobrados todos"}</span></div></button>` : "";
-    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${tocaHTML}${cifras}${recibosCard}${etapa}${av}${metas}${extra}</div>`;
+    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${syLlegadosHoyHTML()}${tocaHTML}${cardCiclo(true)}${cifras}${recibosCard}${etapa}${av}${metas}${extra}</div>`;
   }
 
   /* ---------- Mi mes ---------- */
@@ -4904,6 +5071,7 @@
     const op = (act, t, s, extra) => `<button type="button" class="more-item" data-act="${act}" ${extra || ""}>${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
     abrirSheet({ titulo: "¿Qué ha pasado?", cuerpo: `<div class="more-list">
       ${op("nv-ap", "Anotar los saldos de hoy", "La foto de saldos: lo que hay en cada hucha y cada cuenta", 'data-v="foto"')}
+      ${op("nv-ap", "¿Cómo voy de gasto?", `Lo que hay hoy en las cuentas de ${BN.d}, para ver si gastáis de más`, 'data-v="comovoy"')}
       ${op("nv-ap", "He pagado algo que no es del día a día", "Una avería, un regalo caro, un viaje", 'data-v="gasto"')}
       ${op("nv-ap", "Ha entrado dinero que no es nómina", "Hacienda, una venta, un regalo, un bonus", 'data-v="ingreso"')}
       ${op("nv-ap", "He movido dinero entre nuestras cuentas", `Por ejemplo, de Emergencia a ${BN.d}`, 'data-v="trf"')}
@@ -4914,6 +5082,7 @@
   function apuntar(v) {
     const A = S.A;
     if (v === "foto") { cerrarSheet(); return ir("registrar"); }
+    if (v === "comovoy") return abrirComoVoyHoy();
     if (v === "gasto") return abrirImprevisto(null);
     if (v === "ingreso") return abrirIngreso(null);
     if (v === "trf") return abrirTransferencia(null, { fecha: hoyVista() });
@@ -4934,7 +5103,7 @@
     ["Tres etapas, en orden", "Primero se llenan los colchones y la hucha de emergencia. Cuando están llenos, el ahorro va a metas e inversión. La app cambia de etapa sola y os avisa."],
     ["Cada mes, una lista", "En «Mi mes» están los pasos del día 1 al 5. Casi todo lo hace el banco solo; vosotros repartís el día 4 y el día 5 hacéis la foto de saldos y cerráis el mes. Unos 10 minutos."],
     ["¿Ha pasado algo? Pulsad +", "Un gasto que no es del día a día, dinero que entra y no es nómina, una transferencia entre vuestras cuentas o el pago de una meta. Se elige una frase y la app sabe dónde guardarlo."],
-    NUEVO && syActivo() ? ["Guardar cambios", "Cuando cambiéis algo, arriba sale «Guardar cambios»: veis la lista, descartáis lo que no queráis y se guarda cifrado; el otro móvil lo tiene al abrir la app. Lo que no guardéis se queda solo en ese móvil. Una vez al mes, guardad también la copia en iCloud. En Ajustes elegís la vista sencilla o la completa."] : ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís la vista sencilla o la completa."],
+    syActivo() ? ["Guardar cambios", "Cuando cambiéis algo, arriba sale «Guardar cambios»: veis la lista, descartáis lo que no queráis y se guarda cifrado; el otro móvil lo tiene al abrir la app. Lo que no guardéis se queda solo en ese móvil. Una vez al mes, guardad también la copia en iCloud. En Ajustes elegís la vista sencilla o la completa."] : ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís la vista sencilla o la completa."],
   ];
   function abrirBienvenida(i) {
     i = Math.max(0, Math.min(BV_().length - 1, i || 0));
@@ -5064,13 +5233,13 @@
   /** Lo último guardado: la copia subida (guardado automático), el último archivo abierto o descargado o,
    *  si en este navegador no se ha abierto ni descargado ninguno, los datos que trae la app (artifact) */
   function baseGuardada() {
-    let t = NUEVO && syActivo() ? LS.get(SY_K.base) : LS.get(K.snap);
-    if (!t && !(NUEVO && syActivo()) && HAY_INICIAL) t = DATA_INICIAL;
+    let t = syActivo() ? LS.get(SY_K.base) : LS.get(K.snap);
+    if (!t && !syActivo() && HAY_INICIAL) t = DATA_INICIAL;
     if (!t) return null;
     try { return C.normalizar(t).datos; } catch (e) { return null; }
   }
   /* ---- detalle de cada cambio: campo, valor antes y valor ahora ---- */
-  const GC_ET = { importe: "Importe", fecha: "Fecha", concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", dia: "Día del mes", cuenta: "Cuenta", origen: "Desde", destino: "Hasta", desde: "Desde", hasta: "Hasta", cadaMeses: "Cada cuántos meses", importeTipo: "Tipo de importe", hucha: "Hucha", vigenteDesde: "Vigente desde", pagada: "Pagada", mes: "Mes", diario: "Banco del día a día", colchones: "Banco de los colchones", metas: "Banco de las metas", nota: "Nota", notas: "Notas", tipo: "Tipo", miembro: "Quién" };
+  const GC_ET = { importe: "Importe", fecha: "Fecha", concepto: "Concepto", descripcion: "Descripción", nombre: "Nombre", dia: "Día del mes", cuenta: "Cuenta", origen: "Desde", destino: "Hasta", desde: "Desde", hasta: "Hasta", cadaMeses: "Cada cuántos meses", importeTipo: "Tipo de importe", personal: "Solo de esa persona", hucha: "Hucha", vigenteDesde: "Vigente desde", pagada: "Pagada", mes: "Mes", diario: "Banco del día a día", colchones: "Banco de los colchones", metas: "Banco de las metas", nota: "Nota", notas: "Notas", tipo: "Tipo", miembro: "Quién" };
   const gcEtiqueta = (path) => { const k = path.split(".").pop(); if (GC_ET[k]) return GC_ET[k]; const t = k.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); };
   function gcValor(path, v, d) {
     if (v === undefined || v === null || v === "") return "—";
@@ -5143,7 +5312,7 @@
     return `<div class="row gc-f"><div class="gc-t"${mas ? ` data-act="gc-ver" data-o="${origen}" data-i="${i}" role="button" tabindex="0"` : ""}><div class="row-t">${esc((c.acc === "cambio" && c.ts) || c.t || "Cambio")}${c.acc === "nuevo" ? ` <span class="tag ok-t">Nuevo</span>` : c.acc === "borrado" ? ` <span class="tag">Borrado</span>` : ""}</div><div class="row-s gc-s">${gcResumen(c)}</div>${mas && c.det.length > 2 ? `<span class="gc-mas">Ver detalle</span>` : ""}</div>${origen === "mio" ? `<button type="button" class="btn small ghost" data-act="gc-descartar" data-2step="Sí, descartar" data-i="${i}">Descartar</button>` : ""}</div>`;
   }
   function abrirGuardar() {
-    const sync = NUEVO && syActivo();
+    const sync = syActivo();
     const lista = cambiosSinGuardar();
     const nombre = nombreArchivo();
     const filas = (lista || []).map((c, i) => gcFila(c, i, "mio")).join("");
@@ -5202,7 +5371,7 @@
   const avGuardarCfg = (c) => LS.set(AV_K.cfg, JSON.stringify(c));
   const avIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   const avInstalada = () => (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true;
-  const avPosible = () => NUEVO && !window.claude && !enMarco() && window.isSecureContext && "serviceWorker" in navigator;
+  const avPosible = () => !window.claude && !enMarco() && window.isSecureContext && "serviceWorker" in navigator;
   const avSoportado = () => avPosible() && "PushManager" in window && "Notification" in window;
   const avNombre = (p) => (p === "B" ? S.A.nombres.B : S.A.nombres.A);
   const avOtro = (p) => (p === "A" ? "B" : "A");
@@ -5224,7 +5393,7 @@
   }
 
   /* ---------- qué ha cambiado desde el último archivo ---------- */
-  const AV_COLS = ["estados", "anexo", "imprevistos", "domiciliaciones", "ordenesPermanentes", "metas", "ingresosExtra", "ingresosPeriodicos", "transferencias", "ninos"];
+  const AV_COLS = ["estados", "anexo", "imprevistos", "domiciliaciones", "ordenesPermanentes", "metas", "ingresosExtra", "ingresosPeriodicos", "transferencias", "ninos", "controles"];
   const avAjustes = (d) => { const a = Object.assign({}, d.ajustes || {}); delete a.eventos; return a; };
   function avTexto(col, x, acc, d) {
     const P = C.paramsCiclo(d, C.ymDe(C.hoyISO()));
@@ -5242,6 +5411,7 @@
       case "domiciliaciones": return conImp(`Recibo${v}`, nom);
       case "metas": return conImp(`Meta${va}`, nom);
       case "ninos": { const s = `Cuenta de ${nom || "un niño"}${va}`; return { t: s, ts: s }; }
+      case "controles": { const f = x && x.fecha ? C.fechaCorta(x.fecha) : ""; const s = `«¿Cómo voy?»${v}${f ? " del " + f : ""}`; return { t: s, ts: s }; }
       case "ordenesPermanentes": { const s = `Transferencia automática${va}`; return { t: s, ts: s }; }
       case "transferencias": {
         const ruta = x && x.origen && x.destino ? `${C.nombreCuentaT(x.origen, P, d)} → ${C.nombreCuentaT(x.destino, P, d)}` : "";
@@ -5607,7 +5777,7 @@
    *   enseña la lista de cambios (se pueden descartar uno a uno) y al guardar se cifra y se sube. Así se
    *   puede simular sin guardar. Si los dos suben a la vez, el servidor acepta al primero y el otro vuelve a juntar.
    * - La llave y la copia que se acordó con el servidor viven en este navegador; nunca en el JSON. */
-  const SY_K = { cfg: "sff4.sync", base: "sff4.sync.base", pend: "sff4.sync.pend" };
+  const SY_K = { cfg: "sff4.sync", base: "sff4.sync.base", pend: "sff4.sync.pend", llegados: "sff4.sync.llegados" };
   const SY = { ocupado: false, otraVez: false, t: null, estado: "", error: "", tAviso: null, aplicando: false, escaner: null, hoja: null };
   const SY_AB = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const SY_TXT = new TextEncoder();
@@ -5715,14 +5885,25 @@
     SY.t = setTimeout(() => { SY.t = null; sySincronizar(); }, ms == null ? 2500 : ms);
   }
   /** Carga en la app los datos juntados con los del otro móvil */
+  /** Lo último que ha cambiado el otro móvil se guarda en este móvil: así se puede volver a ver cuando se quiera */
+  function syLeerLlegados() { try { const x = JSON.parse(LS.get(SY_K.llegados) || "null"); if (x && Array.isArray(x.l)) { SY.llegados = x.l; SY.llegadosF = x.f || ""; SY.llegadosVisto = !!x.v; } } catch (e) { /* nada guardado */ } }
+  function syGuardarLlegados() { LS.set(SY_K.llegados, JSON.stringify({ f: SY.llegadosF || "", v: !!SY.llegadosVisto, l: SY.llegados || [] })); }
+  const syCuando = () => { const f = SY.llegadosF; if (!f) return ""; const dt = new Date(f); return `${C.fechaCorta(C.hoyISO(dt))} a las ${String(dt.getHours()).padStart(2, "0")}:${String(dt.getMinutes()).padStart(2, "0")}`; };
+  /** Tarjeta de Hoy: lo que ha cambiado el otro móvil y aún no se ha mirado */
+  function syLlegadosHoyHTML() {
+    if (!syActivo() || !(SY.llegados || []).length || SY.llegadosVisto) return "";
+    const n = SY.llegados.length;
+    return `<section class="card sy-llegados"><p class="kicker">Cambios del otro móvil</p><h2 class="h2">Han llegado ${n} ${plural(n, "cambio", "cambios")}</h2><p class="sub">${esc(syCuando())}. Ya están en este móvil.</p><div class="btn-row"><button type="button" class="btn small primary" data-act="sy-ver-llegados">Ver qué ha cambiado</button><button type="button" class="btn small ghost" data-act="sy-llegados-visto">Ya los he visto</button></div></section>`;
+  }
   /** Lo que ha cambiado el otro móvil, con el mismo formato que «Guardar cambios» */
   function abrirLlegados() {
+    SY.llegadosVisto = true; syGuardarLlegados();
     const l = SY.llegados || [];
-    abrirSheet({ titulo: "Cambios del otro móvil", cuerpo: `<p class="sub" style="margin:0 0 10px">Esto es lo que ha cambiado el otro móvil y ya está en este. Toca un cambio para ver el antes y el ahora.</p>${l.length ? `<p class="kicker" style="margin:0 0 4px">${l.length} ${plural(l.length, "cambio", "cambios")}</p><div class="rows gc-lista">${l.map((c, i) => gcFila(c, i, "otro")).join("")}</div>` : `<p class="note">Solo hay cambios de orden o de formato.</p>`}<div class="stack-m" style="margin-top:14px"><button type="button" class="btn primary" data-act="cerrar-sheet">Entendido</button></div>` });
+    abrirSheet({ titulo: "Cambios del otro móvil", cuerpo: `<p class="sub" style="margin:0 0 10px">Esto es lo que ha cambiado el otro móvil${SY.llegadosF ? ` (${esc(syCuando())})` : ""} y ya está en este. Toca un cambio para ver el antes y el ahora.</p>${l.length ? `<p class="kicker" style="margin:0 0 4px">${l.length} ${plural(l.length, "cambio", "cambios")}</p><div class="rows gc-lista">${l.map((c, i) => gcFila(c, i, "otro")).join("")}</div>` : `<p class="note">Solo hay cambios de orden o de formato.</p>`}<div class="stack-m" style="margin-top:14px"><button type="button" class="btn primary" data-act="cerrar-sheet">Entendido</button></div>` });
   }
   function syAplicar(nuevos, antes) {
     const cambios = avDiferencias(antes, nuevos).filter((c) => c.t);
-    if (cambios.length) SY.llegados = gcLista(antes, nuevos);
+    if (cambios.length) { SY.llegados = gcLista(antes, nuevos); SY.llegadosF = C.nowISO(); SY.llegadosVisto = false; syGuardarLlegados(); }
     SY.aplicando = true;
     try {
       S.datos = nuevos;
@@ -6098,6 +6279,7 @@
       <div class="more-list" style="margin-top:10px">
         <button type="button" class="more-item" data-act="sy-ensenar">${ico("chev")}<span>Enseñar la llave<small>QR para el otro móvil (o uno nuevo)</small></span></button>
         <button type="button" class="more-item" data-act="sy-hoja">${ico("chev")}<span>Hoja de recuperación<small>Imagen con el QR y las letras, para imprimir o guardar</small></span></button>
+        ${(SY.llegados || []).length ? `<button type="button" class="more-item" data-act="sy-ver-llegados">${ico("chev")}<span>Últimos cambios del otro móvil<small>${SY.llegados.length} ${plural(SY.llegados.length, "cambio", "cambios")} · ${esc(syCuando())}</small></span></button>` : ""}
         <button type="button" class="more-item" data-act="sy-versiones">${ico("chev")}<span>Versiones anteriores<small>Las 30 últimas copias guardadas</small></span></button>
       </div>
       <div class="btn-row" style="margin-top:12px">${S.sinCopiar ? `<button type="button" class="btn small primary" data-act="guardar-cambios">Guardar cambios</button>` : ""}<button type="button" class="btn small" data-act="sy-cambiar" data-2step="Sí, cambiar la llave">Cambiar la llave</button><button type="button" class="btn small ghost" data-act="sy-quitar" data-2step="Sí, quitar en este móvil">Quitar en este móvil</button></div>
@@ -6184,7 +6366,7 @@
     doc.addEventListener("input", (ev) => { const t = ev.target; if (t.hasAttribute && t.hasAttribute("data-av-codigo")) AV.borrador.codigo = t.value; });
   }
 
-  if (NUEVO) {
+  {
     Object.assign(RUTAS, {
       hoy: { t: "Hoy", f: () => vHoy() },
       mimes: { t: "Mi mes", f: () => vMiMes() },
@@ -6234,13 +6416,14 @@
 
   /* ================= ARRANQUE ================= */
   S.almacen = LS.ok();
-  if (NUEVO && bloqueoGuardado()) pintarBloqueo("");
-  if (NUEVO) vigilarBloqueo();
+  if (bloqueoGuardado()) pintarBloqueo("");
+  vigilarBloqueo();
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) { /* sin persistencia */ }
   try { Object.assign(S.ui, JSON.parse(LS.get(K.ui) || "{}")); } catch (e) { /* ajustes por defecto */ }
   S.ui.anio = null;
   S.modo = LS.get(K.modo) === "ejemplo" ? "ejemplo" : "real";
   S.ejId = LS.get(K.ejId) || "marta";
+  syLeerLlegados();
   S.sinCopiar = LS.get(K.pend) === "1";
   S.datos = leerSlot(S.modo);
   if (S.modo === "real" && LS.get(K.firma) != null) { S.sinCopiar = firmaDatos(S.datos) !== LS.get(K.firma); if (!S.sinCopiar) { LS.del(K.pend); if (!LS.get(K.snap)) LS.set(K.snap, JSON.stringify(C.serializar(S.datos))); } }
@@ -6249,8 +6432,8 @@
   S.ruta = rutaHash();
   pintarShell();
   render();
-  if (NUEVO) { avIniciar(); syIniciar(); }
-  if (NUEVO && !LS.get("sff4.bienvenida") && !bloqueoGuardado()) setTimeout(() => abrirBienvenida(0), 400);
+  avIniciar(); syIniciar();
+  if (!LS.get("sff4.bienvenida") && !bloqueoGuardado()) setTimeout(() => abrirBienvenida(0), 400);
   if (!iniciarDescargas()) window.addEventListener("load", () => { if (!iniciarDescargas()) setTimeout(iniciarDescargas, 1500); }, { once: true });
   window.SFFApp = { S, C, ir, recalcular, render, cambiar };
 }

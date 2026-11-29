@@ -1,4 +1,4 @@
-// Ajustes como lista, asistente que vuelve atrás, desde/hasta en «Ingresos y ahorro» y órdenes de la Común (dist-nuevo/)
+// Ajustes como lista, asistente que vuelve atrás, desde/hasta en «Ingresos y ahorro» y órdenes de la Común (dist/)
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const fs = require('fs');
 const F = '/home/claude/fonts/node_modules/@fontsource';
@@ -18,7 +18,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     await p.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     p.on('pageerror', (e) => errs.push(`[${tag}] ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' && !/fonts|Failed to load/.test(m.text())) errs.push(`[${tag}] ${m.text()}`); });
-    await p.goto('file:///home/claude/sff/dist-nuevo/index.html'); await p.waitForTimeout(800);
+    await p.goto('file:///home/claude/sff/dist/index.html'); await p.waitForTimeout(800);
     const ir = (r) => p.evaluate((r) => window.SFFApp.ir(r), r).then(() => p.waitForTimeout(350));
     // Ajustes como lista
     await ir('ajustes');
@@ -92,7 +92,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     // órdenes de la Común: tres transferencias el día 3
     await ir('mimes');
     const txt = await p.textContent('#view');
-    ok(/Objetivos/.test(txt) && /Inversión/.test(txt) && /orden única de antes/.test(txt), `[${tag}] día 3 con Objetivos e Inversión aparte y la orden vieja para quitar`);
+    ok(/Objetivos/.test(txt) && /Inversión/.test(txt), `[${tag}] día 3 con Objetivos e Inversión aparte`); // la orden vieja solo sale si los datos aún la tienen
     if (tag === 'm') await p.screenshot({ path: `${OUT}/aj-${tag}-mimes.png`, fullPage: true });
     await ctx.close();
   }

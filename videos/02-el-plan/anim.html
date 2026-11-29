@@ -1,0 +1,192 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(m.woff2);font-weight:200 800}
+@font-face{font-family:N;src:url(n.woff2);font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0b0e13;color:#e9edf3;font-family:M;font-variant-numeric:tabular-nums}
+.sc{position:absolute;inset:0;display:none}
+.a{position:absolute;will-change:transform,opacity}
+.k{left:80px;top:150px;font-size:30px;font-weight:800;letter-spacing:5px;color:#5fd4b4;text-transform:uppercase}
+.h{left:80px;top:205px;width:920px;font-family:N;font-size:86px;line-height:1.04;font-weight:500}
+.card{background:#151a23;border:2px solid rgba(214,226,255,.12);border-radius:40px;box-shadow:0 40px 70px -35px #000}
+.row{left:80px;width:920px;display:flex;align-items:center;gap:30px;padding:0 38px;font-size:40px;font-weight:600}
+.row b{margin-left:auto;font-size:44px;font-weight:800;white-space:nowrap}
+.row small{display:block;font-size:30px;color:#aab3c2;font-weight:500;margin-top:4px}
+.ic{width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{text-align:center;left:0;width:1080px}
+.pill{border-radius:99px;padding:18px 34px;font-size:34px;font-weight:700;white-space:nowrap;background:#1d2330;border:2px solid rgba(214,226,255,.14)}
+.mint{background:#5fd4b4;color:#052a20;border:0}
+#cap{position:absolute;left:70px;width:940px;top:1500px;display:flex;justify-content:center}
+#cap span{background:rgba(3,5,9,.85);border-radius:24px;padding:18px 30px;font-size:40px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance}
+#bar{position:absolute;left:0;top:0;height:8px;background:#5fd4b4}
+.blob{position:absolute;width:900px;height:900px;border-radius:50%}
+</style><body>
+<div class="blob" id="b1" style="background:radial-gradient(closest-side,rgba(95,212,180,.17),transparent)"></div>
+<div class="blob" id="b2" style="background:radial-gradient(closest-side,rgba(143,131,230,.16),transparent)"></div>
+<div id="root"></div><div id="cap"><span></span></div><div id="bar"></div>
+<script>
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',flag:'M5 21V4h13l-3 4 3 4H5',chart:'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',shieldp:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',drop:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',gym:'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',cart:'M3 4h3l2 11h10l3-8H7M9 20h.1M17 20h.1',money:'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z',bell:'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z',swap:'M4 8h15l-4-4M20 16H5l4 4',check:'M4 12l5 5L20 6',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',tool:'M14 7a5 5 0 016-3l-3 3 1 3 3 1 1-3a5 5 0 01-7 6l-8 8-3-3 8-8a5 5 0 012-4z',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',plane:'M3 13l18-9-6 17-3-7z'};
+const C={m:'#5fd4b4',p:'#8f83e6',e:'#d27454',o:'#4f98db',i:'#b38c2c',g:'#7d8594',n:'#d77fa8',w:'#e7b24c'};
+const ic=(n,c)=>`<div class="ic" style="color:${c};background:${c}26"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></div>`;
+const D=JSON.parse(window.TJ);
+let M,L; // marks de la escena
+const m=(i,o=0)=>(M[i]??0)+o;
+const el=(cls,style,html,at=0,fx='up',extra='')=>`<div class="a ${cls}" style="${style}" data-at="${at}" data-fx="${fx}" ${extra}>${html}</div>`;
+const head=(k,h)=>el('k','',k,0.05)+el('h','',h,0.15);
+const row=(y,icon,col,title,sub,val,at,hh=150)=>el('card row',`top:${y}px;height:${hh}px`,`${ic(icon,col)}<div>${title}${sub?`<small>${sub}</small>`:''}</div>${val?`<b>${val}</b>`:''}`,at,'side');
+const num=(to,suf,at,d=1.1)=>`<span data-num="${to}" data-t="${at}" data-d="${d}">0</span>${suf}`;
+const tap=(y,t,at,cls='mint')=>el('mid',`top:${y}px`,`<span class="pill ${cls}" style="display:inline-block">${t}</span>`,at,'pop');
+const person=(x,y,c,name,at,s=200)=>el('',`left:${x}px;top:${y}px;width:${s}px;text-align:center`,`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c}30;border:5px solid ${c};display:flex;align-items:center;justify-content:center;color:${c}"><svg width="${s*.55}" height="${s*.55}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${P.user}"/></svg></div><div style="font-size:36px;font-weight:700;margin-top:14px">${name}</div>`,at,'pop');
+
+const UPD={};
+const cl0=x=>Math.max(0,Math.min(1,x)),ez=x=>x*x*(3-2*x);
+const GREEN='#5fd4b4',RED='#ec6f66',PLAN='#9aa7c0';
+/* ---- gráfica plan / real ---- */
+const MESES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago'];
+const PL=[7363,8723,11083,12443,13803,15163,16523,16133];
+const DF=[0,120,120,20,170,-130,170,170];
+const X=k=>70+k*108, Y=v=>370-(v-6500)*(300/10500);
+const YR=k=>Y(PL[k])-DF[k]*.2;
+const path=(n,f)=>Array.from({length:n+1},(_,k)=>(k?'L':'M')+X(k)+' '+f(k).toFixed(1)).join(' ');
+const badge=v=>v===0?['Igual que el plan',PLAN]:v>0?['+'+v+' € por encima',GREEN]:['−'+(-v)+' € por debajo',RED];
+/* gráfica hasta el mes n; el último tramo se dibuja en el momento «at» */
+const chart=(y,n,at,from,to,atB)=>{
+ let g='';for(let k=0;k<8;k++)g+=`<text x="${X(k)}" y="425" text-anchor="middle" font-family="M" font-size="26" fill="${k<=n?'#e9edf3':'#5d6678'}">${MESES[k]}</text>`;
+ const base=`<svg width="920" height="450" viewBox="0 0 920 450">${g}
+  <path d="${path(n-1,k=>Y(PL[k]))}" fill="none" stroke="${PLAN}" stroke-width="6" stroke-dasharray="14 12"/>
+  <path d="${path(n-1,YR)}" fill="none" stroke="${GREEN}" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+ let s=el('card',`left:60px;top:${y}px;width:960px;height:460px`,'',.3,'fade');
+ s+=el('',`left:80px;top:${y+5}px`,base,.4,'fade');
+ s+=el('',`left:80px;top:${y+5}px`,`<svg width="920" height="450" viewBox="0 0 920 450"><path d="M${X(n-1)} ${Y(PL[n-1])}L${X(n)} ${Y(PL[n])}" fill="none" stroke="${PLAN}" stroke-width="6" stroke-dasharray="14 12"/><path d="M${X(n-1)} ${YR(n-1)}L${X(n)} ${YR(n)}" fill="none" stroke="${GREEN}" stroke-width="8" stroke-linecap="round"/><circle cx="${X(n)}" cy="${YR(n)}" r="13" fill="${GREEN}"/></svg>`,at,'fade');
+ s+=el('',`left:600px;top:${y+20}px;font-size:22px;color:#7c8698`,'Dibujo: diferencias ampliadas',.5,'fade');
+ s+=el('',`left:100px;top:${y+20}px;font-size:26px;font-weight:700`,`<span style="color:${PLAN}">┅ Plan</span>&nbsp;&nbsp;<span style="color:${GREEN}">━ Real</span>`,.5,'fade');
+ const b=(v,at,out)=>{const [t,c]=badge(v);return el('mid',`top:${y+478}px`,`<span class="pill" style="font-size:44px;font-weight:800;color:${c};border-color:${c};display:inline-block;background:#12161f">${t}</span>`,at,'pop',out?`data-out="${out}"`:'')};
+ s+=b(from,.5,atB-.1)+b(to,atB);
+ return s};
+/* ---- personajes y objetos ---- */
+const guy=(x,y,col,sad,sc=1,arms='M0 -90L-45 -35M0 -90L45 -35',hair='#4a3024')=>`<g transform="translate(${x},${y}) scale(${sc})"><circle cx="0" cy="-150" r="36" fill="#e8b996"/><path d="M-36 -158q6-44 40-40t32 36q-30-20-72 4z" fill="${hair}"/><path d="M0 -112V-20M0 -20L-30 55M0 -20L30 55" stroke="${col}" stroke-width="24" stroke-linecap="round" fill="none"/><path d="${arms}" stroke="${col}" stroke-width="18" stroke-linecap="round" fill="none"/><circle cx="-12" cy="-155" r="4" fill="#222"/><circle cx="12" cy="-155" r="4" fill="#222"/><path d="${sad?'M-12 -132q12-12 24 0':'M-14 -138q14 14 28 0'}" stroke="#4a2a20" stroke-width="5" fill="none"/></g>`;
+const stage=(inner,at=0.2,y=420,h=420)=>el('',`left:60px;top:${y}px`,`<svg width="960" height="${h}" viewBox="0 0 960 ${h}"><rect width="960" height="${h}" rx="40" fill="#1a2438"/>${inner}</svg>`,at,'fade');
+const txt=(x,y,t,sz=36,col='#e9edf3',w=700)=>`<text x="${x}" y="${y}" text-anchor="middle" font-family="M" font-size="${sz}" font-weight="${w}" fill="${col}">${t}</text>`;
+const coin=(x,y)=>`<circle cx="${x}" cy="${y}" r="30" fill="#e7b24c"/>${txt(x,y+12,'€',34,'#3a2a05',800)}`;
+const hucha=(x,y,label,col)=>`<g transform="translate(${x},${y})"><ellipse rx="95" ry="70" fill="${col}"/><circle cx="82" cy="-12" r="34" fill="${col}"/><ellipse cx="108" cy="-8" rx="16" ry="20" fill="#00000030"/><circle cx="76" cy="-24" r="5" fill="#111"/><rect x="-35" y="-72" width="60" height="12" rx="6" fill="#0b0e13"/><rect x="-60" y="55" width="26" height="35" rx="8" fill="${col}"/><rect x="35" y="55" width="26" height="35" rx="8" fill="${col}"/>${txt(0,135,label,30)}</g>`;
+const SC={
+gancho(){let s=el('h mid',`top:300px;left:80px;width:920px;font-size:110px`,'¿Vamos bien<br>o vamos mal?',.1);
+ s+=stage(guy(300,330,'#8f83e6',false,1.2)+guy(660,330,'#4f98db',false,1.2)+txt(480,120,'?',130,'#e7b24c',800),.4,660);
+ s+=tap(1200,'Para saberlo: el plan',m(0,2.5));return s},
+que(){let s=head('¿Qué es el plan?','La previsión,<br>mes a mes');
+ const col=['','Ene','Feb','Mar'],rows=[['Colchones',C.p,'800','1.000','1.200'],['Emergencia',C.e,'4.870','5.740','6.610'],['Metas',C.o,'1.193','1.386','1.579'],['Inversión',C.i,'500','597','694']];
+ const line=(y,c,cls='')=>`<div style="display:grid;grid-template-columns:330px 1fr 1fr 1fr;padding:0 34px;font-size:38px;font-weight:700;text-align:right">${c.map((v,k)=>`<span style="${k?'':'text-align:left'}">${v}</span>`).join('')}</div>`;
+ s+=el('card',`left:60px;width:960px;top:470px;height:640px`,'',m(0,.4),'fade');
+ s+=el('',`left:60px;width:960px;top:510px;color:#aab3c2`,line(0,col),m(0,.6),'fade');
+ rows.forEach((r,i)=>s+=el('',`left:60px;width:960px;top:${600+i*95}px`,line(0,[`<span style="color:${r[1]}">●</span> ${r[0]}`,r[2],r[3],r[4]]),m(0,1+i*.4),'side'));
+ s+=el('',`left:60px;width:960px;top:1010px;color:#5fd4b4`,line(0,['Total','7.363','8.723','10.083']),m(2),'pop');
+ ['Nóminas','Gasto','Reparto'].forEach((t,i)=>s+=el('pill',`left:${[130,440,720][i]}px;top:1160px`,t,m(1,1+i*.8),'pop'));
+ s+=tap(1310,'+ 1.360 € cada mes',m(2,1));return s},
+lineas(){let s=head('Plan frente a real','Dos líneas');
+ s+=el('card',`left:60px;top:470px;width:960px;height:640px`,'',.3,'fade');
+ const svg=p=>`<svg width="920" height="600" viewBox="0 0 920 600">${p}</svg>`,at='left:80px;top:490px';
+ s+=el('',at,svg(`<path d="M60 520L860 150" stroke="${PLAN}" stroke-width="8" stroke-dasharray="18 14" fill="none"/>`+txt(790,250,'Plan',36,PLAN)),m(0,.6),'wipe','data-d="1.5"');
+ s+=el('',at,svg(`<path d="M60 520L220 410L340 380L460 280" stroke="${GREEN}" stroke-width="10" fill="none" stroke-linecap="round"/>`+txt(250,320,'Por encima',34,GREEN)),m(1),'wipe','data-d="2"');
+ s+=el('',at,svg(`<path d="M460 280L580 350L700 330L860 250" stroke="${RED}" stroke-width="10" fill="none" stroke-linecap="round"/>`+txt(700,420,'Por debajo',34,RED)),m(1,3),'wipe','data-d="1.5"');
+ s+=tap(1180,'La bolsa va aparte: no suma ni resta',m(2),'');return s},
+wallapop(){let s=head('Febrero · una venta','Vende la bici<br>por Wallapop');
+ s+=stage(guy(200,300,'#8f83e6',false,1.15,'M0 -90L70 -70M0 -90L-45 -35','#6b3b1e')+guy(760,300,'#d27454',false,1.15,'M0 -90L-70 -70M0 -90L45 -35','#222')+
+  `<g id="bike" stroke="#e9edf3" stroke-width="9" fill="none"><circle cx="-70" cy="0" r="52"/><circle cx="70" cy="0" r="52"/><path d="M-70 0L-20 -60H40L70 0M-20 -60L5 0L40 -60M5 0H-70M40 -60L50 -90H75M-20 -60L-30 -85H-5"/></g><g id="pay">${coin(0,0)}${coin(45,-25)}</g>`+txt(200,400,'Marta',30)+txt(760,400,'Comprador',30));
+ s+=tap(846,'Ingreso extra · «¿mejora?» Sí',m(1,2),'');
+ s+=chart(925,1,m(2),0,120,m(2,1.5));return s},
+paga(){let s=head('Marzo · paga extra','Reparto de<br>beneficios');
+ s+=stage(`<g transform="translate(300,40)"><rect width="360" height="330" rx="20" fill="#f4f1ea"/>${txt(180,60,'NÓMINA · Marta',30,'#333')}<path d="M40 100H320M40 135H320M40 170H260" stroke="#c9c4b8" stroke-width="10"/>${txt(180,235,'Beneficios',34,'#333')}${txt(180,300,'+ 1.000 €',58,'#12805f',800)}</g>`+guy(150,310,'#8f83e6',false,1.1,'M0 -90L-55 -150M0 -90L55 -150','#6b3b1e')+coin(780,120)+coin(850,210)+coin(760,290));
+ s+=tap(846,'Ingreso extra · «¿mejora?» No: es nómina',m(1,2),'');
+ s+=chart(925,2,m(2),120,120,m(2,2));return s},
+multa(){let s=head('Abril · imprevisto','Llega una<br>multa');
+ s+=stage(`<rect x="90" y="150" width="170" height="130" rx="20" fill="#d7a43c"/><rect x="160" y="280" width="30" height="110" fill="#7d8594"/><rect x="115" y="185" width="120" height="14" rx="7" fill="#3a2a05"/>
+  <g id="letter"><rect width="300" height="200" rx="14" fill="#f4f1ea"/><path d="M0 0L150 90L300 0" stroke="#c9c4b8" stroke-width="6" fill="none"/>${txt(150,145,'MULTA 100 €',38,'#b3332b',800)}</g>`+guy(760,310,'#4f98db',true,1.2,'M0 -90L-60 -70M0 -90L28 -150')+txt(760,400,'Sergio',30));
+ s+=tap(846,'Gasto personal · sale de su colchón',m(1,.5),'');
+ s+=chart(925,3,m(2),120,20,m(2,1.2));return s},
+nomina(){let s=head('Mayo · más nómina','Cobra 150 €<br>más');
+ s+=stage(`<g transform="translate(70,60)"><rect width="330" height="290" rx="20" fill="#f4f1ea"/>${txt(165,55,'NÓMINA · Sergio',30,'#333')}${txt(165,135,'1.600 €',46,'#999')}<path d="M90 120H240" stroke="#999" stroke-width="5"/>${txt(165,220,'1.750 €',68,'#12805f',800)}</g>`+`<path d="M430 200H560" stroke="${GREEN}" stroke-width="12" stroke-dasharray="20 14"/>`+hucha(700,200,'Ahorros','#8f83e6')+`<g id="drop">${coin(0,0)}</g>`);
+ s+=tap(846,'Se apunta en la foto de saldos',m(1),'').replace('data-fx="pop"','data-fx="pop" data-out="'+m(2,-.2)+'"');
+ s+=tap(846,'Transferencia a los ahorros',m(2),'').replace('data-fx="pop"','data-fx="pop" data-out="'+m(3,-.2)+'"');
+ s+=tap(846,'¿Para siempre? Nuevas reglas → nuevo plan',m(3),'');
+ s+=chart(925,4,m(2),20,170,m(2,1.5));return s},
+traspaso(){let s=head('Junio · día 25','La cuenta,<br>casi a cero');
+ s+=stage(`<g transform="translate(600,30)"><rect width="260" height="370" rx="40" fill="#0b0e13" stroke="#7d8594" stroke-width="8"/>${txt(130,90,'Cuenta común',28,'#aab3c2')}<g id="b0">${txt(130,200,'38 €',74,RED,800)}</g><g id="b1">${txt(130,200,'338 €',66,GREEN,800)}</g>${txt(130,300,'Día 25',34)}</g>`+hucha(220,180,'Emergencia',C.e)+`<g id="fly">${coin(0,0)}${coin(35,-30)}</g>`);
+ s+=tap(846,'Emergencia → Común: 300 €',m(1,1),'');
+ s+=chart(925,5,m(2),170,-130,m(2,1.8));return s},
+devolver(){let s=head('Julio · devolución','Lo devolvéis<br>a la hucha');
+ s+=stage(`<g transform="translate(110,30)"><rect width="260" height="370" rx="40" fill="#0b0e13" stroke="#7d8594" stroke-width="8"/>${txt(130,90,'Cuenta común',28,'#aab3c2')}${txt(130,210,'− 300 €',62,'#e9edf3',800)}</g>`+hucha(700,180,'Emergencia',C.e)+`<g id="back">${coin(0,0)}${coin(-35,-30)}</g>`);
+ s+=tap(846,'Común → Emergencia: 300 €',m(0,1.5),'');
+ s+=chart(925,6,m(1),-130,170,m(1,.8));return s},
+meta(){let s=head('Agosto · una meta','¡Vacaciones!');
+ s+=stage(`<circle cx="800" cy="90" r="55" fill="#e7b24c"/><rect y="270" width="960" height="150" fill="#2a6f97"/><path d="M0 330Q300 250 640 420H0z" fill="#d9b87a"/><path d="M250 150V360" stroke="#e9edf3" stroke-width="10"/><path d="M120 175Q250 30 380 175z" fill="#d27454"/>`+guy(470,310,'#8f83e6',false,.95,'M0 -90L-55 -140M0 -90L55 -140','#6b3b1e')+guy(580,325,'#4f98db',false,.95,'M0 -90L-55 -140M0 -90L55 -140')+`<g id="plane"><path d="M0 0L90 -14L130 -60H150L135 -16L190 -22L215 -45H228L218 -10L228 20H215L190 2L135 6L150 52H130L90 6L0 0z" fill="#e9edf3"/></g>`);
+ s+=tap(846,'Meta pagada ✓ 1.750 €',m(1),'');
+ s+=chart(925,7,m(1,1.5),170,170,m(2,1));return s},
+foto(){let s=head('Cada día 5','La foto<br>de saldos');
+ s+=el('card',`left:180px;width:720px;top:460px;height:800px;border-color:#5fd4b4`,'',.3,'fade');
+ s+=el('mid',`top:500px;font-size:36px;font-weight:800`,'📷 ¿Cuánto hay hoy?',.5,'fade');
+ [['Cuenta común','80 €',C.g],['Cuenta de Marta','42 €',C.p],['Cuenta de Sergio','25 €',C.o],['Emergencia','…',C.e],['Metas','…',C.o]].forEach((r,i)=>s+=el('card row',`left:220px;width:640px;top:${590+i*125}px;height:105px;font-size:34px`,`<span style="color:${r[2]}">●</span>${r[0]}<b>${r[1]}</b>`,m(1,.5+i*.45),'side'));
+ s+=tap(1320,'La app calcula lo gastado de verdad',m(2));return s},
+barras(){let s=head('Mes a mes','¿Gastáis o<br>ahorráis?');
+ s+=el('card',`left:60px;top:450px;width:960px;height:760px`,'',.3,'fade');
+ s+=el('',`left:100px;top:480px;font-size:28px;color:#aab3c2`,'Cuenta común · para gastar 1.700 € al mes',.5,'fade');
+ const d=[['May',1660],['Jun',1810],['Jul',1700],['Ago',1620]];const H=v=>(v-1000)*.62;
+ d.forEach(([n,v],i)=>{const x=150+i*215,ok=v<=1700,c=ok?GREEN:RED;
+  s+=el('',`left:${x}px;top:${1110-H(1700)}px;width:70px;height:${H(1700)}px;background:#4a5366;border-radius:14px 14px 0 0`,'',m(0,1+i*.3),'up');
+  s+=el('',`left:${x+78}px;top:${1110-H(v)}px;width:70px;height:${H(v)}px;background:${c};border-radius:14px 14px 0 0`,'',m(1,i*.5),'up');
+  s+=el('',`left:${x-20}px;top:${1040-H(Math.max(v,1700))}px;width:190px;text-align:center;font-size:30px;font-weight:800;color:${c}`,v>1700?'−'+(v-1700)+' €':v<1700?'+'+(1700-v)+' €':'0 €',m(1,i*.5+.3),'pop');
+  s+=el('',`left:${x}px;top:1130px;width:150px;text-align:center;font-size:32px;font-weight:700`,n,m(0,1),'fade')});
+ s+=el('mid',`top:1260px`,`<span class="pill" style="font-size:40px;color:#5fd4b4;border-color:#5fd4b4;display:inline-block">Guardáis 80 € → +250 € sobre el plan</span>`,m(2,1),'pop');
+ return s},
+resumen(){let s=head('El porqué','¿Por qué vais<br>así?');
+ [['money',C.m,'Venta de Wallapop','+ 120 €',GREEN,m(1)],['tool',C.e,'Multa','− 100 €',RED,m(1,.7)],['user',C.o,'Nómina extra guardada','+ 150 €',GREEN,m(1,1.4)],['swap',C.p,'Traspaso y devolución','0 €',PLAN,m(1,2.2)],['cart',C.g,'Lo que sobró','+ 80 €',GREEN,m(1,3)]].forEach((r,i)=>s+=row(460+i*135,r[0],r[1],r[2],'',`<span style="color:${r[4]}">${r[3]}</span>`,r[5],118));
+ s+=el('card mid',`left:80px;width:920px;top:1150px;height:110px;font-size:32px;color:#aab3c2;padding-top:32px`,'Paga y vacaciones: ya van en el plan',m(2),'pop');
+ s+=el('card mid',`left:80px;width:920px;top:1285px;height:160px;border-color:#5fd4b4;font-size:62px;font-weight:800;color:#5fd4b4;padding-top:36px`,'+ 250 € por encima ✓',m(3),'pop');
+ return s},
+final(){let s='';
+ s+=el('',`left:390px;top:300px`,`<img src="icono.png" width="300" height="300" style="border-radius:68px">`,.2,'pop');
+ s+=el('mid h',`left:0;top:680px;font-size:84px`,'Sistema Financiero<br>Familiar',.5);
+ s+=tap(940,'Apuntar · Foto del día 5 · Comparar',m(0,1.5));
+ s+=el('mid h',`left:60px;width:960px;top:1090px;font-size:66px;color:#5fd4b4;font-style:italic`,'Que el dinero no os maneje:<br>manejadlo vosotros.',m(1));return s}
+};
+const T=(n,id,x,y)=>{const e=n.querySelector(id);if(e)e.setAttribute('transform',`translate(${x},${y})`)};
+const P01=(u,a,d)=>ez(cl0((u-a)/d));
+UPD.wallapop=(u,n,M)=>{const p=P01(u,1.6,1.8);T(n,'#bike',340+p*270,270);const q=P01(u,3.2,1.5);T(n,'#pay',620-q*350,150-Math.sin(q*3.14)*60);n.querySelector('#pay').style.opacity=u>3.2?1:0};
+UPD.multa=(u,n,M)=>{const p=P01(u,.8,1.6);T(n,'#letter',100+p*290,150-p*70+Math.sin(u*2)*5);n.querySelector('#letter').style.opacity=cl0((u-.8)*3)};
+UPD.nomina=(u,n,M)=>{const p=P01(u,M[2],1.4);T(n,'#drop',400+p*290,200-Math.sin(p*3.14)*130-p*70);n.querySelector('#drop').style.opacity=u>M[2]&&p<1?1:0};
+UPD.traspaso=(u,n,M)=>{const p=P01(u,M[1]+.8,1.8);T(n,'#fly',260+p*420,130-Math.sin(p*3.14)*90+p*50);n.querySelector('#fly').style.opacity=p>0&&p<1?1:0;n.querySelector('#b0').style.display=p<1?'':'none';n.querySelector('#b1').style.display=p<1?'none':''};
+UPD.devolver=(u,n,M)=>{const p=P01(u,1.4,2);T(n,'#back',300+p*390,180-Math.sin(p*3.14)*120-p*70);n.querySelector('#back').style.opacity=p>0&&p<1?1:0};
+UPD.meta=(u,n,M)=>{T(n,'#plane',1000-((u*110)%1300),110-Math.sin(u)*12)};
+const root=document.getElementById('root');
+const nodes=D.scenes.map(sc=>{M=sc.marks;const d=document.createElement('div');d.className='sc';d.innerHTML=SC[sc.id]();root.appendChild(d);return d});
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),back=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
+const cap=document.querySelector('#cap span');
+const total=D.scenes.reduce((a,s)=>a+s.frames,0)/30;
+window.render=t=>{
+ let i=D.scenes.findIndex(s=>t<s.start+s.frames/30);if(i<0)i=D.scenes.length-1;
+ const sc=D.scenes[i],u=t-sc.start,dur=sc.frames/30;
+ nodes.forEach((n,j)=>n.style.display=j==i?'block':'none');
+ const fadeOut=i==D.scenes.length-1?1:cl((dur-u)/.25);
+ nodes[i].style.opacity=fadeOut;
+ for(const e of nodes[i].querySelectorAll('.a')){
+  const at=+e.dataset.at,fx=e.dataset.fx,x=cl((u-at)/.5);let o=cl((u-at)/.3),tr='';
+  if(fx=='up')tr=`translateY(${(1-eo(x))*50}px)`;
+  if(fx=='side')tr=`translateX(${(1-eo(x))*120}px)`;
+  if(fx=='drop')tr=`translateY(${(1-back(x))*-90}px)`;
+  if(fx=='pop')tr=`scale(${.6+.4*back(x)})`;
+  if(fx=='float')tr=`translateY(${Math.sin((u+at*5)*2.2)*14}px) scale(${.6+.4*back(x)})`;
+  if(fx=='coin'){const p=u<at?0:((u-at)%1.6)/1.6;tr=`translate(${e.dataset.dx*p}px,${e.dataset.dy*p}px)`;o=u<at?0:cl(Math.min(p,1-p)*8)}
+  if(fx=='wipe')e.style.clipPath=`inset(-20px ${(1-cl((u-at)/e.dataset.d))*100}% -20px -20px)`;
+  if(e.dataset.out)o*=1-cl((u-e.dataset.out)/.25);
+  e.style.opacity=o;e.style.transform=tr;
+ }
+ if(UPD[sc.id])UPD[sc.id](u,nodes[i],sc.marks);
+ for(const e of nodes[i].querySelectorAll('[data-num]'))e.textContent=Math.round(e.dataset.num*eo(cl((u-e.dataset.t)/e.dataset.d))).toLocaleString('de-DE',{useGrouping:true,minimumIntegerDigits:1}).replace(/^(\d)(\d{3})$/,'$1.$2');
+ for(const e of nodes[i].querySelectorAll('[data-bar]'))e.style.width=82*eo(cl((u-e.dataset.bar)/1.5))+'%';
+ let c=null;for(const k of D.caps)if(t>=k[0]-.05)c=k;
+ const on=c&&t<c[1]+.25;cap.style.visibility=on?'visible':'hidden';if(on)cap.textContent=c[2];
+ document.getElementById('bar').style.width=1080*t/total+'px';
+ const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+ b1.style.transform=`translate(${-300+Math.sin(t/7)*200}px,${200+Math.cos(t/9)*200}px)`;
+ b2.style.transform=`translate(${500+Math.cos(t/8)*180}px,${1000+Math.sin(t/6)*220}px)`;
+};
+</script>

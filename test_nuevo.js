@@ -14,7 +14,7 @@ const css = [['Manrope',[400,500,600,700,800],'manrope'],['Newsreader',[400,500,
     await p.clock.setFixedTime(new Date('2026-12-05T10:00:00'));
     p.on('pageerror', (e) => errs.push(`[${tag}] ${e.message}`));
     p.on('console', (m) => { if (m.type() === 'error' && !/fonts|Failed to load/.test(m.text())) errs.push(`[${tag}] ${m.text()}`); });
-    await p.goto('file:///home/claude/sff/dist-nuevo/index.html'); await p.waitForTimeout(900);
+    await p.goto('file:///home/claude/sff/dist/index.html'); await p.waitForTimeout(900);
     const bv = await p.isVisible('.nv-bv'); console.log(tag, 'bienvenida visible:', bv);
     if (tag === 'm') await p.screenshot({ path: '/home/claude/work/n-bv.png' });
     for (let i = 0; i < 5; i++) { await p.evaluate(() => { const b = document.querySelector('.sheet .sheet-f .btn.primary, .sheet .btn.primary'); if (b) b.click(); }); await p.waitForTimeout(250); }

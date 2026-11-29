@@ -1,112 +1,68 @@
 # 3. Las pantallas, una a una
 
-## Resumen
+## Hoy
 
-La portada. El titular dice en qué fase estáis (por ejemplo «Fase 1: completar fondos personales» o «Todo cubierto: X € al mes para objetivos e inversión») y la fecha de la última medición. Tarjetas:
+- Saludo y titular («Esto es lo que toca hoy»).
+- **Pendiente de actualizar** (solo con los avisos activados y si falta algo): «Te faltan N cambios de Edu», con la lista de esos cambios, el botón **Abrir el archivo de iCloud** y «Ya los tengo». Se quita sola en cuanto esos cambios están en los datos de este móvil. Si es al revés (el otro aún no ha cargado tus cambios), sale una nota pequeña.
+- **Lo que toca ahora**: una sola tarea con su botón. Por orden: cerrar un mes que quedó sin cerrar; el cierre del día 5 si toca («Día 5: cerrar diciembre», botón Empezar/Seguir); si no, el siguiente paso del calendario (día 4: repartir el ahorro; días 2-3: transferencias automáticas, que no requieren nada; la nómina). Debajo, el botón pequeño «Anotar los saldos de hoy».
+- **Ahorrado en las huchas** (patrimonio) y **Ahorráis cada mes** (capacidad de ahorro del plan).
+- **Recibos domiciliados** (solo si hay domiciliaciones): el total del mes en curso y cuántos € quedan por pasar según el día de hoy («quedan 89 €» o «ya cobrados todos»; con «≈» si algún recibo es aproximado). Pulsarla lleva a Ajustes › Recibos.
+- **Etapa N de 3** con su nombre (Llenar los colchones y la hucha de emergencia / Llenar la hucha de emergencia / Reponer un colchón / Ahorrar para metas e invertir), la barra de progreso, el próximo hito con su mes y cuántos meses de gastos cubre la hucha de emergencia. «¿Qué es esto?».
+- **Avisos**: los 3 más importantes (6 en la vista completa), con botón para ir a resolverlos.
+- **Próximas metas**: las 3 siguientes, con fecha, importe y si llegan a tiempo; «Ver todas las metas».
+- Vista completa: tarjeta «Todo de un vistazo» → «Ver el resumen completo» (el Resumen de siempre: patrimonio, frente al plan, inversión, recibos, extraordinarios previstos, lo que sobró, fondos…).
 
-- **Patrimonio**: dinero en fondos hoy, con gastos extraordinarios posteriores a la medición y, aparte, lo que hay en cuentas del día a día. Gráfica de la evolución con botones de periodo (1M, 3M, 6M, 1A, 2A, Todo).
-- **Fase actual**: «Fase N de 3», progreso y cuándo se completa.
-- **Emergencia cubre**: meses de nivel de vida que cubre el fondo de emergencia frente al objetivo.
-- **Capacidad de ahorro**: euros al mes según el plan, cuánto va a fondos personales, pagas extra al año y el % real de los últimos 12 meses. Al tocarla va a Ahorro.
-- **Frente al plan**: cuánto vais por encima o por debajo del plan y por qué (necesita dos mediciones).
-- **Inversión rinde**: lo que vale Inversión frente a lo aportado y, si hay metas que dependen de la bolsa, la horquilla. Al tocarla va a la horquilla de Patrimonio.
-- **Metas**: la próxima y si llegan a tiempo.
-- **Cuentas de los niños**: lo que vale o se ha aportado a cada una.
-- **El mes pasado**: lo que os sobró o gastasteis de más en cada cuenta de Santander, con la media de los últimos meses.
-- **Recibos domiciliados**: este mes y el siguiente, y la media.
-- **Extraordinarios previstos**: gastos, metas, pagas e ingresos previstos de este mes y el siguiente.
-- **Fondos**: cada fondo frente a su objetivo y cuándo se completa.
-- **Lo que toca** (avisos): lo pendiente, con botón para ir a hacerlo. Ver la lista de avisos en Preguntas frecuentes.
+- **Para gastar este ciclo** (justo debajo de «Lo que toca ahora»): una fila por cuenta de Santander (Común, y la de cada uno) con lo que hay para todo el ciclo y, si se ha medido, en grande lo que queda hasta el 5 (o lo gastado de más), «Vas bien / En plan / Te pasas» junto al nombre, una barra (lo gastado; la raya, lo que tocaría llevar gastado hoy) y una frase: «llevas X € más/menos de lo que tocaba gastar a estas alturas. Para no pasarte: Y € al día». Sin medición, en grande el «mínimo hoy en la cuenta». Si hay algo apuntado hoy, el botón pasa a «Corregir lo de hoy». Abajo, «Entre las tres». Botón «¿Cómo voy? Apuntar lo que hay» y «¿Cómo se calcula?». Al pulsar una cuenta: el resultado, una gráfica del ciclo (la línea de lo previsto, la franja del margen y los puntos de cada medición), de dónde sale lo que hay para gastar, el punto de partida, los recibos del ciclo (cobrados o por pasar), otros movimientos y las mediciones del ciclo (tocar una para editarla o borrarla). Del día 1 al 4 la tarjeta solo dice que el control vuelve tras la foto del día 5.
 
-Si todavía no hay datos, el Resumen muestra «Empezar»: 1 · Configurar el Anexo I, 2 · Registrar saldos, o cargar una copia, o ver un ejemplo.
+## Mi mes
 
-## Este mes
+Ver «Qué hacer cada mes».
 
-Calendario del ciclo, órdenes permanentes del próximo día 3, reparto del día 4 y tarjeta del cierre de mes. Ver «Qué hacer cada mes».
+## Apuntar (+)
 
-## Registrar saldos
+Incluye «¿Cómo voy de gasto?»: la hoja para apuntar lo que hay hoy en una o varias cuentas de Santander (con la fecha, lo mínimo para ir en plan en cada una, los recibos de los últimos días para desmarcar si aún no se han cobrado y, del 25 en adelante, «¿Ha entrado ya la nómina?»). Enseña el resultado mientras se escribe.
 
-Formulario del día 5 (el mismo que el paso 1 del cierre). Debajo (en ordenador ancho, a la derecha) hay dos tarjetas: **«Apuntado en el periodo»**, con los gastos e ingresos extra entre la medición anterior y hoy, por si falta alguno (tocar uno para corregirlo); y **«Últimas mediciones»**, con las 5 más recientes: tocar una para verla con detalle (lo medido frente a lo esperado, el efecto de la bolsa, nóminas, niños, dinero pendiente), **Editar** (corregir) o **Borrar**. «Ver el historial» lleva a Datos y copias con todas.
+Hoja «¿Qué ha pasado?» con estas opciones:
 
-Tras guardar, la tarjeta «Guardado el…» dice lo que hay que hacer ahora (órdenes, excedentes, saldos distintos de lo previsto) y ofrece «Descargar copia».
+| Opción | Abre |
+|---|---|
+| Anotar los saldos de hoy | La foto de saldos (Registrar). |
+| He pagado algo que no es del día a día | Nuevo gasto extraordinario (ocurrido). |
+| Ha entrado dinero que no es nómina | Nuevo ingreso extra. |
+| He movido dinero entre nuestras cuentas | Nueva transferencia. |
+| Hemos pagado una meta | Lista de metas pendientes: al elegir una se abre «Pagar meta». |
+| Dinero para los niños | Aportación extra a un niño (si no hay cuentas de niños, lleva a Ahorros › Niños para crearlas). |
+| Quiero prever algo que pasará | Elegir «Un gasto futuro» (gasto simulado) o «Un ingreso futuro» (ingreso previsto). |
 
-## Extraordinarios (Extras)
+## Ahorros
 
-Tres pestañas arriba: **Gastos**, **Ingresos** y **Transferencias**.
+Pestañas arriba:
 
-### Gastos
-- Titular: total de gastos extraordinarios del año. Flechas para cambiar de año.
-- «Añadir gasto extraordinario».
-- Gráfica «Por mes y cuenta de origen»: tocar un mes filtra la lista; tocarlo otra vez quita el filtro. Los simulados salen rayados.
-- Impacto de los simulados: cuánto retrasan el fondo de emergencia.
-- Lista por fecha con filtros (mes/año, «Pagado desde», ocurrido/simulado, si es pago de meta, importe). Tocar uno para editarlo.
+- **Huchas**: titular con el total; cada hucha con lo que tiene (y su interés, si tiene), su meta, barra y cuándo se llena (colchón de A, colchón de B, hucha de emergencia); Metas (Objetivos) con lo apartado y lo libre; Inversión con lo que vale y lo metido. Tarjeta «Cuentas para gastar» con el total de Santander. Enlaces «¿Por qué hay cinco huchas?» y «¿Qué pasa con lo que sobra?». En la vista completa, también la tarjeta de fondos de siempre.
+- **Metas**: la pantalla de metas de siempre (añadir, plantillas, editar, marcar pagada, techo de Objetivos, protección frente a la bolsa, filtros). Botón **¿Y si…?** junto a «Añadir meta». En las metas que usan Inversión, línea «Impuestos al vender» (cuánto vender para sacar el importe limpio y el IRPF de la renta). Tarjeta **Impuestos de la bolsa**: lo vendido cada año, la ganancia estimada y el IRPF de la renta de junio, y cuánto se pagaría si se vendiera hoy toda la Inversión.
+- **¿Y si…?** (desde Metas o Ajustes): probar cambios sin tocar los datos. Atajos (reducción de jornada de A o de B, un coche de 15.000 €, una avería de 3.000 €) y campos: desde qué mes, nómina de A, nómina de B, gasto de casa, una meta nueva (qué, cuánto, para cuándo, si puede usar Inversión), un gasto no previsto (qué, cuánto, cuándo, de qué hucha) y un dinero que entra (qué, cuánto, cuándo). A la derecha (o debajo en el móvil), «Qué cambiaría»: una frase resumen y una tabla Ahora / Con el cambio con el ahorro al mes, el dinero personal, cuándo se llenan colchones y emergencia, lo ahorrado en 1 año y al final de la previsión, y cada meta (llega o cuánto falta). Sin contar la bolsa. No se guarda nada; «Empezar de cero» borra lo escrito.
+- **Niños**: la pantalla de niños de siempre (añadir niño, aportación extra, editar, horquilla).
+- **Evolución**: vista sencilla: gráfica del patrimonio (medido y previsto), tarjeta «Ingresos y ahorro» (mes a mes o por años; familia o cada uno; debajo de las cifras, **Desde** y **Hasta**: mes y año en «Mes a mes» y solo el año en «Por años»; con un desde/hasta elegido, «Quitar» vuelve a los periodos de los botones) y botones «Patrimonio en detalle» y «Ahorro en detalle». Vista completa: las pantallas Patrimonio y Ahorro enteras, una debajo de la otra, y la barra «Ver como en» para mirar otro mes.
+- **Movimientos**: la pantalla Extraordinarios de siempre, con sus pestañas Gastos, Ingresos y Transferencias (gráficas, listas, filtros y editar).
 
-### Ingresos
-- Titular: ingresos extra del año. «Añadir ingreso extra».
-- Aviso «Pendiente de mover»: ingresos que van a fondos y aún no se han movido, con «Ya está movido».
-- **Periódicos**: ayudas, alquileres… con su periodicidad, día, cuenta y fechas.
-- Gráfica por mes y lista de puntuales con filtros.
-- «Cómo cuentan»: explica a fondos, a cuentas de Santander, mejora o como nómina, periódicos y previstos.
+## Ajustes (rueda arriba)
 
-### Transferencias
-- «Añadir transferencia», lista por fecha y resumen del año: «Ahorro extra» y «Sacado de los ahorros».
-- «Cómo cuentan»: la clasificación automática (ver Conceptos).
-
-## Metas
-
-- Titular: cuántas metas llegan a tiempo. «Añadir meta» y plantillas: Vacaciones (3.000 € cada verano), Coche (15.000 € en 4 años), Reforma (12.000 € en 3 años), Casa (entrada y gastos de un piso de 250.000 €, a 6 años, apoyándose en Inversión) y Otra.
-- Tarjeta **Objetivos**: dinero en Objetivos, cuánto está apartado para metas y cuánto libre. **Techo de Objetivos** opcional: si Objetivos pasa del techo y de lo apartado, la app propone mover el exceso a Inversión. También «Apartado por protección».
-- Una tarjeta por meta: fecha («en 2 años y 10 meses», «cada julio»), importe, barra de lo apartado hoy, si **llega a tiempo** o cuánto faltará («Aportad X €/mes más o pasadla a…»), «Vuestra fecha» frente a «Con el plan actual», de qué otras metas depende, riesgo de la bolsa si se apoya en Inversión, protección y botones **Editar** y **Marcar pagada**.
-- Filtros (año, estado: a tiempo / no llega / sin marcar como pagada / cumplida; de dónde sale; si se repite; importe).
-
-Al crear o editar una meta: plantilla, nombre, importe (para un piso, el precio de la vivienda: la meta es el 30 %, 20 % de entrada y 10 % de impuestos y gastos), «Para cuándo» (mes y año), «¿Se repite?» (una vez o cada año), «De dónde sale» (solo Objetivos u Objetivos e Inversión) y, si usa Inversión, «Protegerla de la bolsa» (según la regla o 1 a 5 años antes). Abajo, en directo, dice si llega a tiempo, cuándo se llegaría con el plan actual (botón «Usar» esa fecha) y si rompe otras metas.
-
-### Protección de metas frente a la bolsa
-
-Para metas que se apoyan en Inversión. Al acercarse la fecha, lo que el plan manda a Inversión (órdenes y pagas) pasa a Objetivos, y si no basta, se vende Inversión poco a poco en los últimos 12 a 18 meses. La regla de la ventana: 5 años si de la bolsa sale más de un año de vuestro ahorro o más de la mitad de lo invertido; 1 año si es menos de 3 meses de ahorro; 3 años en los demás casos (se alarga si en un mal año de bolsa no llegaría). La app la propone con «Aplicar» o «Ahora no», y se quita con «Quitar protección». El Anexo no cambia; cambian las órdenes.
-
-## Niños
-
-- Titular: total en las cuentas de los niños y la aportación mensual desde la Cuenta común. Botones «Aportación extra» y «Añadir niño».
-- Una tarjeta por niño: entidad, a nombre de quién, aportación mensual, horizonte; «Aportado», «Vale» y resultado; gráfica con la horquilla (caso malo, normal y bueno) y lo aportado; historial de la aportación mensual; aportaciones extra.
-- «Cómo funcionan»: cada mes sale una transferencia desde la Cuenta común el día de las órdenes; sale del gasto familiar (hay que subir el gasto familiar del Anexo lo mismo); el día 5 solo se apunta lo que vale cada cuenta; no cuenta en el patrimonio ni en el plan frente a real, pero sí como ahorro.
-
-## Patrimonio
-
-- Titular: patrimonio previsto al final de la proyección «si seguís el plan».
-- Gráfica por fondos (medido y proyectado), con los gastos simulados marcados.
-- Arriba, qué parte de lo que entra este año va a patrimonio.
-- **Horquilla de Inversión**: «En [mes], Inversión podría valer entre X € y Y €», con escenario medio y lo aportado.
-- **Proyección mes a mes** («Ver tabla»): fase, aportación y saldo de cada fondo.
-
-## Ahorro
-
-- Titular: «Ahorráis el X % de lo que entra» (o, sin dos mediciones, lo que marca el plan).
-- **Ingresos y ahorro**: «Mes a mes» o «Por años», y «Familia» o cada miembro. Barras: ahorrado a los fondos, a los niños, gastado del día a día, gastos extraordinarios y sacado de los ahorros (por debajo de cero); lo previsto sale más claro. Tabla con ingresos, a fondos, niños, gastado, extraordinarios y % de ahorro.
-- **Real frente al plan**: gráfica y cascada de diferencias.
-- **Lo que sobra del día a día**: media de los últimos 3 meses por cuenta de Santander.
-- **¿Os llega el dinero de Santander?**: por mes y cuenta, lo disponible y lo gastado (verde si cabe, rojo si se pasa).
-- **Aportaciones**: cuánto va cada mes a cada fondo y cuándo cambia de fase.
-
-## Configuración
-
-- **Anexo I**: la versión vigente («Anexo I vigente desde el…»), «Ver la vigente», **«Nueva versión»** y la lista de versiones (tocar una para verla, **Editar** para corregirla, **Usar como base** para crear una nueva a partir de ella, o **Borrar**).
-- **Domiciliaciones**: media al mes por cuenta, recibos del mes elegido, lista con filtros (cada cuánto, importe, cuenta, tipo, estado, buscador, ordenar), gráfica de los próximos 12 meses y «Añadir domiciliación». Avisa si la media de recibos en cuentas personales no coincide con el Anexo.
-- **Órdenes permanentes** («Transferencias periódicas del día 3»): «Camino del dinero» (**Cada uno a cada fondo** o **Todo por la Común**), una fila por cuenta de origen y destino donde apuntar el importe que tenéis puesto, «Copiar las que tocan» y «Guardar órdenes».
-- **Inversión: supuestos para la horquilla**: perfil (Bolsa global, Mixto, Conservador, Personalizado), rentabilidad media y volatilidad. Solo afecta a la horquilla y al riesgo de las metas.
-- **Ajustes**: meses a proyectar (12, 24, 36, 48, 60 o 120), quién guarda las copias, margen para recibos aproximados (%) y tema (Oscuro, Claro, Sistema).
-
-## Datos y copias
-
-- Titular: «Tus datos están al día», «Guarda una copia» o «Estás en el ejemplo».
-- **Lo que hay guardado**: cuántas mediciones, versiones del Anexo, gastos, domiciliaciones, órdenes, metas, ingresos y borrados hay.
-- **Guardar una copia**: «Descargar .json» (el nombre lleva fecha y hora, por ejemplo `Edu-y-Maria_2026-11-25_17-02-33.json`; en el iPhone se abre el menú para guardarlo en Archivos/iCloud) o «Copiar contenido». «Ver el JSON».
-- **Últimos cambios**: los 15 últimos, con «Deshacer».
-- **Ejemplos**: seis familias ficticias para probar sin tocar vuestros datos. «Volver a mis datos» y «Reiniciar» el ejemplo.
-- **Empezar de cero**: «Empezar vacío» borra todo de este navegador (copiad antes).
-- **Cargar una copia**: «Abrir archivo» o pegar el contenido. Se puede **Fusionar por id** (juntar) o **Sustituir mis datos**. Si en la app hay cambios que no están en el archivo, avisa y ofrece «Abrir tal cual» o «Juntar con lo de la app».
-- **Historial de mediciones**: por año o todas; tocar una para verla, corregirla o borrarla.
+- **¿Cuánto quieres ver?**: Sencilla o Completa.
+- **Lo de la familia**:
+  - Nuestras reglas → Configuración, tarjeta Anexo I (ver la vigente, nueva versión, versiones).
+  - Ha cambiado algo (sueldo, gasto de casa…) → asistente guiado: se elige qué ha cambiado (sueldo de A, sueldo de B, lo que gastamos en casa, el dinero que se queda cada uno, las pagas extra, otra cosa) y se abre la nueva versión de las reglas con el motivo escrito y el campo señalado.
+  - Recibos → Configuración, Domiciliaciones. Cada recibo de una cuenta personal es «De casa» o «Solo de esta persona»: los de casa de cada cuenta (media al mes) son los «recibos de casa» de esa persona, que bajan lo que pasa a la Común y suben el límite de su cuenta. En «Nuestras reglas» ya no se escriben: hay una nota con lo calculado.
+  - Transferencias automáticas → Configuración, Órdenes permanentes y «Camino del dinero».
+  - Bancos, intereses e impuestos → Configuración, tarjeta del mismo nombre: el nombre de los tres bancos (día a día; colchones y emergencia; metas e inversión), el interés bruto al año de cada colchón, de Emergencia y de Objetivos, y de quién es la cuenta de Inversión (A, B o de los dos).
+  - ¿Y si…? → la pantalla de simulación.
+  - Copias y dispositivos → Datos y copias (descargar, copiar, abrir, juntar, últimos cambios para deshacer, ejemplos, empezar vacío, historial de mediciones).
+- Cada opción de la lista se abre sola (por ejemplo, «Recibos» enseña solo los recibos) con **«‹ Ajustes»** arriba para volver. «Ha cambiado algo» se abre en una hoja que se cierra con la X o «Cancelar».
+- **Este móvil** (lista; cada opción se abre en su propia pantalla con «‹ Ajustes» arriba para volver): Guardado automático, Avisos en el móvil y Bloquear con Face ID, cada una con su estado debajo («Activado · todo guardado», «Activados · Edu», «Sin activar»…).
+- **Guardado automático** (Ajustes › Este móvil): sin activar, explicación, «Código de familia», **Empezar en este móvil** y **Unirme con la llave del otro** (cámara, foto del QR o letras). Activado: estado («Todo guardado», «Hay cambios sin guardar», la llave ha cambiado…) con la última vez y la versión; **Enseñar la llave** (QR y letras), **Hoja de recuperación** (imagen para imprimir o guardar), **Versiones anteriores**, **Guardar cambios** (si hay), **Cambiar la llave** y **Quitar en este móvil**. En el artifact solo dice que funciona en la app instalada.
+- **Avisos en el móvil** (Ajustes › Este móvil): sin activar, «¿Quién eres en este móvil?» (los dos nombres), «Código de familia» y **Activar avisos** (el iPhone pide permiso). Activados: interruptores para Recibos de mañana, Pasos del mes, Foto de saldos, Cambios del otro, Recordar cambios sin cargar y Ocultar importes; la hora de los avisos de la mañana y la de los recibos; tu último envío y si el otro ya lo tiene; **Enviar aviso de prueba** y **Desactivar en este móvil**. Solo en la app instalada desde Netlify y abierta desde el icono de inicio.
+- **Bloquear con Face ID** (Ajustes › Este móvil): «Activar» crea una llave de acceso en ese móvil. Desde entonces, al abrir la app (o al volver a ella tras más de un minuto fuera) sale una pantalla «Bloqueado con Face ID» con el botón «Desbloquear con Face ID». Si Face ID no reconoce a la persona, el iPhone ofrece su propio código de desbloqueo (el del móvil, no uno de la app). «Quitar el bloqueo» pide Face ID antes. Se activa en cada móvil por separado y solo en la app instalada desde Netlify (en el artifact no se puede). Es una cortina de privacidad: los datos no se cifran.
+- **Ayuda y avanzado**: Repetir la bienvenida; Asistente; Avanzado → Configuración (supuestos de la bolsa, meses a proyectar, quién guarda las copias, margen de recibos aproximados, tema).
 
 ## Asistente
 
-Chat con inteligencia artificial (Google Gemini). Contesta dudas de uso con esta guía. Con el interruptor **«Consultar mis datos»** activado, envía además vuestros datos (el archivo completo y un resumen ya calculado por la app) para preguntas como «¿cuándo llegamos a 65.000 €?». Se abre con el botón del bocadillo arriba a la derecha (en ordenador, en el menú de la izquierda). «Ajustes» guarda la clave de Google AI Studio y el modelo, solo en ese navegador. Con el modelo **«Automático»** (por defecto), prueba los modelos de la cuenta del más listo al más sencillo (Pro, Flash y Flash-Lite) hasta que uno conteste; si se elige un modelo concreto, empieza por ese. Debajo de cada respuesta pone qué modelo ha contestado. Si ninguno contesta, sale «Reintentar». «Nueva conversación» borra el chat. Solo funciona en la versión instalable (Netlify), no en el artifact privado.
+Chat con Google Gemini. Se abre con el bocadillo de arriba (en ordenador, en el menú). En el móvil funciona como una capa: se abre encima de la pantalla en la que estés y, pulsando otra vez el bocadillo (o «Volver a…» arriba del chat), se vuelve a esa pantalla, pestaña y posición; la conversación se conserva. Así se pueden seguir sus indicaciones paso a paso: abrir, mirar, cerrar e ir. Contesta dudas con esta guía; con «Consultar mis datos» activado también usa vuestras cifras. «Ajustes» del asistente guarda la clave de Google AI Studio y el modelo («Automático», por defecto). Solo funciona en la versión publicada en Netlify, no en el artifact privado.

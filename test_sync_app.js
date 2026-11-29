@@ -3,7 +3,7 @@
 // node test_sync_app.js   (necesita node build.js netlify nuevo)
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const DIR = path.join(__dirname, 'netlify-nuevo');
+const DIR = path.join(__dirname, 'netlify');
 const OUT = '/home/claude/work';
 fs.mkdirSync(OUT, { recursive: true });
 const EJ = fs.readFileSync(path.join(__dirname, 'data/ejemplo.json'), 'utf8');
@@ -150,6 +150,13 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
   const llegados = await B.p.$$eval('.sheet .gc-f', (xs) => xs.map((x) => x.innerText.replace(/\n/g, ' | ')));
   ok(llegados.length === 1 && /Dentista/.test(llegados[0]) && /→/.test(llegados[0]) === false || /Dentista/.test(llegados[0] || ''), 'Sergio: lista de cambios de Marta', llegados);
   ok(!(await B.p.$('.sheet .gc-f [data-act="gc-descartar"]')), 'Sergio: sin «Descartar» (ya están en su móvil)');
+  await B.p.evaluate(() => { const s = document.querySelector('.scrim'); if (s) s.click(); }); await B.p.waitForTimeout(300);
+  // si se pierde el aviso, se puede recuperar: desde Ajustes y desde una tarjeta de Hoy mientras no se marque como vista
+  await B.p.evaluate(() => { location.hash = '#ajustes'; }); await B.p.waitForTimeout(300);
+  await B.p.evaluate(() => { document.querySelector('[data-r="aj-guardado"]').click(); }); await B.p.waitForTimeout(500);
+  ok(await B.p.evaluate(() => !!document.querySelector('#sec-sync [data-act="sy-ver-llegados"]')), 'Sergio: «Últimos cambios del otro móvil» en Ajustes › Guardado automático');
+  await B.p.evaluate(() => { document.querySelector('#sec-sync [data-act="sy-ver-llegados"]').click(); }); await B.p.waitForTimeout(400);
+  ok(/Dentista/.test(await B.p.textContent('.sheet')), 'Sergio: se vuelve a abrir la lista');
   await B.p.evaluate(() => { const s = document.querySelector('.scrim'); if (s) s.click(); }); await B.p.waitForTimeout(300);
   // los dos a la vez, cosas distintas
   await Promise.all([

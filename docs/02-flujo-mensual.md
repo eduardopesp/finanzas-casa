@@ -1,68 +1,41 @@
-# 2. Qué hacer cada mes
+# 2. Qué hacer cada mes: «Mi mes»
 
-## Resumen rápido del mes
+## La rutina
 
-| Cuándo | Qué hacer | Dónde se ve en la app |
+| Cuándo | Qué pasa | Qué hacéis |
 |---|---|---|
-| Final de mes o día 1 | Llega la nómina. No hay que hacer nada. | Este mes → Calendario |
-| Antes del día 2/3 | Si la app avisa «Cambia N órdenes antes del día…», cambiar las órdenes permanentes en Santander y pulsar «Ya las he cambiado». | Resumen (Lo que toca) y Este mes → Órdenes |
-| Día 2 (solo modo «Todo por la Común») | Salen las órdenes de cada uno a la Santander Común. Automático. | Este mes |
-| Día 3 | Salen las órdenes permanentes. Automático. Si ese mes hay paga extra, hacer además la transferencia puntual de la paga. | Este mes |
-| Día 4 | Entrar en Revolut y en Trade Republic y repartir lo recibido a cada fondo (los importes los da la app). | Este mes → «Día 4: reparte…» |
-| Día 5 | Hacer el **cierre de mes**: registrar saldos, mover excedentes y dinero extra, revisar órdenes, marcar metas y gastos, cerrar y descargar la copia. | Este mes → Cierre, o Resumen |
-| Durante el mes | Apuntar los gastos extraordinarios, ingresos extra y transferencias cuando pasen (o en el cierre). | Extras |
+| Final de mes o día 1 | Llegan las nóminas. | Nada. |
+| Día 2 (modo «Todo por la Común») | Cada uno pasa su parte a la Santander Común (transferencia automática). | Nada. |
+| Día 3 | La Común (o cada uno, en el otro modo) manda el ahorro a Revolut y a Trade Republic (a Objetivos y a Inversión por separado). | Nada. Si hay paga extra ese mes, la transferencia de la paga se hace a mano: la app dice cuánto. |
+| Día 4 | El ahorro ya está en Revolut y en Trade Republic (este ya separado). | Repartir lo de Revolut en cada hucha con los importes de Mi mes → «Cómo repartir el día 4». |
+| Día 5 | — | Cerrar el mes: foto de saldos, mover lo que sobra, revisar transferencias, metas y gastos, cerrar y guardar la copia. |
 
-## Pantalla «Este mes»
+Un mes de la app va del día 3 al día 2 del siguiente: la nómina que llega a finales de noviembre es la de diciembre.
 
-Arriba muestra el siguiente paso del ciclo (por ejemplo «Día 4: reparto…» o «Ciclo completado») y debajo:
+## La pantalla «Mi mes»
 
-1. **Tarjeta del cierre de mes** («Día 5 · Cierre de noviembre»): cuántos pasos están hechos y el botón para empezar o seguir. Si hay meses anteriores sin cerrar, lo dice («Octubre sigue sin cerrar»).
-2. **Calendario del mes**: nómina (con la paga extra si toca), órdenes del día 2 y/o 3, reparto del día 4, registro del día 5 («Ya registrado» si está hecho) y los recibos del mes. «Quedan X € en recibos este mes» lista los que faltan por cobrar.
-3. **Órdenes permanentes** del próximo día 3: lo que debe salir de cada uno y hacia dónde (en el modo «Todo por la Común», también lo que manda la Común a Revolut y a Trade Republic). Si tenéis apuntadas vuestras órdenes, dice cuáles cambian («Cambia 2 órdenes antes del 3 de diciembre») o «Tus órdenes ya sirven para…». Botón «Ya las he puesto así en Santander».
-4. **Día 4: reparte X € en Revolut (y Trade Republic)**: cuánto va a cada fondo personal, a Emergencia, a Objetivos y a Inversión. También los «Movimientos puntuales»: excedentes y dinero extra que hay que mover a mano, y si Objetivos pasa del techo.
+Arriba dice cuántos pasos están hechos («4 de 9 pasos hechos») con una barra.
 
-## El cierre de mes, paso a paso
+1. **Antes del día 5** (casi todo automático): cada paso con su casilla y el texto de quién lo hace («Llega solo», «Automático, lo hace el banco», «Lo hacéis vosotros»). Las casillas se marcan solas según la fecha. Debajo, dos desplegables:
+   - **Cómo repartir el día 4**: cuánto mover a cada hucha dentro de Revolut y Trade Republic, y los movimientos puntuales (lo que sobra, dinero extra).
+   - **Transferencias automáticas**: lo que debe salir de cada cuenta y adónde. Si hay que cambiar alguna en Santander, el título lo dice («hay que revisarlas») y está el botón «Ya las he puesto así en Santander».
+   En la vista completa estas dos tarjetas salen desplegadas.
+2. **Día 5 · cerrar [mes]**: los pasos del cierre con su casilla y un botón «Hacer» (o «Ver»), y el botón grande «Empezar el cierre» / «Seguir el cierre». Si un mes anterior quedó sin cerrar, sale «[Mes] quedó sin cerrar» con «Cerrarlo».
+3. **Foto de saldos**: botón «Anotar los saldos de hoy», siempre disponible aunque el mes esté cerrado.
+4. **Recibos de [mes]**: lista de domiciliaciones del mes, cobradas o pendientes.
 
-Se abre desde **Este mes** (tarjeta «Cierre de…») o desde el **Resumen**. Arriba se elige el mes (si hay varios pendientes) y se ven los pasos. Se puede ir con «Siguiente» / «Anterior» o tocando cada paso. «Saltar este paso» deja seguir aunque falte algo.
+## El cierre del día 5, paso a paso
 
-### Paso 1. Saldos
+Se abre con «Empezar el cierre» (Mi mes) o con el botón de «Lo que toca ahora» (Hoy). Pasos:
 
-Es el mismo formulario que «Registrar saldos»:
-- **Fecha** (por defecto hoy) y **Nota** opcional.
-- **Fondos**: Fondo personal de A, Fondo personal de B, Fondo de emergencia, Objetivos, Inversión y, opcional, **Inversión: lo aportado** (lo que pone Trade Republic como invertido; sirve para saber cuánto gana o pierde la bolsa).
-- **Cuentas del día a día**: Santander Común, personal de A y personal de B.
-- **Nóminas recibidas** (informativo): si la nómina real fue distinta a la del Anexo (por ejemplo, cambió el IRPF), se apunta lo que llegó. La diferencia no cuenta como ahorro ni como gasto. Las órdenes no cambian.
-- **Dinero extra del periodo**: ingresos extra y pagas; para cada uno se indica «Movido» o «Pendiente». Botón «Añadir extraordinario».
-- **Transferencias entre cuentas** del periodo, con «Apuntar transferencia».
-- **Cuentas de los niños** (opcional): lo que vale cada una hoy.
+1. **Foto de saldos**: se escribe lo que hay en cada hucha (colchón de A y de B, emergencia, Metas, Inversión y, opcional, «Inversión: lo aportado») y en cada cuenta para gastar (Común, A, B). Junto a cada campo sale lo esperado; «Rellenar vacíos con lo esperado» completa los que cuadran. También: nóminas recibidas (si cambió el IRPF), dinero extra del periodo (movido o pendiente), transferencias entre cuentas y lo que vale la cuenta de cada niño. Si un importe parece un error al teclear, la app pregunta. Termina con «Guardar medición».
+2. **Mover dinero** (lo que sobra): si una cuenta para gastar pasa de su límite, o hay dinero extra pendiente de ir a una hucha, se hace la transferencia en el banco y se marca «Hecho».
+3. **Órdenes** (transferencias automáticas): si cambian para el mes que viene, se cambian en Santander y se pulsa «Ya las he cambiado».
+4. **Metas y gastos**: marcar como pagadas las metas del mes y como ocurridos los gastos previstos.
+5. **Cerrar**: «Os sobró X €» (o «Gastasteis de más») y la diferencia frente al plan; botones «Cerrar [mes]» y «Guardar copia». Guardad la copia en iCloud.
 
-Junto a cada campo sale **lo esperado**. «Rellenar vacíos con lo esperado» completa los que estén en blanco. Si un importe es raro (más de 300 € y más del 15 % de diferencia; en Inversión, más del 8 %), sale un aviso que detecta errores al teclear («¿Un cero de más?», «¿Falta un cero?», «¿Dos cifras cambiadas de orden?») con botones «Es correcto», «Usar lo esperado», «Apuntar gasto», «Apuntar ingreso» o «Apuntar transferencia». Al pulsar **«Guardar medición»** se guarda y aparece lo que hay que hacer ahora.
+En un mes ya pasado sin cerrar solo hay dos pasos: foto de saldos y cerrar.
 
-En un mes ya pasado sin cerrar, solo hay dos pasos: «Saldos» y «Cerrar».
+## Ejemplo
 
-### Paso 2. Mover dinero
-
-Lista lo que hay que mover a mano: excedentes de las cuentas de Santander (lo que pasa del límite) al fondo que toca por fase, dinero extra pendiente (ingresos extra que van a fondos) y ventas de Inversión por protección de metas. Se hace la transferencia en el banco y se marca **«Hecho»**. «Deshacer» lo vuelve a dejar pendiente. Si no hay nada: «No hay excedentes ni dinero extra por mover».
-
-### Paso 3. Órdenes
-
-Dice si hay que cambiar las órdenes permanentes de Santander para el próximo día 3 (por ejemplo, al cambiar de fase o de sueldo) y lo que debe tener cada una. Botón «Ya las he cambiado» (o «Ya las he puesto así» si no estaban apuntadas). Si hay paga extra ese mes, recuerda la transferencia puntual. Si no hay cambios: «Vuestras órdenes ya sirven para…».
-
-### Paso 4. Metas y gastos
-
-Lo que toca este mes: metas a pagar («Marcar pagada»), gastos extraordinarios simulados de este mes («Abrir» para marcarlo como ocurrido) y ventas de Inversión por protección («Hecho»). Si no hay nada: «Ni ventas, ni metas que pagar, ni gastos previstos este mes».
-
-### Paso 5. Cerrar
-
-Muestra «Os sobró X €» (o «Gastasteis de más») en Santander ese mes y la diferencia «Frente al plan» sin contar la bolsa. Si quedan pasos sin terminar lo dice, pero se puede cerrar igualmente. Botones **«Cerrar noviembre»** y **«Guardar copia»**. Importante: al terminar, **guardad la copia en iCloud**, porque es el archivo con todo.
-
-## Ejemplo de un mes completo
-
-Familia con nóminas 2.295 € y 1.500 €, en fase 1, modo «Todo por la Común»:
-1. 28 de noviembre: llegan las nóminas.
-2. 2 de diciembre: A pasa 1.813 € y B 1.280 € a la Santander Común (órdenes permanentes).
-3. 3 de diciembre: la Común manda 1.134 € a Revolut, 208 € a Trade Republic Objetivos y 103 € a Trade Republic Inversión.
-4. 4 de diciembre: en Revolut, 100 € al fondo personal de cada uno y 934 € a Emergencia; en Trade Republic, 208 € a Objetivos y 103 € a Inversión.
-5. 5 de diciembre: Este mes → Cierre de diciembre → apuntar saldos → mover el excedente si lo hay → revisar órdenes → marcar metas → cerrar → descargar la copia y guardarla en iCloud.
-
-(Los importes de cada familia los calcula la app en «Este mes»; estos son solo un ejemplo.)
+Nóminas de 2.295 € y 1.500 €, etapa 1, modo «Todo por la Común»: el día 2, A pasa 1.813 € y B 1.280 € a la Común; el día 3 la Común manda 1.134 € a Revolut, 208 € a Trade Republic Objetivos y 103 € a Trade Republic Inversión; el día 4 se reparten en Revolut 100 € a cada colchón y 934 € a la hucha de emergencia; el día 5 se cierra el mes. (Los importes de cada familia los calcula la app en Mi mes.)

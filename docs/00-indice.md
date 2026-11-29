@@ -1,64 +1,58 @@
 # Guía del Sistema Financiero Familiar
 
-Esta guía explica toda la aplicación: qué es cada concepto, qué hay que hacer cada mes, qué hay en cada pantalla y cómo se hace cada cosa paso a paso. La usa el asistente de la propia app para contestar dudas.
+Esta guía explica la versión sencilla de la app: qué es cada concepto, qué hay que hacer cada mes, dónde está cada cosa y cómo se hace paso a paso. La usa el asistente para contestar dudas. Las funciones son las mismas que en la versión de siempre; cambian la organización y algunas palabras.
 
 ## Qué es la aplicación
 
-El Sistema Financiero Familiar es una aplicación web casera para que una pareja (dos miembros, A y B) organice el dinero de la familia con un plan fijo:
+Una aplicación casera para que una pareja (miembro A y miembro B; en la app, con sus nombres) organice el dinero de casa con un plan fijo:
 
-- Cada uno cobra su nómina en su cuenta personal de Santander.
-- Una parte va a la **Cuenta común** de Santander para el gasto familiar (casa, comida, recibos comunes).
-- Cada uno se queda un **dinero personal** al mes para sus cosas.
-- Lo que sobra es la **capacidad de ahorro**, que se reparte entre varios **fondos**: fondos personales, fondo de emergencia, Objetivos e Inversión.
-- Las reglas (sueldos, gasto familiar, objetivos, porcentajes) están en el **Anexo I**, que tiene versiones con fecha.
-- Una vez al mes (el día 5) se **registran los saldos** de todas las cuentas. La app compara lo real con lo esperado, avisa de lo que toca hacer y proyecta el futuro.
+- Cada uno cobra su nómina en su cuenta de Santander.
+- Una parte va a la Cuenta común de Santander para el gasto de casa.
+- Cada uno se queda un dinero personal al mes.
+- Lo que sobra es la capacidad de ahorro, que se reparte entre cinco **huchas**: el colchón de cada uno, la hucha de emergencia, Metas (Objetivos) e Inversión.
+- Las reglas (sueldos, gasto de casa, metas de cada hucha) están en **Nuestras reglas** (en las pantallas de detalle, «Anexo I»), con versiones por fecha.
+- El día 5 se hace la **foto de saldos**: se apunta lo que hay en cada hucha y cada cuenta. La app compara con lo esperado, avisa de lo que toca y proyecta el futuro.
 
-Los nombres de los miembros (por ejemplo, Edu y María) salen del Anexo I. En esta guía se habla de «miembro A» y «miembro B»; el miembro A es el primero del Anexo.
+## Dónde están los datos
 
-## Dónde funciona y dónde están los datos
+Los datos se guardan en el navegador de cada dispositivo. La copia buena es un archivo .json que la familia guarda en iCloud. Cada móvil tiene su copia: para pasar cambios, se descarga la copia en uno y se abre en el otro con «Juntar».
 
-- La app es una página web que funciona en el móvil (se puede instalar en la pantalla de inicio del iPhone) y en el ordenador.
-- Los datos se guardan en el navegador del dispositivo y, de forma segura, en un **archivo .json** (copia) que la familia guarda en iCloud. Ese archivo es la copia buena: lo que no esté descargado en el archivo puede perderse si se borra el navegador.
-- Cada dispositivo (el móvil de cada uno, el ordenador) tiene su propia copia en el navegador. Para pasar los cambios de un dispositivo a otro se descarga la copia en uno y se abre en el otro (Datos y copias).
-- Hay una versión privada (artifact) que ya lleva dentro los datos reales y una versión instalable (Netlify) que va vacía: allí se abre el archivo de iCloud. El asistente solo funciona en la versión de Netlify.
+## Cómo se mueve uno por la app
 
-## Mapa de pantallas
+En el **móvil**, abajo hay cuatro botones:
 
-En el **móvil**, abajo hay una barra con: **Resumen**, **Este mes**, **Registrar**, **Extras** (Extraordinarios) y **Más**. «Más» abre una lista con: Metas, Niños, Patrimonio, Ahorro, Configuración y Datos y copias. Arriba a la derecha hay botones pequeños: el del **Asistente** (bocadillo de chat; es la única forma de abrirlo en el móvil), **Abrir** (abrir un archivo .json) y **Copia** (descargar la copia; si hay cambios sin guardar, se pone en amarillo y dice «Copia pendiente»).
-
-En el **ordenador**, todo está en el menú de la izquierda, en tres grupos:
-- **Hoy**: Resumen, Este mes, Registrar saldos.
-- **Dinero**: Metas, Extraordinarios, Patrimonio, Ahorro, Niños.
-- **Ajustes**: Asistente, Configuración, Datos y copias.
-- Abajo del menú están «Abrir» y «Copia».
-
-| Pantalla | Para qué sirve |
+| Botón | Para qué |
 |---|---|
-| Resumen | Foto general: fase del plan, patrimonio, fondo de emergencia, capacidad de ahorro, inversión, metas, niños, recibos y avisos («Lo que toca»). |
-| Este mes | Calendario del ciclo (nómina, órdenes, reparto, registro, recibos), órdenes permanentes que hay que tener puestas, reparto del día 4 y el **cierre de mes**. |
-| Registrar saldos | Apuntar el día 5 el saldo de cada fondo y cuenta. Muestra lo esperado al lado de cada campo. |
-| Cierre de mes | Asistente paso a paso del día 5: saldos → mover dinero → órdenes → metas y gastos → cerrar. Se abre desde Este mes o el Resumen. |
-| Extraordinarios | Tres pestañas: **Gastos** extraordinarios (ocurridos o simulados), **Ingresos** extra (puntuales, previstos o periódicos) y **Transferencias** entre cuentas. |
-| Metas | Vacaciones, coche, entrada de un piso… con fecha e importe. Dice si llegan a tiempo, cuánto hay apartado y permite protegerlas de la bolsa. |
-| Niños | Cuentas de inversión de los hijos: aportación mensual, aportaciones extra, valor y horquilla de futuro. |
-| Patrimonio | Gráfica del dinero en fondos (medido y proyectado), horquilla de la bolsa y tabla de la proyección mes a mes. |
-| Ahorro | Ingresos y ahorro mes a mes o por años, real frente al plan, lo que sobra del día a día, si os llega el dinero de Santander y las aportaciones a fondos. |
-| Configuración | Anexo I (versiones), domiciliaciones (recibos), órdenes permanentes, supuestos de la bolsa y ajustes (meses a proyectar, tema…). |
-| Datos y copias | Descargar o copiar la copia, abrir o pegar un archivo, ejemplos, últimos cambios (deshacer), historial de mediciones y empezar de cero. |
-| Asistente | Este chat: dudas de uso y, con «Consultar mis datos», preguntas sobre vuestras cifras. |
+| **Hoy** | Lo que toca ahora (con un botón para hacerlo), cuánto hay ahorrado, cuánto se ahorra al mes, la etapa, los avisos y las próximas metas. |
+| **Mi mes** | La lista del mes, del día 1 al 5, con casillas: nóminas, transferencias automáticas, reparto del día 4 y los pasos del cierre del día 5. También la tarjeta «Foto de saldos» y los recibos del mes. |
+| **Apuntar** (botón + verde del centro) | Pregunta «¿Qué ha pasado?» y ofrece: anotar los saldos de hoy, he pagado algo que no es del día a día, ha entrado dinero que no es nómina, he movido dinero entre nuestras cuentas, hemos pagado una meta, dinero para los niños, quiero prever algo que pasará. |
+| **Ahorros** | Pestañas arriba: Huchas, Metas, Niños, Evolución y Movimientos. |
 
-## Barra «Ver como en» (viajar en el tiempo)
+Arriba a la derecha hay botones pequeños: el **bocadillo** abre el asistente encima de donde estés y, pulsado otra vez, vuelve a esa misma pantalla y posición; **«Guardar cambios»** (amarillo) solo aparece cuando hay cambios sin guardar: enseña la lista de cambios, deja descartar cada uno y luego los guarda (subiéndolos cifrados con el guardado automático, o descargando el archivo); la **rueda** abre **Ajustes**. No hay más botones arriba: para abrir o descargar el archivo .json, Ajustes → Copias y dispositivos. Tras un cambio no sale ningún aviso abajo: lo cambiado se revisa (y se descarta) en «Guardar cambios».
 
-Encima de casi todas las pantallas hay una barra con flechas y un selector de mes («Ver como en · Hoy (nov 2026)»). Sirve para ver la app como estaba en un mes pasado o como estará en un mes futuro:
-- **Pasado**: solo lo medido y guardado hasta el día 20 de ese mes. Solo lectura.
-- **Futuro**: lo que no está medido sale de la proyección del plan y los gastos previstos se dan por hechos. Solo lectura.
-- El botón **«Volver a hoy»** vuelve al presente. Mientras se viaja en el tiempo no se puede cambiar nada.
+En el **ordenador**, todo está en el menú de la izquierda: Hoy, Mi mes, Foto de saldos, Apuntar, Ahorros, Ajustes y Asistente.
+
+## Vista sencilla y vista completa
+
+En **Ajustes → «¿Cuánto quieres ver?»** se elige:
+- **Sencilla** (por defecto): lo de cada día y cada mes. Lo avanzado queda detrás de botones como «Ver detalle», «Patrimonio en detalle» o «Ahorro en detalle».
+- **Completa**: además lo enseña desplegado: el resumen completo, el reparto y las transferencias en Mi mes, la previsión de bolsa, plan frente a real, y la barra «Ver como en» para mirar otro mes.
+
+Las dos vistas tienen las mismas funciones y los mismos datos. Se elige en cada móvil.
+
+## Bienvenida y ayuda
+
+La primera vez sale una bienvenida de cinco pantallas (huchas, etapas, la lista del mes, el botón + y la copia en iCloud). Se repite en Ajustes → «Repetir la bienvenida». Varias tarjetas tienen un enlace «¿Qué es esto?» con una explicación corta.
+
+## Pantallas de detalle (las de siempre)
+
+Desde los botones de detalle se llega a las pantallas completas, con sus nombres de siempre: Resumen completo, Este mes, Cierre de mes, Foto de saldos (Registrar), Extraordinarios (en Ahorros › Movimientos), Metas, Niños, Patrimonio, Ahorro, Configuración (Nuestras reglas, Recibos, Transferencias automáticas, Avanzado) y Datos y copias (Copias y dispositivos). Allí se usan palabras como «fondos», «Anexo I», «fase» o «órdenes permanentes»; la tabla de equivalencias está en Conceptos.
 
 ## Archivos de esta guía
 
-1. Conceptos: cuentas, fondos, fases, Anexo I, cálculos.
-2. El ciclo de cada mes y el cierre de mes, paso a paso.
-3. Cada pantalla en detalle.
-4. Cómo se hace cada cosa (recetas paso a paso).
+1. Conceptos y diccionario de palabras.
+2. Qué hacer cada mes: «Mi mes» y el cierre.
+3. Cada pantalla.
+4. Cómo se hace cada cosa, paso a paso.
 5. Preguntas frecuentes y avisos.
-6. Cómo es el archivo de datos (JSON).
+6. El archivo de datos (JSON).

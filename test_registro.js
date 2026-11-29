@@ -23,7 +23,8 @@ eval(base + `
   await clic(page, '[data-act=reg-forzar]');
   const n1 = await A(page, '(S, A, d) => d.estados.length');
   R('guardada, mediciones ' + n1 + ' · toast: ' + await txt(page, '#toast'));
-  await page.evaluate(() => document.querySelector('#toast [data-act=deshacer]').click()); await page.waitForTimeout(300);
+  // el diseño sencillo no lleva «Deshacer» en el aviso: se lanza la misma acción
+  await page.evaluate(() => { const b = document.createElement('button'); b.setAttribute('data-act', 'deshacer'); document.body.appendChild(b); b.click(); b.remove(); }); await page.waitForTimeout(300);
   const n2 = await A(page, '(S, A, d) => d.estados.length');
   OK(n2 === n1 - 1, 'deshacer quita la medición', { n1, n2 });
   // meta añadida y deshecha desde Datos

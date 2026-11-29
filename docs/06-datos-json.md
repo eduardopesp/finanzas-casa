@@ -11,7 +11,8 @@ Esta parte explica el archivo `.json` para poder leerlo cuando se consultan los 
 | `ingresosExtra` | Ingresos extra puntuales: `tipo` ("real" o "previsto"), `concepto`, `importe`, `fecha` o `mes`, `cuenta` donde entra, `reparto` [{destino, importe}], `mejora` (true = cuenta como mejora; false = como nómina), `movido`. |
 | `ingresosPeriodicos` | Ingresos periódicos: `concepto`, `importe`, `cadaMeses`, `dia`, `desde`, `hasta`, `cuenta`, `reparto`. |
 | `transferencias` | Transferencias entre cuentas: `fecha`, `origen`, `destino`, `importe`, `concepto`. Cuentas: comun, personalA, personalB, los fondos, y `nino:<id>` como destino. |
-| `domiciliaciones` | Recibos: `concepto`, `importe`, `importeTipo` (fijo/aproximado), `dia`, `cadaMeses` (1 mensual, 2 bimestral, 3 trimestral, 6 semestral, 12 anual), `primerMes`, `cuenta`, `desde`, `hasta`. |
+| `controles` | Opcional. Mediciones «¿Cómo voy?» de las cuentas del día a día a mitad de ciclo: `id`, `fecha`, `cuentas` (`comun`, `personalA`, `personalB`; solo las apuntadas), `nomina` ({A: true} si ya había entrado la nómina siguiente), `noCobrados` (ids de recibos que el banco aún no había cobrado), `nota`, `guardadoEn`. No cuentan como foto de saldos. |
+| `domiciliaciones` | Recibos: `concepto`, `importe`, `importeTipo` (fijo/aproximado), `dia`, `cadaMeses` (1 mensual, 2 bimestral, 3 trimestral, 6 semestral, 12 anual), `primerMes`, `cuenta`, `desde`, `hasta`. Opcional `personal: true` (solo en cuentas personales): recibo solo de esa persona, no de casa. |
 | `ordenesPermanentes` | Órdenes apuntadas: `miembro` (A, B o C = la Común), `destino`, `importe`. |
 | `metas` | Metas: `nombre`, `importe`, `fecha` (AAAA-MM), `recurrente` (cada año), `usaInversion`, `proteccion`, `aplicadas`. |
 | `ninos` | Cuentas de los niños: `nombre`, `titular` (A/B), `entidad`, `inicio` (AAAA-MM), `horizonte` (años), `perfil`, `aportaciones` [{desde, importe}] (historial de la mensualidad), `extras` [{fecha, importe, concepto}] (aportaciones de fuera). |
@@ -19,3 +20,6 @@ Esta parte explica el archivo `.json` para poder leerlo cuando se consultan los 
 | `borrados` | Ids de lo borrado (lápidas) para que no reaparezca al juntar copias. |
 
 Para cifras ya calculadas (proyecciones, medias, metas, niños), usar siempre el «Resumen calculado por la app», no recalcular desde el JSON.
+
+
+Nota (28 nov 2026): `anexo[].params.gastoFamiliar.domiciliadoMiembroA/B` se conservan en el archivo, pero si hay recibos apuntados la app no los usa: los calcula con la lista de `domiciliaciones` (media al mes de los recibos de casa de cada cuenta personal, en el mes de que se trate).

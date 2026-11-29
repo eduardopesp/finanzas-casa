@@ -1,10 +1,27 @@
 # 1. Conceptos
 
+La app usa palabras de casa. Algunas pantallas de detalle conservan las palabras de antes; son lo mismo:
+
+| Palabra en la app sencilla | También aparece como |
+|---|---|
+| Huchas | Fondos |
+| Colchón de A / de B | Fondo personal de A / de B |
+| Hucha de emergencia | Fondo de emergencia (Revolut Común) |
+| Metas (Objetivos) | Objetivos |
+| Cuentas para gastar | Cuentas del día a día, operativas (Santander) |
+| Nuestras reglas | Anexo I |
+| Etapa 1, 2, 3 | Fase 1, 2, 3 |
+| Foto de saldos | Registrar saldos, medición |
+| Lo que sobra | Excedente |
+| Transferencias automáticas | Órdenes permanentes |
+| Gasto previsto | Gasto extraordinario simulado |
+| Movimientos | Extraordinarios (gastos, ingresos y transferencias) |
+
 ## Las cuentas
 
 La app trabaja con dos tipos de cuentas.
 
-Los nombres de banco de esta guía (Santander para el día a día, Revolut para los colchones y la emergencia, Trade Republic para Objetivos e Inversión) son los que trae la app. Cada familia puede poner los suyos en Configuración → «Bancos, intereses e impuestos», y la app los usa en todas las pantallas.
+Los nombres de banco de esta guía (Santander para el día a día, Revolut para los colchones y la emergencia, Trade Republic para Objetivos e Inversión) son los que trae la app. Cada familia puede poner los suyos en Ajustes → «Bancos, intereses e impuestos», y la app los usa en todas las pantallas.
 
 ### Cuentas del día a día (Santander)
 
@@ -12,7 +29,7 @@ Se llaman «operativas» o «cuentas del día a día». Son tres:
 - **Santander Común** (o «Cuenta común»): para el gasto familiar. Aquí se cargan los recibos comunes.
 - **Santander personal del miembro A** y **Santander personal del miembro B**: donde cobra cada uno su nómina y de donde sale su dinero personal. También pueden tener recibos domiciliados.
 
-El dinero de estas cuentas **no cuenta como patrimonio**: es para gastar. Cada una tiene un **límite** (en el Anexo I, «Límite de las cuentas del día a día»: por ejemplo 2.600 € la común y 500 € cada personal). Lo que pase de ese límite al registrar es un **excedente** que hay que mover a los fondos.
+El dinero de estas cuentas **no cuenta como patrimonio**: es para gastar. Cada una tiene un **límite** (en el Anexo I, «Límite de las cuentas del día a día»: por ejemplo 2.600 € la común y 500 € cada personal). Al límite de cada cuenta personal se le suman los recibos de casa que se pagan desde ella (media al mes, de la lista de recibos): si el límite es 500 € y Edu paga 100 € de recibos de casa desde su cuenta, su límite es 600 €, porque ese dinero está para los recibos y no sobra (desde el 29 nov 2026). Lo que pase de ese límite al registrar es un **excedente** que hay que mover a los fondos.
 
 ### Fondos (el patrimonio)
 
@@ -38,11 +55,11 @@ El Anexo I guarda las reglas del plan. Tiene **versiones**: cada versión tiene 
 
 Campos del Anexo I:
 - **Nóminas netas al mes**: nómina de A y nómina de B (lo que llega cada mes, sin pagas extra si no van prorrateadas).
-- **Gasto familiar**: gasto familiar mensual total, recibos en la cuenta de A y recibos en la cuenta de B (lo domiciliado en las cuentas personales que en realidad es gasto familiar).
+- **Gasto familiar**: gasto familiar mensual total (con todos los recibos de casa). Los recibos de casa que se pagan desde la cuenta personal de cada uno **ya no se escriben en el Anexo** (desde el 28 nov 2026): la app los saca de la lista de recibos (media al mes de los recibos de esa cuenta que son «de casa»). Con ellos, esa persona pone menos en la Común. Un recibo de una cuenta personal marcado «Solo de esta persona» (su gimnasio) no cuenta: lo paga su dinero personal. Si no hay ningún recibo apuntado, se usa lo que dijera el Anexo antiguo.
 - **Dinero personal**: máximo (para quien más gana) y mínimo.
 - **Fondos personales**: objetivo de A, objetivo de B y cuota al mes por persona.
 - **Fondo de emergencia**: meses de cobertura.
-- **Límite de las cuentas del día a día**: cuenta común y cada cuenta personal.
+- **Límite de las cuentas del día a día**: cuenta común y cada cuenta personal (a la personal de cada uno, la app le suma sus recibos de casa).
 - **Reparto de la capacidad de ahorro** por fase (porcentajes para Emergencia, Objetivos e Inversión). Se pueden escribir en % o en euros; el último campo se queda con el resto para que sume 100 %.
 - **Pagas extra**: para cada miembro, en qué mes llega cada paga y de cuánto es; qué % se queda cada uno para sí; y adónde va el resto («Destino de la fase» o «% de la fase»).
 
@@ -62,7 +79,7 @@ Cada miembro pone según lo que gana. Si A gana 2.295 € y B 1.500 €, A pone 
 
 - **Nivel de vida** = gasto familiar + dinero personal de los dos. Ejemplo: 1.800 + 550 = 2.350 € al mes.
 - **Objetivo del fondo de emergencia** = meses de cobertura × nivel de vida. Ejemplo: 6 × 2.350 = 14.100 €.
-- La «cobertura» que muestra el Resumen es cuántos meses de nivel de vida cubre hoy el fondo de emergencia.
+- La cobertura que muestra Hoy (tarjeta de la etapa) es cuántos meses de nivel de vida cubre hoy el fondo de emergencia.
 
 ### Capacidad de ahorro
 
@@ -88,7 +105,7 @@ Hitos que muestra la app: «Fondos personales completos», «Fondo de emergencia
 Las fechas del mes son siempre las mismas:
 - **Final del mes anterior (o día 1)**: llega la nómina. La nómina del mes M llega a finales de M−1.
 - **Día 2** (solo en el modo «Todo por la Común»): cada uno pasa a la Santander Común todo lo que le toca poner (gasto familiar y su parte de los fondos).
-- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y dos a Trade Republic: una a Objetivos y otra a Inversión, que son dos cuentas distintas (desde el 28 nov 2026; la app avisa de quitar la orden única de antes).
+- **Día 3**: salen las **órdenes permanentes** (transferencias periódicas de Santander). En el modo normal, cada uno manda desde su cuenta personal a la Común, a Revolut y a Trade Republic. En el modo «Todo por la Común», la Común manda una transferencia a Revolut y dos a Trade Republic: una a Objetivos y otra a Inversión, que son dos cuentas distintas (desde el 28 nov 2026; antes era una sola, y la app avisa de quitar esa orden vieja: «la orden única de antes»).
 - **Día 4**: dentro de Revolut y de Trade Republic se reparte el dinero recibido a cada fondo (fondos personales, emergencia, Objetivos, Inversión).
 - **Día 5**: se **registran los saldos** y se hace el **cierre de mes**.
 
@@ -102,23 +119,33 @@ Al registrar, la app calcula cuánto **debería** haber en cada cuenta: saldo de
 
 Entre dos mediciones, la app calcula cuánto os sobró (o gastasteis de más) en cada cuenta de Santander, sin contar ingresos extra, gastos extraordinarios ni recibos que no son mensuales. Si una cuenta pasa de su límite, el **excedente** se mueve a un fondo según la fase: Fase 1 → Emergencia, Fase 2 → Objetivos, Fase 3 → Inversión.
 
+## Para gastar este ciclo («¿Cómo voy?»)
+
+Control del gasto a mitad de mes, aparte de la foto de saldos. El **ciclo** va de la foto de saldos del día 5 al día 5 siguiente (la nómina entra el 31 o el 1 y las órdenes salen el 2 y el 3, así que el mes natural no sirve).
+- **Lo que hay para gastar en el ciclo**, por cuenta de Santander: en la **Común**, el gasto familiar del Anexo sin los recibos de familia que van en las cuentas personales, sin lo de los niños y sin la media mensual de los recibos de la Común (los recibos de verdad se restan aparte; así un recibo anual grande no parece un exceso). En la **de cada uno**, su dinero personal + los recibos de familia que el Anexo pone en su cuenta − la media mensual de los recibos de su cuenta + la diferencia de la nómina real frente al Anexo (si llegó 40 € menos, hay 40 € menos para gastar) + la parte de una paga extra que se queda en su cuenta. Se usan las reglas vigentes el día de la medición (si se corrigen a mitad de ciclo, cuenta la corrección). Si la foto se hizo después del día 5, se reparte solo la parte de los días que quedan.
+- **Lo gastado** = lo que ha bajado la cuenta desde la foto, quitando: lo que sobra (excedente) y el dinero extra pendiente de pasar a las huchas, los recibos ya cobrados, las transferencias entre cuentas, los ingresos extra y, del 25 en adelante, la nómina nueva si ya ha entrado. Así **no cuenta lo que se arrastra** de meses anteriores. Los **gastos extraordinarios pagados desde la Común sí cuentan** como gasto del ciclo.
+- **Lo previsto** se reparte por igual cada día. Margen: 5 % de lo que hay para gastar o 25 €, lo que sea mayor. Más gastado que lo previsto más el margen → «Te pasas»; menos que lo previsto menos el margen → «Vas bien»; en medio → «En plan».
+- Con una medición, la app dice lo que queda, cuánto se puede gastar al día hasta el 5, el **pronóstico** («al ritmo de ahora, el día 5 sobrarían/faltarían X €», desde el día 3 del ciclo) y si el saldo real, con lo que se arrastra, llega para los recibos que quedan antes de que vuelva a entrar dinero (la Común, hasta el día de las órdenes; cada uno, hasta el día 1). Sin medición, dice **lo mínimo que debería haber hoy** en cada cuenta para ir en plan: se puede comparar con la app del banco sin apuntar nada.
+- Se mide del día 5 al último día del mes; del 1 al 4 no, porque se mezclan la nómina nueva y las órdenes. Se puede apuntar una sola cuenta o varias. Hay una medición por día: si ya hay una de hoy, «¿Cómo voy?» la abre con lo apuntado para corregirla («Corregir lo de hoy»); en los campos vacíos sale de pista lo último apuntado en esa cuenta. Recibos de los 2 últimos días: casilla «ya cobrado» por si el banco va con retraso.
+- No toca la foto de saldos, los excedentes, lo esperado, lo que sobra ni el plan frente a real. Si no hay foto de saldos del ciclo, se parte de lo esperado para el día 5 (aproximado).
+
 ## Plan frente a real
 
-Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **sin contar la bolsa** (Inversión cuenta por lo aportado, no por lo que vale). Se ve en Ahorro («Real frente al plan») y en el Resumen («Frente al plan»). La diferencia se explica en una cascada: gastos extraordinarios, ingresos extra que cuentan como mejora, pagas que se quedaron en Santander, lo que sobró del día a día, ahorro extra, sacado de los ahorros y otras diferencias. Necesita al menos dos mediciones en meses distintos.
+Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **sin contar la bolsa** (Inversión cuenta por lo aportado, no por lo que vale). Se ve en Ahorros › Evolución → «Ahorro en detalle» («Real frente al plan») y, en la vista completa, en el resumen completo de Hoy. La diferencia se explica en una cascada: gastos extraordinarios, ingresos extra que cuentan como mejora, pagas que se quedaron en Santander, lo que sobró del día a día, ahorro extra, sacado de los ahorros y otras diferencias. Necesita al menos dos mediciones en meses distintos.
 
 ## La bolsa y la horquilla
 
-Inversión está en bolsa, así que su valor cambia. El plan y las proyecciones cuentan Inversión **por lo aportado** (sin ganar ni perder). Aparte, la app dibuja una **horquilla**: simula muchos caminos posibles de la bolsa y muestra un escenario malo (1 de cada 10 sale peor), uno medio y uno bueno (1 de cada 10 sale mejor). No es una previsión, es un rango orientativo. Los supuestos (rentabilidad media y volatilidad) se cambian en Configuración → «Inversión: supuestos para la horquilla». Por defecto: bolsa global, 6 % al año y 15 % de volatilidad.
+Inversión está en bolsa, así que su valor cambia. El plan y las proyecciones cuentan Inversión **por lo aportado** (sin ganar ni perder). Aparte, la app dibuja una **horquilla**: simula muchos caminos posibles de la bolsa y muestra un escenario malo (1 de cada 10 sale peor), uno medio y uno bueno (1 de cada 10 sale mejor). No es una previsión, es un rango orientativo. Los supuestos (rentabilidad media y volatilidad) se cambian en Ajustes → Avanzado → «Inversión: supuestos para la horquilla». Por defecto: bolsa global, 6 % al año y 15 % de volatilidad.
 
 Perfiles disponibles: Bolsa global (6 % y 15 %), Mixto (4 % y 9 %), Conservador (2,5 % y 4 %) y Personalizado.
 
 ## Intereses de las huchas
 
-Si el banco paga interés por el dinero de un colchón, de la hucha de emergencia o de Objetivos, se apunta el % bruto al año en Configuración → «Bancos, intereses e impuestos». La app le quita el 19 % de IRPF (los intereses tributan desde el primer euro) y suma cada mes el interés neto sobre lo que había al empezar el ciclo: en la previsión, en las fechas de las metas y en lo esperado de la foto de saldos. No cuenta como ahorro del mes (no sale de las nóminas). Inversión no lleva interés: es bolsa.
+Si el banco paga interés por el dinero de un colchón, de la hucha de emergencia o de Objetivos, se apunta el % bruto al año en Ajustes → «Bancos, intereses e impuestos». La app le quita el 19 % de IRPF (los intereses tributan desde el primer euro) y suma cada mes el interés neto sobre lo que había al empezar el ciclo: en la previsión, en las fechas de las metas y en lo esperado de la foto de saldos. No cuenta como ahorro del mes (no sale de las nóminas). Inversión no lleva interés: es bolsa.
 
 ## Impuestos al vender bolsa
 
-Vender Inversión con ganancias paga IRPF de la base del ahorro, en la renta de junio del año siguiente. Tramos (2026, toda España salvo País Vasco y Navarra): 19 % hasta 6.000 € de ganancia, 21 % de 6.000 a 50.000 €, 23 % de 50.000 a 200.000 €, 27 % de 200.000 a 300.000 € y 30 % por encima. Es por persona: si la cuenta es de los dos, cada uno declara la mitad y se paga algo menos. El titular se elige en Configuración → «Bancos, intereses e impuestos» (por defecto, A).
+Vender Inversión con ganancias paga IRPF de la base del ahorro, en la renta de junio del año siguiente. Tramos (2026, toda España salvo País Vasco y Navarra): 19 % hasta 6.000 € de ganancia, 21 % de 6.000 a 50.000 €, 23 % de 50.000 a 200.000 €, 27 % de 200.000 a 300.000 € y 30 % por encima. Es por persona: si la cuenta es de los dos, cada uno declara la mitad y se paga algo menos. El titular se elige en Ajustes → «Bancos, intereses e impuestos» (por defecto, A).
 - La ganancia de cada venta se estima con el valor y lo aportado de la última foto de saldos anterior (si no se apuntó lo aportado, no se puede calcular).
 - El plan no cuenta lo que gana la bolsa, así que en el plan no hay impuesto: el impuesto siempre es menor que la ganancia que lo provoca.
 - Sí cuenta: (1) en las metas que salen de Inversión, si la bolsa va como en el caso normal: para sacar el importe limpio hay que vender algo más y apartar el IRPF hasta junio; (2) en las ventas que propone la protección; (3) en lo ya vendido (gastos pagados con Inversión, transferencias desde Inversión y ventas de la protección): la app lo resta de Objetivos en junio del año siguiente y avisa desde enero.
@@ -164,7 +191,7 @@ Para pagar algo concreto (una avería) no se usa una transferencia, sino un gast
 - **Domiciliaciones**: los recibos que se cargan en las cuentas de Santander (luz, seguro, gimnasio). Cada uno tiene importe (fijo o aproximado), día, periodicidad (mensual, bimestral, trimestral, semestral, anual), cuenta y, opcionalmente, fechas de inicio y fin. Sirven para calcular lo esperado, excedentes y descubiertos.
 - **Órdenes permanentes**: las transferencias periódicas programadas en Santander para el día 2/3. Se apuntan las que tenéis puestas y la app avisa cuando hay que cambiarlas (por ejemplo, al cambiar de fase o de sueldo).
 
-## Ahorro (definiciones de la pantalla Ahorro)
+## Ahorro (definiciones de Ahorros › Evolución)
 
 - **Ahorrado** = lo que va a los fondos (aportaciones del plan, pagas a fondos, excedentes movidos, ingresos extra a fondos, transferencias de ahorro) + lo que va a las cuentas de los niños.
 - **A patrimonio** = lo ahorrado sin los niños.
@@ -172,6 +199,16 @@ Para pagar algo concreto (una avería) no se usa una transferencia, sino un gast
 - **Capacidad de ahorro (%)** = ahorrado ÷ lo que entra.
 - Los gastos extraordinarios pagados desde fondos y lo sacado de los ahorros se muestran por debajo de cero.
 
+## Guardado automático (cifrado)
+
+Opcional, solo en la app instalada desde Netlify (no en el artifact). Los dos móviles comparten una **llave** secreta: un móvil la crea («Empezar en este móvil») y el otro la recibe con su QR, con la foto de la hoja de recuperación o escribiendo sus letras (14 grupos de 4). Con ella, los datos se cifran en el móvil antes de salir; en Netlify solo hay texto cifrado (la copia actual y las 30 anteriores) que nadie puede leer sin la llave, ni Netlify. Para guardar hace falta también el código de familia (el de los avisos).
+- **Bajar es automático; subir, a mano.** Al abrir la app, al volver a ella y cada minuto, el móvil baja lo que haya guardado el otro y lo junta con lo suyo (como «Juntar»). Lo propio solo se sube al pulsar **«Guardar cambios»** (arriba): sale la lista de cambios desde lo último guardado, se puede descartar cada uno (o todos) y «Guardar N cambios» los cifra y los sube. Lo que no se guarda se queda solo en ese móvil: sirve para simular. Si los dos guardan a la vez, el servidor acepta al primero y el otro vuelve a juntar. Sin conexión, se guarda al volver la cobertura.
+- Con el guardado automático no salen la flecha de abrir archivo ni la tarjeta «Te faltan cambios»; arriba solo sale «Guardar cambios» si hay algo sin guardar (o «Revisar guardado» si la llave ya no vale). Al guardar, al otro le llega «X ha guardado N cambios… Ya están guardados: los tendrás al abrir la app».
+- El archivo de iCloud queda como copia de seguridad: guardadla una vez al mes, al cerrar el mes.
+- **Versiones anteriores**: se puede volver a cualquiera de las 30 últimas copias; lo apuntado después se quita en los dos móviles (se puede deshacer).
+- **Cambiar la llave** (si se pierde o roban un móvil): la llave vieja y la hoja antigua dejan de servir; el otro móvil tiene que unirse con la nueva. Se borran las versiones anteriores.
+- Si se pierde la llave en los dos móviles y en la hoja, lo guardado en Netlify no se puede leer: queda la copia de iCloud.
+
 ## Deshacer
 
-La app guarda los 15 últimos cambios en el navegador. Tras cada cambio sale un aviso con el botón **«Deshacer»**, y en Datos y copias → «Últimos cambios» se puede deshacer cualquiera (deja los datos como estaban justo antes de ese cambio y quita los posteriores).
+La app guarda los 15 últimos cambios en el navegador. Tras un cambio solo sale un «Guardado» pequeño durante 1 segundo (se quita antes si lo tocáis). La lista de «Guardar cambios» enseña cada cambio con el antes y el ahora («Importe: 100 € → 120 €»); «Ver detalle» abre todos los campos; las transferencias automáticas salen agrupadas en una sola fila y solo cuentan las que han cambiado de verdad. El otro móvil ve lo mismo al recibirlos: aviso «Ha llegado N cambios» → «Ver» → «Cambios del otro móvil». Si el aviso se va antes de verlo, no se pierde: en Hoy sale la tarjeta «Cambios del otro móvil» (hasta pulsar «Ya los he visto») y siempre se puede abrir desde Ajustes → Guardado automático → «Últimos cambios del otro móvil». Para quitar cambios sin guardar: arriba, **«Guardar cambios»** → «Descartar» en cada uno (o «Descartar todos»). Además, en Ajustes → Copias y dispositivos → «Últimos cambios» se puede deshacer cualquiera (deja los datos como estaban justo antes de ese cambio y quita los posteriores).

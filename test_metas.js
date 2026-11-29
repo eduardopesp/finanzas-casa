@@ -14,7 +14,7 @@ async function nuevo(browser, w, tag, opt) {
   const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, deviceScaleFactor: 2, hasTouch: w < 600, isMobile: w < 600 });
   await ctx.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: css }));
   await ctx.route('https://fonts.gstatic.com/**', (r) => { const p = r.request().url().split('/local/')[1]; const [dir, file] = p.split('/'); r.fulfill({ contentType: 'font/woff2', body: fs.readFileSync(`${F}/${dir}/files/${file}`) }); });
-  await ctx.addInitScript((o) => { if (!localStorage.getItem('sff4.ui')) localStorage.setItem('sff4.ui', JSON.stringify({ tema: o.tema || 'oscuro' })); if (o.ejemplo && !localStorage.getItem('sff4.modo')) localStorage.setItem('sff4.modo', 'ejemplo'); }, opt);
+  await ctx.addInitScript((o) => { localStorage.setItem('sff4.bienvenida', '1'); if (!localStorage.getItem('sff4.ui')) localStorage.setItem('sff4.ui', JSON.stringify({ tema: o.tema || 'oscuro', vista: 'completa' })); if (o.ejemplo && !localStorage.getItem('sff4.modo')) localStorage.setItem('sff4.modo', 'ejemplo'); }, opt);
   const page = await ctx.newPage();
   if (opt.fecha) await page.clock.setFixedTime(new Date(opt.fecha));
   page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) errors.push(`[${tag}] ${m.type()}: ${m.text()}`); });

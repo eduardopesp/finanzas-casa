@@ -1,7 +1,7 @@
-// Bloqueo con Face ID (diseño sencillo) con un autenticador simulado de Chrome. Sirve netlify-nuevo/ en localhost (WebAuthn necesita contexto seguro).
+// Bloqueo con Face ID (diseño sencillo) con un autenticador simulado de Chrome. Sirve netlify/ en localhost (WebAuthn necesita contexto seguro).
 const { chromium } = require('/opt/npm-tools/node_modules/playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
-const DIR = path.join(__dirname, process.argv[2] || 'netlify-nuevo');
+const DIR = path.join(__dirname, process.argv[2] || 'netlify');
 const srv = http.createServer((q, r) => { const f = path.join(DIR, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]); fs.readFile(f, (e, b) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html; charset=utf-8' : 'application/octet-stream' }); r.end(b); }); }).listen(8765);
 (async () => {
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
