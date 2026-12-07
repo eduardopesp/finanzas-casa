@@ -2,7 +2,7 @@
 // La app (HTML) va "red primero": si hay conexión siempre carga la última versión publicada
 // y si no, la última que se descargó. Las fuentes van "caché primero".
 // Los datos NO están aquí: viven en el almacenamiento del navegador (localStorage).
-const CACHE = 'sff-sencillo-12';
+const CACHE = 'sff-sencillo-13';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-180.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(APP)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

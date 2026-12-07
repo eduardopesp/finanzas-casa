@@ -53,7 +53,8 @@ const css = [['Manrope',[400,500,600,700,800],'manrope'],['Newsreader',[400,500,
     await cerrar(); await p.waitForTimeout(450);
     // cierre paso desde Mi mes
     await p.evaluate(() => window.SFFApp.ir('mimes')); await p.waitForTimeout(300);
-    const bt = p.locator('[data-act="nv-cierre-paso"]'); console.log(tag, 'botones de paso:', await bt.count());
+    // Mi mes es un calendario (dic 2026): el día 5 lleva al cierre
+    const bt = p.locator('.cal-d[data-f$="-05"]'); console.log(tag, 'calendario: días', await p.locator('.cal-d').count(), '· día 5:', await bt.count());
     if (await bt.count()) { await bt.first().click(); await p.waitForTimeout(400); console.log(tag, 'cierre →', (await p.textContent('.headline')).trim().slice(0, 50), '| tab activo:', await p.getAttribute('[data-nav="mimes"][aria-current]', 'data-nav').catch(() => 'ninguno')); }
     await ctx.close();
   }

@@ -2,7 +2,8 @@ import json,sys,subprocess,os,pathlib
 from playwright.sync_api import sync_playwright
 D=open('tiempos.json').read(); T=json.loads(D)
 def page(p):
-    b=p.chromium.launch(args=['--allow-file-access-from-files'])
+    ch='/usr/bin/google-chrome'
+    b=p.chromium.launch(executable_path=ch if os.path.exists(ch) else None,args=['--allow-file-access-from-files'])
     g=b.new_page(viewport={'width':1080,'height':1920})
     errs=[];g.on('pageerror',lambda e:print('ERR',e))
     g.add_init_script('window.TJ='+json.dumps(D))

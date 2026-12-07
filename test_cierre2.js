@@ -4,6 +4,8 @@ eval(base + `
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
   let { ctx, page } = await nuevo(browser, 390, 'c2', { ejemplo: true, fecha: '2026-11-24T19:00:00' });
   await ruta(page, 'datos'); await clic(page, '[data-act=ejemplo-on][data-id=siete-anios]');
+  // desde dic 2026 los ejemplos traen los meses cerrados: esta prueba parte de meses sin cerrar
+  await page.evaluate(() => { window.SFFApp.S.datos.estados.forEach((e) => delete e.cierre); window.SFFApp.recalcular(); });
   await ruta(page, 'resumen');
   R('tarjeta: ' + await txt(page, '.cierre-card'));
   await clic(page, '.cierre-card [data-act=cierre-mes][data-m=""]');

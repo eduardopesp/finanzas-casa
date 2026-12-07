@@ -1,0 +1,217 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:M;src:url(m.woff2);font-weight:200 800}
+@font-face{font-family:N;src:url(n.woff2);font-weight:200 800}
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;background:#0b0e13;color:#e9edf3;font-family:M;font-variant-numeric:tabular-nums}
+.sc{position:absolute;inset:0;display:none}
+.a{position:absolute;will-change:transform,opacity}
+.k{left:80px;top:150px;font-size:30px;font-weight:800;letter-spacing:5px;color:#5fd4b4;text-transform:uppercase}
+.h{left:80px;top:205px;width:920px;font-family:N;font-size:86px;line-height:1.04;font-weight:500}
+.card{background:#151a23;border:2px solid rgba(214,226,255,.12);border-radius:40px;box-shadow:0 40px 70px -35px #000}
+.row{left:80px;width:920px;display:flex;align-items:center;gap:30px;padding:0 38px;font-size:40px;font-weight:600}
+.row b{margin-left:auto;font-size:44px;font-weight:800;white-space:nowrap}
+.row small{display:block;font-size:30px;color:#aab3c2;font-weight:500;margin-top:4px}
+.ic{width:88px;height:88px;border-radius:26px;display:flex;align-items:center;justify-content:center;flex:none}
+.ic svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mid{text-align:center;left:0;width:1080px}
+.pill{border-radius:99px;padding:18px 34px;font-size:34px;font-weight:700;white-space:nowrap;background:#1d2330;border:2px solid rgba(214,226,255,.14)}
+.mint{background:#5fd4b4;color:#052a20;border:0}
+#cap{position:absolute;left:70px;width:940px;top:1500px;display:flex;justify-content:center}
+#cap span{background:rgba(3,5,9,.85);border-radius:24px;padding:18px 30px;font-size:40px;line-height:1.35;font-weight:700;text-align:center;text-wrap:balance}
+#bar{position:absolute;left:0;top:0;height:8px;background:#5fd4b4}
+.blob{position:absolute;width:900px;height:900px;border-radius:50%}
+</style><body>
+<div class="blob" id="b1" style="background:radial-gradient(closest-side,rgba(95,212,180,.17),transparent)"></div>
+<div class="blob" id="b2" style="background:radial-gradient(closest-side,rgba(143,131,230,.16),transparent)"></div>
+<div id="root"></div><div id="cap"><span></span></div><div id="bar"></div>
+<script>
+const P={home:'M3 11l9-8 9 8M5 10v10h14V10',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',shield:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z',flag:'M5 21V4h13l-3 4 3 4H5',chart:'M4 20V4M4 20h16M7 15l4-4 3 3 5-6',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-5 15-5 16 0',shieldp:'M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6zM9 12l2 2 4-4',drop:'M12 3s7 7 7 12a7 7 0 01-14 0c0-5 7-12 7-12z',gym:'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',cart:'M3 4h3l2 11h10l3-8H7M9 20h.1M17 20h.1',money:'M3 7h18v10H3zM12 15a3 3 0 100-6 3 3 0 000 6z',bell:'M6 17V11a6 6 0 0112 0v6l2 2H4zM10 22h4',cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 100-8 4 4 0 000 8z',swap:'M4 8h15l-4-4M20 16H5l4 4',check:'M4 12l5 5L20 6',lock:'M6 11h12v10H6zM8 11V8a4 4 0 018 0v3',tool:'M14 7a5 5 0 016-3l-3 3 1 3 3 1 1-3a5 5 0 01-7 6l-8 8-3-3 8-8a5 5 0 012-4z',cal:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',plane:'M3 13l18-9-6 17-3-7z'};
+const C={m:'#5fd4b4',p:'#8f83e6',e:'#d27454',o:'#4f98db',i:'#b38c2c',g:'#7d8594',n:'#d77fa8',w:'#e7b24c'};
+const ic=(n,c)=>`<div class="ic" style="color:${c};background:${c}26"><svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg></div>`;
+const D=JSON.parse(window.TJ);
+let M,L; // marks de la escena
+const m=(i,o=0)=>(M[i]??0)+o;
+const el=(cls,style,html,at=0,fx='up',extra='')=>`<div class="a ${cls}" style="${style}" data-at="${at}" data-fx="${fx}" ${extra}>${html}</div>`;
+const head=(k,h)=>el('k','',k,0.05)+el('h','',h,0.15);
+const row=(y,icon,col,title,sub,val,at,hh=150)=>el('card row',`top:${y}px;height:${hh}px`,`${ic(icon,col)}<div>${title}${sub?`<small>${sub}</small>`:''}</div>${val?`<b>${val}</b>`:''}`,at,'side');
+const num=(to,suf,at,d=1.1)=>`<span data-num="${to}" data-t="${at}" data-d="${d}">0</span>${suf}`;
+const tap=(y,t,at,cls='mint')=>el('mid',`top:${y}px`,`<span class="pill ${cls}" style="display:inline-block">${t}</span>`,at,'pop');
+const person=(x,y,c,name,at,s=200)=>el('',`left:${x}px;top:${y}px;width:${s}px;text-align:center`,`<div style="width:${s}px;height:${s}px;border-radius:50%;background:${c}30;border:5px solid ${c};display:flex;align-items:center;justify-content:center;color:${c}"><svg width="${s*.55}" height="${s*.55}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="${P.user}"/></svg></div><div style="font-size:36px;font-weight:700;margin-top:14px">${name}</div>`,at,'pop');
+
+const UPD={};
+const txt=(x,y,w,html,at,st='',fx='up',extra='')=>el('',`left:${x}px;top:${y}px;width:${w}px;text-align:center;${st}`,html,at,fx,extra);
+const GREEN='#5fd4b4',RED='#ec6f66',AMB='#e7b24c',GRIS='#7d8594',VIO='#8f83e6',EME='#d27454',OBJ='#4f98db',INV='#b38c2c';
+/* iconos del calendario */
+const SV=(d,s=34,c='#aab3c2',w=2.2)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={
+ trf:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
+ rep:'<path d="M12 21v-7.5"/><path d="M12 13.5 6 7.5M12 13.5l6-6"/><path d="M6 11.5v-4h4M18 11.5v-4h-4"/><circle cx="12" cy="4.5" r="1.6"/>',
+ lapiz:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+ nomina:'<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ cal:'<path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5"/>',
+};
+/* calendario de diciembre 2026 (empieza en martes) */
+const OFF=1,CW=130,CH=150;let GX=85,GY=600,TOP=430;
+const cxy=d=>{const i=d-1+OFF;return[GX+(i%7)*CW,GY+Math.floor(i/7)*CH]};
+function calCard(top,at,o={}){TOP=top;GY=top+170;const n=o.dias||31,off=o.off??OFF;
+ let g='';
+ for(let d=1;d<=n;d++){const i=d-1+off,x=GX+(i%7)*CW,y=GY+Math.floor(i/7)*CH;const hoy=d===o.hoy,pas=o.hoy&&d<o.hoy;
+  g+=`<div style="position:absolute;left:${x-60}px;top:${y-top}px;width:${CW-8}px;height:${CH-8}px;border-radius:22px;background:${pas?'transparent':'#1b212c'};border:${hoy?4:2}px solid ${hoy?GREEN:(pas?'rgba(214,226,255,.1)':'transparent')}"><span style="position:absolute;left:13px;top:9px;font-size:31px;font-weight:800;color:${hoy?GREEN:(pas?'#8a93a3':'#e9edf3')}">${d}</span></div>`}
+ const sem=['L','M','X','J','V','S','D'].map((l,i)=>`<span style="position:absolute;left:${GX-60+i*CW}px;width:${CW-8}px;text-align:center;top:120px;font-size:26px;font-weight:800;color:#6b7488">${l}</span>`).join('');
+ const cab=`<div style="position:absolute;left:30px;top:26px;width:70px;height:70px;border-radius:20px;background:#1d2330;display:flex;align-items:center;justify-content:center;font-size:44px;color:#aab3c2">‹</div><div style="position:absolute;right:30px;top:26px;width:70px;height:70px;border-radius:20px;background:#1d2330;display:flex;align-items:center;justify-content:center;font-size:44px;color:#aab3c2">›</div><div style="position:absolute;left:0;width:100%;top:26px;text-align:center;font-family:N;font-size:58px">${o.t||'Diciembre 2026'}</div>`;
+ const h=o.h||(170+Math.ceil((n+off)/7)*CH+10);
+ return el('card',`left:60px;width:960px;top:${top}px;height:${h}px`,cab+sem+g,at,o.fx||'up')}
+/* marcas dentro de un día: línea 0 = arriba a la derecha (puntos), 1 = iconos, 2 y 3 = importes */
+const mk=(d,ln,html,at,fx='pop',extra='')=>{const[x,y]=cxy(d);const p=ln===0?[x+62,y+19]:[x+12,y+(ln===1?52:ln===2?92:126)];return el('',`left:${p[0]}px;top:${p[1]}px`,html,at,fx,extra)};
+const ico2=(k,c,s=36)=>SV(I[k],s,c);
+const icos=(...ks)=>`<span style="display:flex;gap:4px">${ks.map(k=>k==='trfR'?ico2('trf',RED):ico2(k,'#aab3c2')).join('')}</span>`;
+const rec=(amt,col,ini='')=>`<span style="display:inline-flex;gap:6px;align-items:center;background:${col};color:#fff;border-radius:10px;padding:3px 9px;font-size:24px;font-weight:800;white-space:nowrap">${ini?`<b style="border-right:2px solid rgba(255,255,255,.55);padding-right:6px">${ini}</b>`:''}€${amt}</span>`;
+const sq=(col,ini='',s=22)=>`<i style="display:inline-flex;align-items:center;justify-content:center;width:${s}px;height:${s}px;border-radius:${s/4}px;background:${col};color:#fff;font-style:normal;font-size:${s*.62}px;font-weight:800">${ini}</i>`;
+const ext=(signo,amt,col,ini='')=>`<span style="display:flex;gap:6px;align-items:center;font-size:24px;font-weight:800;white-space:nowrap;color:${signo==='−'?RED:GREEN}">${sq(col,ini)}${signo}${amt}</span>`;
+const dots=(...cs)=>`<span style="display:flex;gap:5px">${cs.map(c=>`<i style="width:13px;height:13px;border-radius:50%;background:${c==='g'?GREEN:c==='r'?RED:'#5d6575'}"></i>`).join('')}</span>`;
+const ring=(d,at,extra='')=>{const[x,y]=cxy(d);return el('',`left:${x-8}px;top:${y-8}px;width:${CW+8}px;height:${CH+8}px;border:6px solid ${GREEN};border-radius:28px;box-shadow:0 0 40px ${GREEN}66`,'',at,'pop',extra)};
+const dedo=(x,y,at,extra='')=>el('',`left:${x-45}px;top:${y-45}px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.28);border:5px solid #fff`,'',at,'pop',extra);
+const dedoDia=(d,at,extra='')=>{const[x,y]=cxy(d);return dedo(x+60,y+70,at,extra)};
+/* todas las marcas del mes de ejemplo (Marta y Sergio) */
+const FIJOS=at=>mk(2,1,icos('trf'),at)+mk(3,1,icos('trf'),at)+mk(4,1,icos('rep'),at)+mk(5,1,icos('lapiz'),at)+mk(31,1,icos('nomina'),at);
+const RECIB=at=>mk(1,2,rec(780,GRIS),at)+mk(8,2,rec(62,VIO,'S'),at)+mk(10,2,rec(45,VIO,'M'),at)+mk(15,2,rec(120,GRIS),at)+mk(28,2,rec(35,VIO,'M'),at);
+const EXTRA=at=>mk(12,2,ext('−',330,EME),at)+mk(18,2,ext('+',120,VIO,'M'),at)+mk(22,1,icos('trfR'),at);
+const PUNTOS=at=>mk(10,0,dots('g','g','x'),at)+mk(17,0,dots('g','g','r'),at)+mk(24,0,dots('g','r','g'),at);
+const todo=at=>FIJOS(at)+RECIB(at)+EXTRA(at);
+/* hoja que sube desde abajo */
+const scrim=(at,extra='')=>el('',`left:0;top:0;width:1080px;height:1920px;background:rgba(3,5,9,.62)`,'',at,'fade',extra);
+const hoja=(top,h,tit,inner,at,extra='')=>el('',`left:30px;width:1020px;top:${top}px;height:${h}px;border-radius:44px;background:#151a23;border:2px solid rgba(214,226,255,.14);box-shadow:0 -30px 80px rgba(0,0,0,.6);padding:34px 44px`,`<div style="width:90px;height:8px;border-radius:5px;background:#3a4252;margin:0 auto 22px"></div><div style="font-family:N;font-size:54px;margin-bottom:18px">${tit}</div>${inner}`,at,'sheet',extra);
+const fila=(izq,der,sub='',col='#e9edf3')=>`<div style="display:flex;align-items:center;gap:20px;padding:20px 0;border-top:2px solid rgba(214,226,255,.08)">${izq}<div style="flex:1"><div style="font-size:36px;font-weight:700">${sub?sub[0]:''}</div>${sub&&sub[1]?`<div style="font-size:27px;color:#aab3c2;margin-top:4px">${sub[1]}</div>`:''}</div><b style="font-size:38px;font-weight:800;color:${col};white-space:nowrap">${der}</b></div>`;
+const caja=(c,k)=>`<div style="width:62px;height:62px;border-radius:18px;background:${c}26;display:flex;align-items:center;justify-content:center;flex:none">${SV(I[k],38,c)}</div>`;
+const tag=(t,c)=>`<span style="display:inline-block;padding:6px 16px;border-radius:99px;background:${c}2e;color:${c};font-size:27px;font-weight:800">${t}</span>`;
+const btn=(t,cls='mint')=>`<div style="margin-top:22px;text-align:center"><span class="pill ${cls}" style="display:inline-block;font-size:34px">${t}</span></div>`;
+/* recuadro de la guía (se mueve en medio segundo) */
+UPD.guia=(u,n,mk2)=>{const h=n.querySelector('#hueco'),b=n.querySelector('#guiab');if(!h)return;const A=[120,545,840,160],B=[120,695,840,330],t0=mk2[1]+1.2,p=cl((u-t0)/.5),q=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;const r=A.map((a,i)=>a+(B[i]-a)*q);h.style.left=r[0]+'px';h.style.top=r[1]+'px';h.style.width=r[2]+'px';h.style.height=r[3]+'px';b.style.top=(r[1]+r[3]+26)+'px';n.querySelector('#gn').textContent=p>.5?'3 de 10':'2 de 10';n.querySelector('#gt').textContent=p>.5?'El mes':'Hoy toca';n.querySelector('#gx').textContent=p>.5?'Con las flechas pasáis de mes.':'El siguiente paso, con su botón.'};
+const SC={
+gancho(){let s=head('Mi mes','Todo el mes,<br>en una pantalla');
+ s+=txt(80,560,420,`<span class="pill" style="display:inline-block;font-size:40px">¿La nómina?</span>`,.3,'','float');
+ s+=txt(560,640,440,`<span class="pill" style="display:inline-block;font-size:40px">¿Qué recibos?</span>`,.8,'','float');
+ s+=txt(220,760,640,`<span class="pill" style="display:inline-block;font-size:40px">¿Vamos bien de gasto?</span>`,1.3,'','float');
+ let mini='';for(let d=1;d<=31;d++){const i=d+OFF-1,c=['#5d6575',RED,GREEN,VIO,GRIS][(d*7)%5];mini+=`<div style="position:absolute;left:${24+(i%7)*68}px;top:${120+Math.floor(i/7)*78}px;width:60px;height:70px;border-radius:12px;background:#1b212c;font-size:20px;font-weight:800;padding:6px 8px;color:${d===17?GREEN:'#e9edf3'};${d===17?'outline:3px solid '+GREEN:''}">${d}${[1,8,10,15,28].includes(d)?`<i style="display:block;margin-top:8px;height:12px;border-radius:4px;background:${d===1||d===15?GRIS:VIO}"></i>`:''}${d===12?`<i style="display:block;margin-top:8px;height:12px;border-radius:4px;background:${RED}"></i>`:''}</div>`}
+ s+=el('',`left:270px;top:900px;width:540px;height:560px;border:7px solid ${GREEN};border-radius:52px;background:#121722`,`<div style="text-align:center;font-family:N;font-size:40px;margin-top:40px">Diciembre</div>${mini}`,m(1),'pop');return s},
+calendario(){let s=head('Mi mes','Un calendario<br>de verdad');
+ s+=el('card',`left:60px;width:960px;top:400px;height:130px;padding:26px 34px;display:flex;align-items:center;gap:24px`,`<div style="flex:1"><div style="font-size:26px;color:#aab3c2;font-weight:700">Hoy toca</div><div style="font-size:36px;font-weight:800;margin-top:4px">¿Cómo voy? Anotar el día a día</div></div><span class="pill mint">Anotar</span>`,m(3),'drop');
+ s+=calCard(560,.3,{hoy:17});s+=todo(.3);
+ s+=ring(17,m(1,.3),`data-out="${m(2)}"`);
+ s+=dedo(130,630,m(2,.3),`data-out="${m(2,1.2)}"`)+dedo(950,630,m(2,1.3),`data-out="${m(2,2.2)}"`);
+ s+=txt(80,425,920,'‹ noviembre &nbsp;·&nbsp; enero ›',m(2,.5),`font-size:36px;font-weight:800;color:${GREEN}`,'up',`data-out="${m(3)}"`);return s},
+fijos(){let s=head('Las marcas','Lo que pasa<br>cada día');
+ s+=calCard(430,.3);
+ s+=mk(2,1,icos('trf'),m(1))+mk(3,1,icos('trf'),m(1,.4))+ring(2,m(1),`data-out="${m(2)}"`)+ring(3,m(1,.4),`data-out="${m(2)}"`);
+ s+=mk(4,1,icos('rep'),m(2))+ring(4,m(2),`data-out="${m(3)}"`);
+ s+=mk(5,1,icos('lapiz'),m(3))+ring(5,m(3),`data-out="${m(4)}"`);
+ s+=mk(31,1,icos('nomina'),m(4))+ring(31,m(4));return s},
+recibos(){let s=head('Recibos','Con su importe<br>y su color');
+ s+=calCard(430,.3);s+=FIJOS(.3);
+ s+=RECIB(m(0,.4));
+ s+=ring(15,m(1),`data-out="${m(2)}"`);
+ s+=el('card',`left:420px;top:1372px;width:600px;height:118px;padding:14px 30px;font-size:29px;font-weight:700;line-height:1.5;border-color:${GRIS}`,`Luz 68 + Agua 22 + Seguro 30<br><span style="color:${GREEN}">= 120 € el día 15</span>`,m(1,.5),'pop',`data-out="${m(2)}"`);
+ s+=ring(1,m(2,.3),`data-out="${m(3)}"`)+txt(80,1395,920,`${sq(GRIS,'',44)} &nbsp;Cuenta común`,m(2,.5),'font-size:44px;font-weight:800','up',`data-out="${m(3)}"`);
+ s+=ring(8,m(3))+ring(10,m(3,.2))+txt(80,1395,920,`${sq(VIO,'M',44)} Marta &nbsp; ${sq(VIO,'S',44)} Sergio`,m(3,.4),'font-size:44px;font-weight:800');return s},
+extras(){let s=head('Gastos e ingresos','Lo que no es<br>del día a día');
+ s+=calCard(430,.3);s+=FIJOS(.3)+RECIB(.3);
+ s+=mk(12,2,ext('−',330,EME),m(0,.3))+ring(12,m(0,.3),`data-out="${m(2)}"`);
+ s+=el('card',`left:300px;top:1372px;width:720px;height:118px;padding:14px 30px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700`,`${sq(EME,'',60)}<div>Dentista: −330 €<br><span style="font-size:28px;color:#aab3c2">de la hucha de emergencia</span></div>`,m(1,.6),'pop',`data-out="${m(2)}"`);
+ s+=mk(18,2,ext('+',120,VIO,'M'),m(2))+ring(18,m(2),`data-out="${m(3)}"`);
+ s+=el('card',`left:60px;top:1372px;width:720px;height:118px;padding:14px 30px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700`,`${sq(VIO,'M',60)}<div>Venta de la bici: +120 €<br><span style="font-size:28px;color:#aab3c2">entra en la cuenta de Marta</span></div>`,m(2,.5),'pop',`data-out="${m(3)}"`);
+ s+=mk(22,1,icos('trfR'),m(3))+ring(22,m(3));
+ s+=el('card',`left:300px;top:1372px;width:720px;height:118px;padding:14px 30px;display:flex;align-items:center;gap:22px;font-size:34px;font-weight:700`,`${SV(I.trf,60,RED)}<div>300 € de Emergencia<br><span style="font-size:28px;color:#aab3c2">a la cuenta común</span></div>`,m(3,.5),'pop');return s},
+previstos(){let s=head('Lo previsto','Sin día,<br>bajo el mes');
+ const mes=(top,t,chip,at)=>el('card',`left:60px;width:960px;top:${top}px;height:330px`,`<div style="position:absolute;left:30px;top:26px;width:70px;height:70px;border-radius:20px;background:#1d2330;display:flex;align-items:center;justify-content:center;font-size:44px;color:#aab3c2">‹</div><div style="position:absolute;right:30px;top:26px;width:70px;height:70px;border-radius:20px;background:#1d2330;display:flex;align-items:center;justify-content:center;font-size:44px;color:#aab3c2">›</div><div style="position:absolute;left:0;width:100%;top:26px;text-align:center;font-family:N;font-size:58px">${t}</div><div style="position:absolute;left:0;width:100%;top:130px;text-align:center;font-size:28px;color:#aab3c2">Previsto para este mes, sin día:</div><div style="position:absolute;left:0;width:100%;top:190px;text-align:center">${chip}</div>`,at,'up');
+ const chip=(c,ini,t,v,col)=>`<span style="display:inline-flex;align-items:center;gap:14px;padding:16px 28px;border-radius:99px;border:3px dashed #4a5468;background:#1b212c;font-size:36px;font-weight:700">${sq(c,ini,34)}${t} <b style="color:${col}">${v}</b></span>`;
+ s+=mes(450,'Marzo 2027',chip(GRIS,'','Revisión del coche','−180 €',RED),m(1));
+ s+=mes(870,'Junio 2027',chip(VIO,'S','Devolución de Hacienda','+640 €',GREEN),m(2));return s},
+dia(){let s=head('Tocad un día','Y veis<br>lo que pasa');
+ s+=calCard(430,.3,{hoy:17});s+=todo(.3);
+ s+=dedoDia(3,m(0,.4),`data-out="${m(0,1.2)}"`);
+ s+=scrim(m(0,.9),`data-out="${m(3,.2)}"`);
+ s+=hoja(700,800,'Jueves, 3 de diciembre',`<div style="display:flex;gap:20px;align-items:center;margin-bottom:10px">${caja('#aab3c2','trf')}<div style="font-size:36px;font-weight:800">La Común manda el ahorro</div></div>`+fila('','1.070 €',['A Revolut'])+fila('','193 €',['A Trade Republic Objetivos'])+fila('','97 €',['A Trade Republic Inversión'])+`<div style="font-size:28px;color:#aab3c2;margin-top:10px">Lo hace el banco solo.</div>`,m(1),`data-out="${m(2)}"`);
+ s+=hoja(700,800,'Viernes, 4 de diciembre',`<div style="display:flex;gap:20px;align-items:center;margin-bottom:10px">${caja('#aab3c2','rep')}<div style="font-size:36px;font-weight:800">Repartir el ahorro en sus huchas</div></div>`+fila(sq(VIO,'M',44),'100 €',['Colchón de Marta'])+fila(sq(VIO,'S',44),'100 €',['Colchón de Sergio'])+fila(sq(EME,'',44),'870 €',['Emergencia'])+`<div style="font-size:28px;color:#aab3c2;margin-top:10px">Lo hacéis vosotros, dentro de Revolut.</div>`,m(2,.1),`data-out="${m(3)}"`);
+ s+=dedoDia(5,m(3,.3),`data-out="${m(3,1)}"`);
+ s+=el('card',`left:60px;width:960px;top:430px;height:1000px;padding:40px 50px`,`<div style="font-size:28px;color:${GREEN};font-weight:800;letter-spacing:3px">CIERRE DE MES · PASO 1 DE 5</div><div style="font-family:N;font-size:64px;margin:16px 0 30px">Saldos</div>${['Saldos','Mover dinero','Transferencias','Metas y gastos','Cerrar'].map((t,i)=>`<div style="display:flex;gap:24px;align-items:center;padding:22px 0;border-top:2px solid rgba(214,226,255,.08);font-size:38px;font-weight:700"><span style="width:60px;height:60px;border-radius:50%;background:${i?'#1d2330':GREEN};color:${i?'#aab3c2':'#052a20'};display:flex;align-items:center;justify-content:center;font-weight:800">${i+1}</span>${t}</div>`).join('')}`,m(3,1),'pop');return s},
+editar(){let s=head('Como en el móvil','Cada cosa<br>se toca');
+ s+=calCard(430,.3,{hoy:17});s+=todo(.3);
+ s+=dedoDia(15,m(0,.6),`data-out="${m(1)}"`);
+ s+=scrim(m(1),'');
+ s+=hoja(640,860,'Martes, 15 de diciembre',fila(sq(GRIS,'',44),'68,00 €',['Luz','Cada mes · Cuenta común'])+fila(sq(GRIS,'',44),'22,00 €',['Agua','Cada mes · Cuenta común'])+fila(sq(GRIS,'',44),'30,00 €',['Seguro del hogar','Cada mes · Cuenta común'])+`<div style="font-size:30px;color:#aab3c2;margin-top:12px">3 recibos: 120 € en total.</div>`,m(1,.3),`data-out="${m(2,1.4)}"`);
+ s+=dedo(500,920,m(2,.3),`data-out="${m(2,1.2)}"`);
+ s+=hoja(640,860,'Editar recibo',`<div style="font-size:30px;color:#aab3c2">Concepto</div><div style="font-size:42px;font-weight:700;padding:16px 26px;border-radius:20px;background:#0f131b;margin:10px 0 26px">Luz</div><div style="font-size:30px;color:#aab3c2">Importe</div><div style="font-size:42px;font-weight:700;padding:16px 26px;border-radius:20px;background:#0f131b;margin:10px 0 26px;border:3px solid ${GREEN}">74 €</div><div style="display:flex;gap:20px;justify-content:flex-end;margin-top:40px"><span class="pill" style="color:${RED};border-color:${RED}">Borrar</span><span class="pill mint">Guardar</span></div>`,m(2,1.5));return s},
+anadir(){let s=head('Añadir','Con el día<br>ya puesto');
+ s+=calCard(430,.3,{hoy:17});s+=todo(.3);
+ s+=scrim(.4);
+ s+=hoja(760,800,'Sábado, 19 de diciembre',`<div style="font-size:32px;color:#aab3c2">Este día no hay nada apuntado.</div>`+btn('+ Añadir algo este día',''),.6,`data-out="${m(1)}"`);
+ const op=(t,sub)=>`<div style="padding:20px 0;border-top:2px solid rgba(214,226,255,.08);display:flex;gap:18px;align-items:center"><span style="font-size:40px;color:${GREEN}">›</span><div><div style="font-size:36px;font-weight:700">${t}</div><div style="font-size:26px;color:#aab3c2;margin-top:4px">${sub}</div></div></div>`;
+ s+=hoja(560,1000,'¿Qué añadís el 19?',op('¿Cómo voy? Saldos del día a día','Para ver si gastáis de más')+op('Un recibo domiciliado','Se cobra el día 19')+op('Un gasto que no es del día a día','Una avería, un regalo caro')+op('Un ingreso que no es nómina','Hacienda, una venta')+op('Una transferencia entre vuestras cuentas','De Emergencia a la común'),m(1),`data-out="${m(2,.6)}"`);
+ s+=dedo(540,860,m(2),`data-out="${m(2,.6)}"`);
+ s+=hoja(640,860,'Nuevo gasto',`<div style="font-size:30px;color:#aab3c2">Día</div><div style="font-size:42px;font-weight:700;padding:16px 26px;border-radius:20px;background:#0f131b;margin:10px 0 26px;border:3px solid ${GREEN}">19/12/2026</div><div style="font-size:30px;color:#aab3c2">¿Qué ha sido?</div><div style="font-size:42px;font-weight:700;padding:16px 26px;border-radius:20px;background:#0f131b;margin:10px 0 26px;color:#6b7488">Regalo de Navidad</div>`,m(2,.7));
+ s+=el('card',`left:120px;width:840px;top:400px;height:150px;padding:26px 34px;border-color:${AMB};font-size:32px;font-weight:700;line-height:1.45`,`Marzo 2027 → <span style="color:${AMB}">se guarda como previsto</span><br><span style="font-size:28px;color:#aab3c2">y sale bajo el nombre del mes</span>`,m(3),'drop');return s},
+comovoy(){let s=head('¿Cómo voy?','Lo que hay<br>en las cuentas');
+ const camp=(y,nombre,ini,col,val,at,tg,tat,sub)=>el('card',`left:60px;width:960px;top:${y}px;height:210px;padding:28px 36px`,`<div style="display:flex;align-items:center;gap:22px">${sq(col,ini,56)}<div style="flex:1;font-size:38px;font-weight:700">${nombre}</div><div style="font-size:48px;font-weight:800;padding:10px 24px;border-radius:18px;background:#0f131b">${num(val,' €',at,.9)}</div></div><div style="margin-top:18px;display:flex;gap:16px;align-items:center;opacity:${tat?1:0}" data-tag>${tg}<span style="font-size:27px;color:#aab3c2">${sub}</span></div>`,at,'side');
+ s+=txt(80,410,920,'Jueves, 17 de diciembre',.2,'font-size:34px;color:#aab3c2;font-weight:700;text-align:left');
+ s+=camp(480,'Cuenta común','',GRIS,1240,m(1),'','','');
+ s+=camp(720,'Cuenta de Marta','M',VIO,210,m(1,.5),'','','');
+ s+=camp(960,'Cuenta de Sergio','S',VIO,35,m(1,1),'','','');
+ s+=el('',`left:120px;top:625px`,tag('Vais bien',GREEN)+`<span style="font-size:27px;color:#aab3c2;margin-left:14px">90 € menos de lo previsto</span>`,m(2),'pop');
+ s+=el('',`left:120px;top:865px`,tag('Vais bien',GREEN)+`<span style="font-size:27px;color:#aab3c2;margin-left:14px">40 € menos de lo previsto</span>`,m(2,.5),'pop');
+ s+=el('',`left:120px;top:1105px`,tag('Te pasas',RED)+`<span style="font-size:27px;color:#aab3c2;margin-left:14px">120 € más de lo previsto</span>`,m(3),'pop');
+ s+=txt(80,1250,920,`<span class="pill mint" style="display:inline-block">Guardar</span>`,m(3,1.5),'','pop');return s},
+puntos(){let s=head('Tres puntos','Cómo va<br>el mes');
+ s+=calCard(430,.3,{hoy:24});s+=todo(.3);
+ s+=PUNTOS(m(0,.4));
+ s+=ring(17,m(0,1),`data-out="${m(2)}"`);
+ s+=el('card',`left:60px;top:1372px;width:960px;height:118px;display:flex;justify-content:space-around;align-items:center;font-size:34px;font-weight:800`,`<span>${dots('g')} &nbsp;Vais bien</span><span>${dots('r')} &nbsp;Os pasáis</span><span>${dots('x')} &nbsp;Sin anotar</span>`,m(1),'pop',`data-out="${m(3)}"`);
+ s+=ring(24,m(2,.4),`data-out="${m(3)}"`);
+ for(let d=1;d<=4;d++){const[x,y]=cxy(d);s+=el('',`left:${x-4}px;top:${y-4}px;width:${CW}px;height:${CH}px;border-radius:24px;background:rgba(3,5,9,.7);display:flex;align-items:center;justify-content:center;font-size:56px`,'🔒',m(3,.2+d*.1),'pop')}
+ s+=el('card',`left:60px;top:1372px;width:960px;height:118px;padding:14px 36px;font-size:30px;font-weight:700;line-height:1.45`,`Del 1 al 4, no: se mezclan la nómina<br>y las transferencias automáticas.`,m(3,.6),'pop');return s},
+guia(){let s=head('La guía','Un interrogante<br>en cada pantalla');
+ s+=el('',`left:90px;top:400px;width:900px;height:1080px;border:7px solid #3a4252;border-radius:60px;background:#121722;overflow:hidden`,`<div style="display:flex;align-items:center;gap:20px;padding:40px 44px"><div style="font-family:N;font-size:44px;flex:1">Marta y Sergio</div><span class="pill" style="font-size:40px;width:76px;height:76px;display:flex;align-items:center;justify-content:center;padding:0;border-color:${GREEN};color:${GREEN}">?</span></div><div style="margin:20px 44px;height:130px;border-radius:30px;background:#1b212c;padding:24px 30px;font-size:34px;font-weight:700">Hoy toca<br><span style="color:#aab3c2;font-size:28px">¿Cómo voy? Anotar el día a día</span></div><div style="margin:20px 44px;height:300px;border-radius:30px;background:#1b212c;padding:24px 30px;font-family:N;font-size:44px">Diciembre 2026</div>`,.2,'pop');
+ s+=dedo(905,478,m(0,.6),`data-out="${m(0,1.4)}"`);
+ s+=el('',`left:0;top:0;width:1080px;height:1920px`,`<div id="hueco" style="position:absolute;left:150px;top:560px;width:780px;height:150px;border-radius:30px;border:5px solid ${GREEN};box-shadow:0 0 0 2000px rgba(4,6,9,.84)"></div><div id="guiab" style="position:absolute;left:150px;top:736px;width:780px;padding:30px 36px;border-radius:30px;background:#151a23;border:2px solid rgba(214,226,255,.14)"><div id="gn" style="font-size:26px;color:${GREEN};font-weight:800">2 de 10</div><div id="gt" style="font-family:N;font-size:50px;margin:6px 0">Hoy toca</div><div id="gx" style="font-size:31px;color:#aab3c2">El siguiente paso, con su botón.</div><div style="text-align:right;margin-top:16px"><span class="pill mint">Siguiente</span></div></div>`,m(1),'fade');
+ s+=dedo(830,960,m(1,.7),`data-out="${m(1,1.3)}"`);return s},
+final(){let s=head('Mi mes','Todo el mes<br>de un vistazo');
+ let mini='';for(let d=1;d<=31;d++){const i=d+OFF-1;mini+=`<div style="position:absolute;left:${24+(i%7)*68}px;top:${110+Math.floor(i/7)*74}px;width:60px;height:66px;border-radius:12px;background:#1b212c;font-size:20px;font-weight:800;padding:6px 8px;color:${d===17?GREEN:'#e9edf3'};${d===17?'outline:3px solid '+GREEN:''}">${d}${[10,17,24].includes(d)?`<span style="position:absolute;right:5px;top:8px;display:flex;gap:2px">${(d===10?'ggx':d===17?'ggr':'grg').split('').map(c=>`<i style="width:6px;height:6px;border-radius:50%;background:${c==='g'?GREEN:c==='r'?RED:'#5d6575'}"></i>`).join('')}</span>`:''}${[1,8,10,15,28].includes(d)?`<i style="display:block;margin-top:6px;height:11px;border-radius:4px;background:${d===1||d===15?GRIS:VIO}"></i>`:''}${d===12?`<i style="display:block;margin-top:6px;height:11px;border-radius:4px;background:${RED}"></i>`:''}${d===18?`<i style="display:block;margin-top:6px;height:11px;border-radius:4px;background:${GREEN}"></i>`:''}</div>`}
+ s+=el('',`left:270px;top:430px;width:540px;height:560px;border:7px solid ${GREEN};border-radius:52px;background:#121722`,`<div style="text-align:center;font-family:N;font-size:40px;margin-top:36px">Diciembre</div>${mini}`,.2,'pop');
+ s+=el('',`left:460px;top:1130px`,`<img src="icono.png" width="160" height="160" style="border-radius:38px">`,m(1),'pop');
+ s+=el('mid h',`left:60px;width:960px;top:1325px;font-size:60px;color:#5fd4b4;font-style:italic`,'Que el dinero no os maneje:<br>manejadlo vosotros.',m(1));return s}
+};
+const root=document.getElementById('root');
+const nodes=D.scenes.map(sc=>{M=sc.marks;const d=document.createElement('div');d.className='sc';d.innerHTML=SC[sc.id]();root.appendChild(d);return d});
+const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),back=x=>1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);
+const cap=document.querySelector('#cap span');
+const total=D.scenes.reduce((a,s)=>a+s.frames,0)/30;
+window.render=t=>{
+ let i=D.scenes.findIndex(s=>t<s.start+s.frames/30);if(i<0)i=D.scenes.length-1;
+ const sc=D.scenes[i],u=t-sc.start,dur=sc.frames/30;
+ nodes.forEach((n,j)=>n.style.display=j==i?'block':'none');
+ const fadeOut=i==D.scenes.length-1?1:cl((dur-u)/.25);
+ nodes[i].style.opacity=fadeOut;
+ for(const e of nodes[i].querySelectorAll('.a')){
+  const at=+e.dataset.at,fx=e.dataset.fx,x=cl((u-at)/.5);let o=cl((u-at)/.3),tr='';
+  if(fx=='up')tr=`translateY(${(1-eo(x))*50}px)`;
+  if(fx=='side')tr=`translateX(${(1-eo(x))*120}px)`;
+  if(fx=='drop')tr=`translateY(${(1-back(x))*-90}px)`;
+  if(fx=='pop')tr=`scale(${.6+.4*back(x)})`;
+  if(fx=='sheet')tr=`translateY(${(1-eo(x))*900}px)`;
+  if(fx=='float')tr=`translateY(${Math.sin((u+at*5)*2.2)*14}px) scale(${.6+.4*back(x)})`;
+  if(fx=='coin'){const p=u<at?0:((u-at)%1.6)/1.6;tr=`translate(${e.dataset.dx*p}px,${e.dataset.dy*p}px)`;o=u<at?0:cl(Math.min(p,1-p)*8)}
+  if(fx=='wipe')e.style.clipPath=`inset(-20px ${(1-cl((u-at)/e.dataset.d))*100}% -20px -20px)`;
+  if(e.dataset.out)o*=1-cl((u-e.dataset.out)/.25);
+  e.style.opacity=o;e.style.transform=tr;
+ }
+ if(UPD[sc.id])UPD[sc.id](u,nodes[i],sc.marks);
+ for(const e of nodes[i].querySelectorAll('[data-num]'))e.textContent=Math.round(e.dataset.num*eo(cl((u-e.dataset.t)/e.dataset.d))).toLocaleString('de-DE',{useGrouping:true,minimumIntegerDigits:1}).replace(/^(\d)(\d{3})$/,'$1.$2');
+ for(const e of nodes[i].querySelectorAll('[data-bar]'))e.style.width=82*eo(cl((u-e.dataset.bar)/1.5))+'%';
+ let c=null;for(const k of D.caps)if(t>=k[0]-.05)c=k;
+ const on=c&&t<c[1]+.25;cap.style.visibility=on?'visible':'hidden';if(on)cap.textContent=c[2];
+ document.getElementById('bar').style.width=1080*t/total+'px';
+ const b1=document.getElementById('b1'),b2=document.getElementById('b2');
+ b1.style.transform=`translate(${-300+Math.sin(t/7)*200}px,${200+Math.cos(t/9)*200}px)`;
+ b2.style.transform=`translate(${500+Math.cos(t/8)*180}px,${1000+Math.sin(t/6)*220}px)`;
+};
+</script>

@@ -6,21 +6,25 @@
 - **Pendiente de actualizar** (solo con los avisos activados y si falta algo): «Te faltan N cambios de Edu», con la lista de esos cambios, el botón **Abrir el archivo de iCloud** y «Ya los tengo». Se quita sola en cuanto esos cambios están en los datos de este móvil. Si es al revés (el otro aún no ha cargado tus cambios), sale una nota pequeña.
 - **Lo que toca ahora**: una sola tarea con su botón. Por orden: cerrar un mes que quedó sin cerrar; el cierre del día 5 si toca («Día 5: cerrar diciembre», botón Empezar/Seguir); si no, el siguiente paso del calendario (día 4: repartir el ahorro; días 2-3: transferencias automáticas, que no requieren nada; la nómina). Debajo, el botón pequeño «Anotar los saldos de hoy».
 - **Ahorrado en las huchas** (patrimonio) y **Ahorráis cada mes** (capacidad de ahorro del plan).
-- **Recibos domiciliados** (solo si hay domiciliaciones): el total del mes en curso y cuántos € quedan por pasar según el día de hoy («quedan 89 €» o «ya cobrados todos»; con «≈» si algún recibo es aproximado). Pulsarla lleva a Ajustes › Recibos.
+- **Recibos domiciliados** (solo si hay domiciliaciones): el total del mes en curso y cuántos € quedan por pasar según el día de hoy («quedan 89 €» o «ya cobrados todos»; con «≈» si algún recibo es aproximado). Debajo, el total del **mes siguiente** frente a la media de un año («En enero: 795 € · la media es 512 € al mes»), **en rojo si pasa de la media** (los recibos de cada varios meses cargan unos meses más que otros). Pulsarla lleva a Ajustes › Recibos.
 - **Etapa N de 3** con su nombre (Llenar los colchones y la hucha de emergencia / Llenar la hucha de emergencia / Reponer un colchón / Ahorrar para metas e invertir), la barra de progreso, el próximo hito con su mes y cuántos meses de gastos cubre la hucha de emergencia. «¿Qué es esto?».
 - **Avisos**: los 3 más importantes (6 en la vista completa), con botón para ir a resolverlos.
-- **Próximas metas**: las 3 siguientes, con fecha, importe y si llegan a tiempo; «Ver todas las metas».
+- **¿Os llega el dinero de Santander?**: mes a mes y cuenta a cuenta (Común, A, B), lo que había para gastar (gris) y lo gastado (verde si cupo, rojo si se pasó), con su tabla. Sale cuando hay dos fotos de saldos en meses seguidos. (Las metas están en Ahorros › Metas.)
 - Vista completa: tarjeta «Todo de un vistazo» → «Ver el resumen completo» (el Resumen de siempre: patrimonio, frente al plan, inversión, recibos, extraordinarios previstos, lo que sobró, fondos…).
 
 - **Para gastar este ciclo** (justo debajo de «Lo que toca ahora»): una fila por cuenta de Santander (Común, y la de cada uno) con lo que hay para todo el ciclo y, si se ha medido, en grande lo que queda hasta el 5 (o lo gastado de más), «Vas bien / En plan / Te pasas» junto al nombre, una barra (lo gastado; la raya, lo que tocaría llevar gastado hoy) y una frase: «llevas X € más/menos de lo que tocaba gastar a estas alturas. Para no pasarte: Y € al día». Sin medición, en grande el «mínimo hoy en la cuenta». Si hay algo apuntado hoy, el botón pasa a «Corregir lo de hoy». Abajo, «Entre las tres». Botón «¿Cómo voy? Apuntar lo que hay» y «¿Cómo se calcula?». Al pulsar una cuenta: el resultado, una gráfica del ciclo (la línea de lo previsto, la franja del margen y los puntos de cada medición), de dónde sale lo que hay para gastar, el punto de partida, los recibos del ciclo (cobrados o por pasar), otros movimientos y las mediciones del ciclo (tocar una para editarla o borrarla). Del día 1 al 4 la tarjeta solo dice que el control vuelve tras la foto del día 5.
 
 ## Mi mes
 
-Ver «Qué hacer cada mes».
+Un calendario del mes con lo que pasa cada día; se puede pasar de mes y tocar cualquier día para ver, cambiar o añadir. Ver «Qué hacer cada mes» (marcas, «Hoy toca», la hoja de cada día y «Añadir algo este día»).
+
+## Guía de cada pantalla (el interrogante «?» de arriba)
+
+En todas las pantallas, arriba a la derecha, hay un **?**. Al tocarlo, la pantalla se oscurece y un recuadro va enseñando cada apartado con una explicación corta, «Siguiente», «Anterior» y «Salir» (también Esc y las flechas del teclado). Al pasar de apartado, el recuadro se mueve en medio segundo y la página se desplaza sola si hace falta. Hoy, Mi mes, Ajustes, la foto de saldos, el cierre y el asistente tienen sus explicaciones; en el resto de pantallas la guía recorre la cabecera y cada tarjeta con su título.
 
 ## Apuntar (+)
 
-Incluye «¿Cómo voy de gasto?»: la hoja para apuntar lo que hay hoy en una o varias cuentas de Santander (con la fecha, lo mínimo para ir en plan en cada una, los recibos de los últimos días para desmarcar si aún no se han cobrado y, del 25 en adelante, «¿Ha entrado ya la nómina?»). Enseña el resultado mientras se escribe.
+Incluye «¿Cómo voy de gasto?» (también desde cualquier día de Mi mes → «Añadir algo este día»): la hoja para apuntar lo que hay hoy en una o varias cuentas de Santander (con la fecha, lo mínimo para ir en plan en cada una, los recibos de los últimos días para desmarcar si aún no se han cobrado y, del 25 en adelante, «¿Ha entrado ya la nómina?»). Enseña el resultado mientras se escribe.
 
 Hoja «¿Qué ha pasado?» con estas opciones:
 

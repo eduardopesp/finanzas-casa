@@ -39,10 +39,16 @@ Mi mes → «Anotar los saldos de hoy», o Apuntar (+) → «Anotar los saldos d
 Foto de saldos → Últimas mediciones (o Ajustes → Copias y dispositivos → Historial de mediciones) → tocar la medición → **Editar** (corregir fecha, nota, saldos, nóminas, niños) → «Guardar cambios». O **Borrar**. Se puede deshacer.
 
 ### Saber si gastamos de más a mitad de mes («¿Cómo voy?»)
-Cualquier día del 5 al último del mes: + Apuntar → «¿Cómo voy de gasto?» (o el botón de la tarjeta «Para gastar este ciclo» en Hoy). Apuntad lo que hay en una o varias cuentas de Santander y guardad. Si un recibo de los últimos días aún no aparece en el banco, desmarcadlo; del 25 en adelante, marcad si ya ha entrado la nómina. No es la foto de saldos: no cambia el cierre. Para corregirla o borrarla: tocad la cuenta en la tarjeta → «Mediciones de este ciclo». Sin apuntar nada, la tarjeta ya dice lo mínimo que debería haber hoy en cada cuenta.
+Cualquier día del 5 al último del mes (después de la foto de saldos de ese mes): + Apuntar → «¿Cómo voy de gasto?», el botón de la tarjeta «Para gastar este ciclo» en Hoy, o **Mi mes → tocar el día → «Añadir algo este día» → «¿Cómo voy?»** (sirve para cualquier día, también uno pasado o uno que aún no ha llegado; del 1 al 4 no se puede). En el calendario quedan tres puntos (Común, A, B): verde, vais bien; rojo, os pasáis; gris, sin anotar. Tocando el día se ve cómo iba cada cuenta y se corrige o se borra. Apuntad lo que hay en una o varias cuentas de Santander y guardad. Si un recibo de los últimos días aún no aparece en el banco, desmarcadlo; del 25 en adelante, marcad si ya ha entrado la nómina. No es la foto de saldos: no cambia el cierre. Para corregirla o borrarla: tocad la cuenta en la tarjeta → «Mediciones de este ciclo». Sin apuntar nada, la tarjeta ya dice lo mínimo que debería haber hoy en cada cuenta.
 
 ### Hacer el cierre de mes
-Mi mes → «Empezar el cierre» (o el botón de Hoy cuando toca) → seguir los pasos. Ver «Qué hacer cada mes».
+Mi mes → tocar el **día 5** del calendario (o «Hoy toca», o el botón de Hoy cuando toca) → seguir los pasos. Ver «Qué hacer cada mes».
+
+### Apuntar algo desde el calendario (Mi mes)
+Mi mes → tocar el día → abajo, **«Añadir algo este día»** → elegir: «¿Cómo voy?», un recibo domiciliado, un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite o una transferencia entre vuestras cuentas. El formulario se abre con ese día puesto. En un mes que aún no ha llegado, el gasto o el ingreso se guarda como previsto (sale debajo del nombre del mes). Para cambiar o borrar algo: tocar el día y tocarlo en la lista.
+
+### Ver la guía de una pantalla
+Tocar el **?** de arriba: un recuadro enseña cada parte de la pantalla con su explicación; «Siguiente» para avanzar, «Salir» para cerrar.
 
 ### Apuntar las órdenes permanentes que tenéis en Santander
 Ajustes → **Transferencias automáticas** (Órdenes permanentes) → escribir en cada fila el importe que tiene puesto cada orden (o «Copiar las que tocan» si ya las tenéis como dice la app) → **Guardar órdenes**. Desde entonces la app avisa cuando haya que cambiarlas.

@@ -9,6 +9,7 @@ Familia de ejemplo: Marta y Sergio, cifras inventadas. Al hacer un vídeo nuevo,
 | 02 | El plan | 3:35 | voz 3 | Qué es el plan mes a mes, plan frente a real, venta de Wallapop, multa, paga extra, meta pagada, sueldo, traspaso del día 25, gráficas. |
 | 03 | El día 5 | 2:47 | voz 3 | El cierre del mes paso a paso: saldos, mover dinero, órdenes, metas y cerrar. |
 | 04 | Los dos móviles | 3:16 | voz 3 | Cifrado y llave, archivo ilegible en el servidor, robo de datos, guardar cambios, avisos, cómo se juntan sin pisarse, qué no va cifrado, móvil perdido. |
+| 05 | Mi mes | 3:03 | voz 3 | El calendario de Mi mes: «Hoy toca», pasar de mes, marcas de cada día (transferencias, reparto, cierre, nómina), recibos sumados y con color de quien paga, gastos e ingresos extra con su cuadrado, transferencias apuntadas en rojo, previstos bajo el nombre del mes, hoja de cada día (días 3, 4 y 5), editar, añadir con el día puesto, «¿Cómo voy?» y sus tres puntos, días 1 a 4 bloqueados, guía del interrogante. |
 
 ## Temas sin vídeo propio (ideas)
 
@@ -101,3 +102,18 @@ El vídeo 00 es anterior a la voz 3; si se rehace, saldrá ya con ella.
 - **verdad**: Para ser claros: no todo va cifrado. El servidor de avisos lee los recibos y pasos de dos meses, y un resumen de cada cambio, para poder avisar. Y la copia de iCloud es un archivo normal, sin esta llave.
 - **perdida**: ¿Móvil perdido? Pulsad «Cambiar la llave». La antigua deja de valer en el servidor. ¿Un error? Podéis volver a una de las treinta copias. Y guardad bien la hoja de recuperación.
 - **final**: La llave en los móviles, el archivo cifrado en medio, y todo se junta. Que el dinero no os maneje: manejadlo vosotros.
+
+## 05-mi-mes — Mi mes
+- **gancho**: ¿Cuándo llega la nómina? ¿Qué recibos vienen? ¿Vais bien de gasto? Ahora, todo el mes cabe en una pantalla: Mi mes.
+- **calendario**: Mi mes es un calendario de verdad. Al entrar, sale el mes en curso, con el día de hoy marcado. Con las flechas, pasáis al mes anterior o al siguiente. Y arriba, «Hoy toca»: lo siguiente que hay que hacer, con su botón.
+- **fijos**: Cada día lleva sus marcas. El día 2 y el día 3, las transferencias automáticas del banco. El día 4, repartir el ahorro en sus huchas. El día 5, el lápiz: cerrar el mes. Y el último día, la nómina del mes siguiente.
+- **recibos**: Los recibos salen con su importe. Si hay varios el mismo día, se suman. El color dice quién paga: gris, la cuenta común. Violeta con la inicial, la cuenta de Marta o la de Sergio.
+- **extras**: Los gastos extra van en rojo. Delante, un cuadrado del color de la cuenta de la que salió el dinero. Este, de emergencia. Los ingresos extra, en verde, con el color de la cuenta en la que entró. Y las transferencias que apuntáis vosotros, con flechas rojas.
+- **previstos**: ¿Y lo que está previsto, pero aún no tiene día? Sale debajo del nombre del mes. Como la revisión del coche en marzo, o la devolución de Hacienda en junio.
+- **dia**: Tocad un día, y se abre lo que pasa. El día 3, cada transferencia del banco, con su importe. El día 4, cómo repartir el ahorro, hucha por hucha. Y el día 5 os lleva directo al cierre del mes.
+- **editar**: Como en el calendario del móvil, cada cosa se toca. El día 15 hay tres recibos: luz, agua y seguro del hogar. Tocáis uno, y lo cambiáis o lo borráis.
+- **anadir**: Abajo, «Añadir algo este día». Os pregunta qué es: ¿cómo voy?, un recibo, un gasto, un ingreso o una transferencia. Y se abre ya con el día puesto. Si es de un mes que aún no ha llegado, el gasto o el ingreso se guarda como previsto.
+- **comovoy**: La opción más útil: «¿Cómo voy?». Escribís lo que hay en las cuentas del día a día. Y al momento, la app os dice cómo vais en cada una. La común y Marta van bien. Sergio ha gastado más de lo previsto para estas alturas.
+- **puntos**: En el calendario se queda marcado con tres puntos: la común, Marta y Sergio. Verde, vais bien. Rojo, os pasáis. Gris, ese día no se anotó. Así veis de un vistazo cómo va el mes, y en qué cuenta se tuerce. Se puede anotar cualquier día, salvo del 1 al 4, cuando se mezclan la nómina y las transferencias.
+- **guia**: ¿Alguna duda? Tocad el interrogante de arriba. La pantalla se oscurece, y un recuadro os enseña cada parte, paso a paso.
+- **final**: Todo el mes de un vistazo, y cada día a un toque. Que el dinero no os maneje: manejadlo vosotros.

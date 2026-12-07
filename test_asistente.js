@@ -56,7 +56,7 @@ async function nuevo(browser, w, h, tag) {
     R(`[${tag}] scroll horizontal: ${sw > w ? 'SÍ ' + sw : 'no'}`);
     await page.screenshot({ path: `shots/ia-${tag}-3-conversacion.png` });
     // persistencia tras recargar
-    await page.reload(); await page.waitForTimeout(600);
+    await page.reload(); await page.waitForSelector('.ia-m', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300);
     R(`[${tag}] tras recargar burbujas: ${await page.locator('.ia-m').count()}`);
     await page.click('[data-act=ia-nuevo]'); await page.waitForTimeout(300);
     R(`[${tag}] nueva conversación burbujas: ${await page.locator('.ia-m').count()}`);

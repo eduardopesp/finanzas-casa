@@ -23,12 +23,12 @@ En el **móvil**, abajo hay cuatro botones:
 
 | Botón | Para qué |
 |---|---|
-| **Hoy** | Lo que toca ahora (con un botón para hacerlo), cuánto hay ahorrado, cuánto se ahorra al mes, la etapa, los avisos y las próximas metas. |
-| **Mi mes** | La lista del mes, del día 1 al 5, con casillas: nóminas, transferencias automáticas, reparto del día 4 y los pasos del cierre del día 5. También la tarjeta «Foto de saldos» y los recibos del mes. |
+| **Hoy** | Lo que toca ahora (con un botón para hacerlo), para gastar este ciclo, cuánto hay ahorrado, cuánto se ahorra al mes, los recibos (este mes y el siguiente), la etapa, los avisos y «¿Os llega el dinero de Santander?». |
+| **Mi mes** | Un calendario del mes: cada día con sus marcas (nómina, transferencias, reparto del día 4, cierre del día 5, recibos, gastos e ingresos extra, foto de saldos y «¿Cómo voy?»). Se pasa de mes con las flechas; tocando un día se ve lo que pasa, se cambia o se añade algo. Arriba «Hoy toca»; debajo «Anotar los saldos de hoy» y las transferencias automáticas. |
 | **Apuntar** (botón + verde del centro) | Pregunta «¿Qué ha pasado?» y ofrece: anotar los saldos de hoy, he pagado algo que no es del día a día, ha entrado dinero que no es nómina, he movido dinero entre nuestras cuentas, hemos pagado una meta, dinero para los niños, quiero prever algo que pasará. |
 | **Ahorros** | Pestañas arriba: Huchas, Metas, Niños, Evolución y Movimientos. |
 
-Arriba a la derecha hay botones pequeños: el **bocadillo** abre el asistente encima de donde estés y, pulsado otra vez, vuelve a esa misma pantalla y posición; **«Guardar cambios»** (amarillo) solo aparece cuando hay cambios sin guardar: enseña la lista de cambios, deja descartar cada uno y luego los guarda (subiéndolos cifrados con el guardado automático, o descargando el archivo); la **rueda** abre **Ajustes**. No hay más botones arriba: para abrir o descargar el archivo .json, Ajustes → Copias y dispositivos. Tras un cambio no sale ningún aviso abajo: lo cambiado se revisa (y se descarta) en «Guardar cambios».
+Arriba a la derecha hay botones pequeños: el **?** enseña la guía de la pantalla en la que estás; el **bocadillo** abre el asistente encima de donde estés y, pulsado otra vez, vuelve a esa misma pantalla y posición; **«Guardar cambios»** (amarillo) solo aparece cuando hay cambios sin guardar: enseña la lista de cambios, deja descartar cada uno y luego los guarda (subiéndolos cifrados con el guardado automático, o descargando el archivo); la **rueda** abre **Ajustes**. No hay más botones arriba: para abrir o descargar el archivo .json, Ajustes → Copias y dispositivos. Tras un cambio no sale ningún aviso abajo: lo cambiado se revisa (y se descarta) en «Guardar cambios».
 
 En el **ordenador**, todo está en el menú de la izquierda: Hoy, Mi mes, Foto de saldos, Apuntar, Ahorros, Ajustes y Asistente.
 
@@ -36,13 +36,13 @@ En el **ordenador**, todo está en el menú de la izquierda: Hoy, Mi mes, Foto d
 
 En **Ajustes → «¿Cuánto quieres ver?»** se elige:
 - **Sencilla** (por defecto): lo de cada día y cada mes. Lo avanzado queda detrás de botones como «Ver detalle», «Patrimonio en detalle» o «Ahorro en detalle».
-- **Completa**: además lo enseña desplegado: el resumen completo, el reparto y las transferencias en Mi mes, la previsión de bolsa, plan frente a real, y la barra «Ver como en» para mirar otro mes.
+- **Completa**: además lo enseña desplegado: el resumen completo, la previsión de bolsa, plan frente a real, y la barra «Ver como en» para mirar otro mes.
 
 Las dos vistas tienen las mismas funciones y los mismos datos. Se elige en cada móvil.
 
 ## Bienvenida y ayuda
 
-La primera vez sale una bienvenida de cinco pantallas (huchas, etapas, la lista del mes, el botón + y la copia en iCloud). Se repite en Ajustes → «Repetir la bienvenida». Varias tarjetas tienen un enlace «¿Qué es esto?» con una explicación corta.
+La primera vez sale una bienvenida de cinco pantallas (huchas, etapas, el calendario del mes, el botón + y la copia en iCloud). En cada pantalla, el «?» de arriba enseña la guía de esa pantalla. Se repite en Ajustes → «Repetir la bienvenida». Varias tarjetas tienen un enlace «¿Qué es esto?» con una explicación corta.
 
 ## Pantallas de detalle (las de siempre)
 

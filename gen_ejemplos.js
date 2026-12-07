@@ -470,6 +470,45 @@ ESPECS.forEach((sp) => {
   lista.push({ id: sp.id, nombre: sp.nombre, etiqueta: sp.etiqueta, desc: sp.desc, datos });
 });
 lista.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
+
+/* «¿Cómo voy?» (calendario de Mi mes, dic 2026): anotaciones del día a día en octubre y noviembre, con cuentas
+   que van bien, otras que se pasan y alguna sin anotar, para que el calendario enseñe los tres puntos de colores.
+   El importe se busca para que dé el estado pedido: v = vais bien, r = os pasáis, - = sin anotar. */
+const CG_PLAN = [
+  ['2026-10-13', 'vvv'], ['2026-10-23', 'rvv'], ['2026-11-10', 'vv-'], ['2026-11-17', 'vrv'], ['2026-11-24', 'rvr'], ['2026-11-30', 'vv-'],
+];
+lista.forEach((x, n) => {
+  const d = x.datos;
+  // los meses pasados, cerrados (si no, «Mi mes» pide cerrar noviembre en todos los ejemplos)
+  d.estados.forEach((e) => { if (e.tipo !== 'plan' && !e.cierre) e.cierre = e.fecha; });
+  const N0 = C.normalizar(JSON.stringify(d)).datos;
+  d.controles = [];
+  CG_PLAN.forEach(([fecha, pat], j) => {
+    // cada familia, un poco distinta: se gira el patrón
+    const pt = pat.split('').map((c, i) => pat[(i + n + j) % 3]);
+    const cuentas = {};
+    C.OPERATIVOS.forEach((k, i) => { if (pt[i] !== '-') cuentas[k] = 1000; });
+    const ctl = C.normControl({ id: `ctl_${x.id}_${j + 1}`, fecha, cuentas, guardadoEn: `${fecha}T21:00:00.000Z` });
+    const R = C.evaluarControl(Object.assign({}, N0, { controles: [] }), ctl);
+    if (!R || !R.cuentas) return;
+    const evalua = () => C.evaluarControl(Object.assign({}, N0, { controles: [] }), ctl);
+    C.OPERATIVOS.forEach((k, i) => {
+      if (!R.cuentas[k] || pt[i] === '-') return;
+      const quiere = pt[i] === 'v' ? 'debajo' : 'encima';
+      let mag = 40 + ((n * 37 + j * 23 + i * 11) % 50);
+      for (let t = 0; t < 8; t++) {
+        const m = evalua().cuentas[k];
+        if (t > 0 && m.estado === quiere) break;
+        ctl.cuentas[k] = Math.max(5, Math.round(ctl.cuentas[k] + ((quiere === 'debajo' ? mag : -mag) - m.dif)));
+        mag = Math.round(mag * 1.5);
+      }
+    });
+    const R2 = evalua();
+    const est = C.OPERATIVOS.map((k) => (R2.cuentas[k] ? R2.cuentas[k].estado : '-')).join(',');
+    if (process.argv[2] !== 'q') console.log(x.id, fecha, pt.join(''), '→', est, JSON.stringify(ctl.cuentas));
+    d.controles.push({ id: ctl.id, fecha, cuentas: ctl.cuentas, guardadoEn: ctl.guardadoEn });
+  });
+});
 fs.writeFileSync('./data/ejemplos.json', JSON.stringify(lista));
 // resumen para revisar
 if (process.argv[2] !== 'q') lista.forEach((x) => {

@@ -950,6 +950,19 @@
     const suma = (m) => r2(Object.keys(mapa).filter((key) => key[0] === m).reduce((a, key) => a + mapa[key], 0));
     return { mapa, totalA: suma("A"), totalB: suma("B"), aportaciones: g.aportaciones, quedaA: g.quedaEnPersonalA, quedaB: g.quedaEnPersonalB, ayuda };
   }
+  /**
+   * Órdenes de un ciclo cualquiera sacadas de la previsión (calendario de «Mi mes»). Mismo cálculo que las del
+   * próximo ciclo (`analizar`), con la protección de metas. null si el ciclo es el de la última foto o anterior
+   * (ya no hay previsión de él) o si pasa del horizonte.
+   */
+  function ordenesCiclo(d, A, ym) {
+    if (!A || A.vacio || !A.proy) return null;
+    const k = diffMonths(A.base, ym);
+    const snap = k >= 1 ? A.proy[k - 1] : null;
+    if (!snap) return null;
+    const o = desviarOrdenes(ordenesDe(snap.params, snap.antes), protCtx[ym] || 0);
+    return { mapa: ordenesDesdeComun(d) ? mapaComun(o.mapa) : o.mapa, reparto: repartoInterno(o.mapa), aportaciones: o.aportaciones, totalA: o.totalA, totalB: o.totalB, pagas: desviarPagas(snap.pagas || [], protCtxPaga[ym] || 0) };
+  }
   const claveOrden = (m, dest) => `${m}.${dest}`;
   /** Protección de metas: la parte de las pagas extra que iba a Inversión pasa a Objetivos */
   function desviarPagas(pagas, importe) {
@@ -2949,6 +2962,13 @@
       L.push(`- Pagas extra: ${N.A} ${pg(pe.miembroA)}; ${N.B} ${pg(pe.miembroB)}.`);
       const eq = equivalenteMensual(d, ymDe(hoy));
       L.push(`- Recibos domiciliados (media al mes): Común ${e(eq.comun)}, ${N.A} ${e(eq.personalA)}, ${N.B} ${e(eq.personalB)}.`);
+      // lo que enseña la tarjeta de recibos de Hoy: este mes, el siguiente y la media de un año (rojo si el siguiente pasa de la media)
+      if ((d.domiciliaciones || []).length) {
+        const ymH = ymDe(hoy), tot = (ym) => r2(recibosMes(d, ym).reduce((a, x) => a + x.importe, 0));
+        const media = r2(Array.from({ length: 12 }, (_, i) => tot(addMonths(ymH, i))).reduce((a, x) => a + x, 0) / 12);
+        const sig = tot(addMonths(ymH, 1));
+        L.push(`- Recibos por mes natural: ${ymH} ${e(tot(ymH))}; mes siguiente (${addMonths(ymH, 1)}) ${e(sig)}; media de los 12 meses desde este ${e(media)}${sig > media + 0.5 ? " → el mes siguiente pasa de la media (en Hoy sale en rojo)" : ""}.`);
+      }
       L.push(`- Versiones del Anexo I: ${d.anexo.map((x) => `${x.vigenteDesde} (${(x.motivo || "").trim() || "sin motivo"})`).join("; ")}.`, "");
     });
     seccion("Ahorro mes a mes", () => {
@@ -3034,7 +3054,7 @@
     versionEnFecha, paramsEnFecha, paramsCiclo, configPara, proyectarMeses, ordenesDe, compararOrdenes, excedentesDe, pendientesTrasDia,
     esperadoEn, disponibles, bandaInversion, riesgoMetas, proteccionParaMedicion, desviarOrdenes, desviarPagas, escenarioInversion, PERFILES_INVERSION, propuestaPaga, repartoDeEstado, listaIngresos, normPeriodico, expandirPeriodico, partesIngreso, propuestaIngreso, DESTINOS_ING, nominaEsperada, difNomina, nombreDestino, planMetas, fechaPosibleMeta, PERIODOS, normPagas, cobraEnMes, recibosMes, equivalenteMensual, importePrudente, pagasDelCiclo, pagasAnuales, proponerReparto, cadenaReparto, inicioProyeccion, eventosSimulados, planVsReal, analizar, nombreFase,
     nombreCuenta, nombreOperativa, nombresFondo, totalFondos, porGrupo, seriePatrimonio, serieAportaciones, serieImprevistos, deepMerge,
-    DESTINOS_COMUN, ordenesDesdeComun, destinosDe, MIEMBROS_ORDEN, mapaComun, repartoInterno, convertirOrdenesGuardadas,
+    DESTINOS_COMUN, ordenesDesdeComun, destinosDe, MIEMBROS_ORDEN, mapaComun, repartoInterno, convertirOrdenesGuardadas, ordenesCiclo,
     TIPOS_TRANSF, tipoTransferencia, normTransferencia, transfValida, transferenciasEntre, nombreCuentaT, esOper, esFondo, esNino,
     normNino, aportacionNinoEn, ninosMes, aportadoNino, valorNino, escenarioNino, horquillaNino, resumenNinos, serieAhorro, sumaAhorro,
     resumenAsistente, normControl, domiciliadoCasa, cicloGasto, evaluarControl, baseCiclo, MARGEN_CONTROL, diasEntre,
