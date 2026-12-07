@@ -4,6 +4,8 @@
   command = "node build.js netlify"
   publish = "netlify"
   functions = "funciones"
+  # No publicar si solo cambian notas o vídeos (salida 0 = se salta). docs/ sí publica: va dentro de la app.
+  ignore = '[ -n "$CACHED_COMMIT_REF" ] && [ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)NOTAS.md" ":(exclude)PUBLICAR.md" ":(exclude)videos"'
 
 [build.environment]
   NODE_VERSION = "22"
