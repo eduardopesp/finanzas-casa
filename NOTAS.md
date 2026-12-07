@@ -46,7 +46,7 @@ Publicar en el artifact: `list_files` del slug para la versión y `publish_files
 4. **Los cambios para ordenador no pueden alterar cómo se ve el móvil.**
 5. **Las respuestas y textos, siempre en español,** con lenguaje llano y sin anglicismos.
 6. **El asistente tiene que saber siempre todo lo nuevo (pedido por Edu, 28 nov 2026).** Cada cambio de la app no está terminado hasta que el asistente lo tiene en cuenta: (a) la guía (`docs/`: conceptos, pantallas, cómo se hace, preguntas y JSON); (b) si hay cálculos o datos nuevos, una línea en `C.resumenAsistente` (core.js) con las cifras, para que no tenga que calcularlas él; (c) si cambia cómo se llama algo para la familia, en `iaSistema` (app.js). Comprobarlo con `node test_asistente.js netlify-nuevo` y leyendo el resumen de un ejemplo.
-7. **Flujo de cada cambio (pedido por Edu, 28 nov 2026).** (a) Todo cambio se aplica primero en el artifact de la app (`7eb5a9e6-…`) y se le dice que lo pruebe. (b) El zip para GitHub se hace SOLO cuando Edu lo ha validado (o lo pide), no tras cada cambio. (c) Antes de dar un cambio por terminado, actualizar siempre lo del asistente (regla 6: guía `docs/`, `resumenAsistente`, `iaSistema`/instrucciones) y reconstruir las dos salidas (`node build.js` y `node build.js netlify`), porque algunos tests usan `netlify/`.
+7. **Flujo de cada cambio (pedido por Edu, 28 nov 2026).** (a) Todo cambio se aplica primero en el artifact de la app (`7eb5a9e6-…`) y se le dice que lo pruebe. (b) A `main` se pasa SOLO cuando Edu lo ha validado; para probar en el móvil, rama `pruebas` (ver «Probar en el móvil y publicar»). (c) Antes de dar un cambio por terminado, actualizar siempre lo del asistente (regla 6: guía `docs/`, `resumenAsistente`, `iaSistema`/instrucciones) y reconstruir las dos salidas (`node build.js` y `node build.js netlify`), porque algunos tests usan `netlify/`.
 
 ## Cómo se trabaja
 
@@ -59,7 +59,23 @@ Publicar en el artifact: `list_files` del slug para la versión y `publish_files
 4. Revisar con capturas a 390 px (móvil) y a 1440 px (ordenador).
 4b. **Asistente al día** (regla 6): `docs/`, `resumenAsistente` y, si hace falta, `iaSistema`.
 5. **Publicar en el artifact** (`publish_files` con `dist/index.html`).
-6. **Zip para GitHub** (solo cuando Edu lo valida): subir `CACHE` en `netlify/sw.js`, zip de la carpeta sin `data/real.json`, `dist/`, `netlify/index.html`, `node_modules/` ni `shots/`. Edu hace `git push` y Netlify publica solo.
+6. **Probar en el móvil y publicar**: ver el apartado siguiente.
+
+## Probar en el móvil y publicar (pedido por Edu, 7 dic 2026)
+
+Netlify: sitio `sff-familia` (https://sff-familia.netlify.app), repo `eduardopesp/finanzas-casa`, producción = `main`. Plan Free: **300 créditos al mes, del día 7 al 6**, compartidos con el plan de comida. Publicar `main` cuesta **15**; publicar otra rama, **0**.
+
+1. **Nunca subir a `main` para probar.** Usar la rama `pruebas`.
+2. La primera vez hay que añadirla en Netlify: Project configuration > Developer settings > Branches and deploy contexts > Configure > «Let me add individual branches» > `pruebas`. **Pedir confirmación a Edu antes.**
+3. Subir `CACHE` en `netlify/sw.js` (para que el móvil coja la versión nueva), subir la rama y pasarle a Edu https://pruebas--sff-familia.netlify.app con la lista de **todo** lo que tiene que probar, de una vez.
+4. **Solo con su visto bueno** pasa a `main`, **una vez por tanda**. Antes, decirle los créditos que quedan.
+5. Si `main` sale mal, volver a publicar el despliegue anterior (gratis).
+
+Cuidado:
+- La dirección de la rama se instala como **otra app, vacía**. Probar con datos de ejemplo.
+- Los Blobs `datos` y `avisos` son **los mismos que en producción**. En la rama NO se activa el guardado automático ni los avisos con la llave o el código de Edu. Si hay que probar esa parte, proponer antes un almacén aparte cuando `context.deploy.context` no sea `"production"`.
+- `avisos-hora` (programada) no se ejecuta en la rama.
+- `netlify.toml` lleva un `ignore`: si solo cambian `NOTAS.md`, `PUBLICAR.md` o `videos/`, no se publica. `docs/` **sí** publica, porque el build la mete dentro de la app (guía del asistente).
 
 > Lo que sigue es el histórico: donde dice `docs-nuevo/`, `netlify-nuevo/`, `dist-nuevo/` o «la original», hoy es `docs/`, `netlify/`, `dist/` y ya no existe la original.
 

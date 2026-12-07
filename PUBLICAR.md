@@ -45,15 +45,43 @@ Después: **Deploys → Trigger deploy → Deploy site** para que las funciones 
 2. Ajustes → **Avisos en el móvil** → quién eres → código de familia → **Activar avisos** → Permitir.
 3. Llega un aviso de prueba. Repetir en el otro móvil.
 
-## Cada vez que haya cambios
-`git push` (o «Push» en GitHub Desktop). Netlify publica solo en un par de minutos.
-Antes, subir `CACHE` en `netlify/sw.js` (`sff-sencillo-12` → `-13`…) para que los móviles
-cojan la versión nueva.
+## Cada vez que haya cambios: probar en la rama `pruebas`
+
+| | |
+|---|---|
+| Sitio de Netlify | `sff-familia` (https://sff-familia.netlify.app) |
+| Repositorio | `eduardopesp/finanzas-casa` |
+| Producción | rama `main` |
+| Pruebas | rama `pruebas` (https://pruebas--sff-familia.netlify.app) |
+
+### Una sola vez: dar de alta la rama
+Netlify → **Project configuration › Developer settings › Branches and deploy contexts › Configure**
+→ «Let me add individual branches» → `pruebas`. Claude pide confirmación a Edu antes de hacerlo.
+
+### En cada tanda
+1. **Nunca se sube a `main` para probar.**
+2. Subir `CACHE` en `netlify/sw.js` (`sff-sencillo-13` → `-14`…) para que el móvil coja la versión nueva.
+3. Subir la rama `pruebas`. Claude pasa la dirección de pruebas con la lista de **todo** lo que hay
+   que probar, de una vez.
+4. Solo con el visto bueno de Edu se pasa a `main`, **una vez por tanda**. Antes, Claude le dice
+   los créditos que quedan.
+5. Si `main` sale mal: Netlify → **Deploys** → el despliegue anterior → **Publish deploy** (gratis).
+
+### Cuidado en la rama de pruebas
+- Su dirección se instala en el móvil como **otra app, vacía**. Probar con datos de ejemplo.
+- Los almacenes de Blobs `datos` y `avisos` son **los mismos que en producción**. En la rama no se
+  activa el guardado automático ni los avisos con la llave o el código de familia. Si hay que probar
+  esa parte, antes se propone usar un almacén aparte cuando `context.deploy.context` no sea
+  `"production"`.
+- La función programada `avisos-hora` no se ejecuta en la rama.
 
 ## Coste
-Con un uso familiar, cero. Si tu cuenta de Netlify funciona por créditos, cada publicación gasta
-15 de los 300 gratis del mes (unas 20 publicaciones); conviene juntar cambios antes de subirlos.
-Si se acaban los créditos del plan gratis, el sitio se pausa hasta el mes siguiente.
+Plan Free: **300 créditos al mes, del día 7 al día 6**, compartidos con el proyecto del plan de comida.
+- Publicar `main`: **15 créditos**.
+- Publicar otra rama: **0**.
+- Volver a publicar un despliegue anterior: **0**.
+
+Si se acaban los créditos, el sitio se pausa hasta el mes siguiente.
 
 ## Guardado automático cifrado (desde el 28 nov 2026)
 No necesita nada nuevo en Netlify: usa el mismo `FAMILIA_CODIGO` de los avisos. Se publica con el resto
