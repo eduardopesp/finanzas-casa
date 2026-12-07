@@ -74,6 +74,7 @@ Netlify → **Project configuration › Developer settings › Branches and depl
   esa parte, antes se propone usar un almacén aparte cuando `context.deploy.context` no sea
   `"production"`.
 - La función programada `avisos-hora` no se ejecuta en la rama.
+- La dirección de pruebas es **privada**: en el móvil pide iniciar sesión con la cuenta de Netlify.
 
 ## Coste
 Plan Free: **300 créditos al mes, del día 7 al día 6**, compartidos con el proyecto del plan de comida.

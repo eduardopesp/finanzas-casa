@@ -75,6 +75,7 @@ Cuidado:
 - La dirección de la rama se instala como **otra app, vacía**. Probar con datos de ejemplo.
 - Los Blobs `datos` y `avisos` son **los mismos que en producción**. En la rama NO se activa el guardado automático ni los avisos con la llave o el código de Edu. Si hay que probar esa parte, proponer antes un almacén aparte cuando `context.deploy.context` no sea `"production"`.
 - `avisos-hora` (programada) no se ejecuta en la rama.
+- La dirección de la rama es **privada**: pide iniciar sesión en Netlify (producción no). No hacerla pública sin que Edu lo pida. Rama dada de alta en Netlify el 7 dic 2026.
 - `netlify.toml` lleva un `ignore`: si solo cambian `NOTAS.md`, `PUBLICAR.md` o `videos/`, no se publica. `docs/` **sí** publica, porque el build la mete dentro de la app (guía del asistente).
 
 > Lo que sigue es el histórico: donde dice `docs-nuevo/`, `netlify-nuevo/`, `dist-nuevo/` o «la original», hoy es `docs/`, `netlify/`, `dist/` y ya no existe la original.
