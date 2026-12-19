@@ -9,6 +9,7 @@
     "node": ">=22.12"
   },
   "dependencies": {
+    "@block65/webcrypto-web-push": "^2.0.0",
     "@netlify/blobs": "^11.1.12",
     "web-push": "^4.0.0"
   }
