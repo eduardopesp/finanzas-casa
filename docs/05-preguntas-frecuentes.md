@@ -9,7 +9,7 @@ Porque se le suman los recibos de casa que pagas desde tu cuenta (media al mes, 
 En ningún sitio: la app lo calcula con los recibos apuntados en tu cuenta marcados «De casa». Si un recibo es solo tuyo (tu gimnasio), márcalo «Solo de esta persona» y lo pagará tu dinero personal.
 
 **¿Cómo sé a mitad de mes si estamos gastando de más?**
-Con «¿Cómo voy?» (+ Apuntar → «¿Cómo voy de gasto?»): apuntáis lo que hay en las cuentas de Santander y la app compara lo gastado desde la foto del día 5 (sin recibos, transferencias ni lo que arrastráis) con lo previsto a esa altura del ciclo. Dice si vais bien, en plan o os pasáis, cuánto podéis gastar al día hasta el 5 y cómo acabaríais al ritmo de ahora. Sin apuntar nada, la tarjeta «Para gastar este ciclo» dice lo mínimo que debería haber hoy en cada cuenta.
+Con «¿Cómo voy?» (+ Apuntar → «¿Cómo voy de gasto?»): apuntáis lo que hay en las cuentas de Santander y la app compara lo gastado desde la foto del día 5 (sin recibos, transferencias ni lo que arrastráis) con lo previsto a esa altura del ciclo. Dice si vais bien, en plan o os pasáis, cuánto queda libre este mes después de todas las domiciliaciones que faltan y cuánto podéis gastar al día (de ese dinero libre, sin pasar del presupuesto). La proyección al ritmo de ahora solo está en el detalle de cada cuenta. Sin apuntar nada, la tarjeta «Para gastar este ciclo» dice lo mínimo que debería haber hoy en cada cuenta.
 
 **¿Por qué «¿Cómo voy?» no deja apuntar del día 1 al 4?**
 Porque esos días entra la nómina nueva y salen las transferencias automáticas: el saldo mezcla dos ciclos. El control vuelve con la foto del día 5.

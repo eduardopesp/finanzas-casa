@@ -2082,14 +2082,18 @@
     const sig = addMonths(B.mes, 1);
     const limite = k === "comun" ? `${sig}-0${ordenesDesdeComun(d) ? 2 : 3}` : `${sig}-01`;
     const recP = B.recibos.filter((r) => r.cuenta === k && (r.fecha > fecha || noC.has(r.id)) && r.fecha <= limite && !(r.fecha > B.finMes && ctrl && ctrl.nomina && k !== "comun" && ctrl.nomina[k === "personalA" ? "A" : "B"]));
+    // para «lo que queda libre este mes»: TODAS las domiciliaciones que faltan del ciclo (hasta el día 5 siguiente),
+    // no solo hasta `limite`. Los ya cobrados (fecha <= medición y no desmarcados) no se restan: ya no están en el saldo
+    const recPC = B.recibos.filter((r) => r.cuenta === k && (r.fecha > fecha || noC.has(r.id)) && !(r.fecha > B.finMes && ctrl && ctrl.nomina && k !== "comun" && ctrl.nomina[k === "personalA" ? "A" : "B"]));
     const cobrados = r2(recC.reduce((a, r) => a + r.importe, 0));
     const pendientes = r2(recP.reduce((a, r) => a + r.importe, 0));
+    const pendientesCiclo = r2(recPC.reduce((a, r) => a + r.importe, 0));
     const mv = movimientosCiclo(d, B, fecha);
     const m = k === "personalA" ? "A" : k === "personalB" ? "B" : null;
     const nomina = m && ctrl && ctrl.nomina && ctrl.nomina[m] ? r2(B.nominaSig[m]) : 0;
     const dias = Math.min(B.diasVentana, Math.max(0, diasEntre(B.inicio, fecha)));
     const previsto = r2(p.ventana * (dias / B.diasVentana));
-    const out = { cuenta: k, fecha, dias, diasRestan: B.diasVentana - dias, previsto, cobrados, pendientes, recibosCobrados: recC, recibosPendientes: recP, entradas: mv.ent[k], movimientos: mv.det[k], extraordinarios: mv.extra[k], nomina };
+    const out = { cuenta: k, fecha, dias, diasRestan: B.diasVentana - dias, previsto, cobrados, pendientes, pendientesCiclo, recibosCobrados: recC, recibosPendientes: recP, recibosPendientesCiclo: recPC, entradas: mv.ent[k], movimientos: mv.det[k], extraordinarios: mv.extra[k], nomina };
     // lo mínimo que debería haber hoy en la cuenta para ir en plan
     out.minimo = r2(p.inicio - cobrados + mv.ent[k] + nomina - previsto);
     if (saldo == null) return out;
@@ -2100,7 +2104,10 @@
     out.dif = dif;
     out.estado = dif < -p.margen ? "encima" : dif > p.margen ? "debajo" : "plan";
     out.quedan = r2(p.ventana - gastado);
-    out.porDia = out.diasRestan > 0 ? r2(Math.max(0, out.quedan) / out.diasRestan) : null;
+    // dinero que de verdad queda libre este mes: lo que hay, sin la nómina nueva y sin TODAS las domiciliaciones que faltan
+    out.libreCiclo = r2(saldo - nomina - pendientesCiclo);
+    // reparto diario: caja libre (no presupuesto), sin pasarse de lo que resta de presupuesto
+    out.porDia = out.diasRestan > 0 ? r2(Math.max(0, Math.min(out.libreCiclo, out.quedan)) / out.diasRestan) : null;
     // pronóstico como en la factura de la luz: al ritmo de hoy, cómo acabaría el ciclo
     out.pronostico = dias >= 3 ? r2(p.ventana - (gastado / dias) * B.diasVentana) : null;
     // dinero de verdad en la cuenta (con lo que se arrastra) tras los recibos que faltan
@@ -2946,8 +2953,8 @@
       L.push(`Ciclo del ${G.inicio} al ${G.fin} (día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. «Gastado» no incluye recibos, transferencias, ingresos extra ni lo arrastrado; sí los gastos extraordinarios pagados desde la Común. «Mínimo hoy» = lo que debería haber hoy en la cuenta para ir en plan. Margen: ${MARGEN_CONTROL.pct} % o ${MARGEN_CONTROL.min} €.`, "");
       const nomK = { comun: "Común", personalA: N.A, personalB: N.B };
       const EST = { encima: "se pasa", plan: "en plan", debajo: "va bien" };
-      tabla(["Cuenta", "Para gastar en el ciclo", "Mínimo hoy", "Última medición", "Había", "Gastado", "Previsto a esa fecha", "Estado", "Quedan", "Al día hasta el 5", "Al ritmo de ahora, el día 5", "Tras los recibos que faltan (con lo arrastrado)"],
-        OPERATIVOS.map((k) => { const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.ventana), e(c.hoy.minimo), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.previsto) : "—", m ? EST[m.estado] : "—", m ? e(m.quedan) : "—", m && m.porDia != null ? e(m.porDia) : "—", m && m.pronostico != null ? e(m.pronostico) : "—", m ? e(m.trasRecibos) : "—"]; }));
+      tabla(["Cuenta", "Para gastar en el ciclo", "Mínimo hoy", "Última medición", "Había", "Gastado", "Previsto a esa fecha", "Estado", "Quedan", "Libre este mes (tras TODAS las domiciliaciones que faltan hasta el 5)", "Se puede gastar al día (de lo libre, sin pasar del presupuesto)", "Al ritmo de ahora, el día 5", "Tras los recibos de antes del ingreso (riesgo de descubierto)"],
+        OPERATIVOS.map((k) => { const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.ventana), e(c.hoy.minimo), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.previsto) : "—", m ? EST[m.estado] : "—", m ? e(m.quedan) : "—", m ? e(m.libreCiclo) : "—", m && m.porDia != null ? e(m.porDia) : "—", m && m.pronostico != null ? e(m.pronostico) : "—", m ? e(m.trasRecibos) : "—"]; }));
       OPERATIVOS.forEach((k) => L.push(`- De dónde sale lo de ${nomK[k]}: ${G.presupuesto[k].lineas.map((l) => `${l.t} ${e(l.v)}`).join("; ") || "nada"}.`));
       L.push("");
     });

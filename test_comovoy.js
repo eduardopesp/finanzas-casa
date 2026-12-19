@@ -9,6 +9,8 @@ const OUT = '/home/claude/work';
   for (const [w, h, tag] of [[390, 844, 'm'], [1440, 900, 'd']]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, isMobile: w < 600, hasTouch: w < 600 });
     await ctx.route('https://fonts.googleapis.com/**', (r) => r.fulfill({ contentType: 'text/css', body: '' }));
+    // sin datos reales (Netlify): modo ejemplo
+    await ctx.addInitScript(() => { localStorage.setItem('sff4.bienvenida', '1'); if (!localStorage.getItem('sff4.modo')) localStorage.setItem('sff4.modo', 'ejemplo'); });
     const p = await ctx.newPage();
     await p.clock.setFixedTime(new Date('2026-11-28T10:00:00'));
     p.on('pageerror', (e) => errs.push(`[${tag}] ${e.message}`));
@@ -26,7 +28,7 @@ const OUT = '/home/claude/work';
     ok(await p.isDisabled('[data-act="cg-guardar"]'), `[${tag}] sin importes no se guarda`);
     await p.fill('[data-cg-k="comun"]', '300'); await p.fill('[data-cg-k="personalA"]', '120');
     await p.waitForTimeout(200);
-    ok((await p.locator('.cg-r').count()) === 2, `[${tag}] resultado en vivo de dos cuentas`);
+    ok((await p.locator('.cg-cta.con-res').count()) === 2, `[${tag}] resultado en vivo de dos cuentas`);
     ok(await p.isEnabled('[data-act="cg-guardar"]'), `[${tag}] se puede guardar`);
     await p.screenshot({ path: `${OUT}/cg-${tag}-hoja.png` });
     await p.click('[data-act="cg-guardar"]'); await p.waitForTimeout(500);
