@@ -1999,6 +1999,8 @@
     const exc = excedentesDe(d, ref);
     const excK = {};
     exc.filas.forEach((f) => (excK[f.clave] = f.excedente || 0));
+    const filaK = {};
+    exc.filas.forEach((f) => (filaK[f.clave] = f));
     // las reglas vigentes ese día (si se corrigen a mitad de ciclo, cuenta la corrección)
     const P = paramsEnFecha(d, fecha < out.finMes ? fecha : out.finMes);
     const N = { A: P.familia.nombreMiembroA, B: P.familia.nombreMiembroB };
@@ -2038,6 +2040,12 @@
       p.excedente = r2(excK[k] || 0);
       p.porMover = porMover[k];
       p.inicio = r2(p.saldoFoto - p.excedente - p.porMover);
+      // arrastre del ciclo anterior: el mismo cálculo que `excedentesDe` (saldo de la foto menos recibos aún por cargar
+      // y dinero por mover, frente al nivel del Anexo). + sobró (es `excedente`, se pasa a las huchas); − faltó: el ciclo empieza corto
+      const fk = filaK[k];
+      p.limite = fk ? r2(fk.limite) : 0;
+      p.ajustado = fk ? r2(fk.saldo) : r2(p.saldoFoto);
+      p.arrastre = r2(p.ajustado - p.limite);
     });
     out.presupuesto = pres;
     out.frac = frac;
@@ -2955,7 +2963,7 @@
       const EST = { encima: "se pasa", plan: "en plan", debajo: "va bien" };
       tabla(["Cuenta", "Para gastar en el ciclo", "Mínimo hoy", "Última medición", "Había", "Gastado", "Previsto a esa fecha", "Estado", "Quedan", "Libre este mes (tras TODAS las domiciliaciones que faltan hasta el 5)", "Se puede gastar al día (de lo libre, sin pasar del presupuesto)", "Al ritmo de ahora, el día 5", "Tras los recibos de antes del ingreso (riesgo de descubierto)"],
         OPERATIVOS.map((k) => { const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.ventana), e(c.hoy.minimo), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.previsto) : "—", m ? EST[m.estado] : "—", m ? e(m.quedan) : "—", m ? e(m.libreCiclo) : "—", m && m.porDia != null ? e(m.porDia) : "—", m && m.pronostico != null ? e(m.pronostico) : "—", m ? e(m.trasRecibos) : "—"]; }));
-      OPERATIVOS.forEach((k) => L.push(`- De dónde sale lo de ${nomK[k]}: ${G.presupuesto[k].lineas.map((l) => `${l.t} ${e(l.v)}`).join("; ") || "nada"}.`));
+      OPERATIVOS.forEach((k) => { const p = G.presupuesto[k]; L.push(`- De dónde sale lo de ${nomK[k]}: ${p.lineas.map((l) => `${l.t} ${e(l.v)}`).join("; ") || "nada"}. Empezó el ciclo con ${e(p.inicio)} (nivel del Anexo ${e(p.limite)}); del ciclo anterior ${p.excedente > 0 ? `sobraron ${e(p.excedente)}, que se fueron a las huchas` : p.arrastre <= -0.5 ? `faltaron ${e(-p.arrastre)}: empezó con menos` : "ni sobró ni faltó"}.`); });
       L.push("");
     });
     seccion("Plan vigente (Anexo I de hoy)", () => {

@@ -24,7 +24,7 @@ En todas las pantallas, arriba a la derecha, hay un **?**. Al tocarlo, la pantal
 
 ## Apuntar (+)
 
-Incluye «¿Cómo voy de gasto?» (también desde cualquier día de Mi mes → «Añadir algo este día»): la hoja para apuntar lo que hay hoy en una o varias cuentas de Santander (con la fecha y, por cuenta, una tarjeta: nombre y banco, el importe que se apunta en grande, la ayuda «Para ir en el plan, al menos X €», y, al escribir, la etiqueta, lo libre este mes y una frase corta; los recibos de los últimos días para desmarcar si aún no se han cobrado y, del 25 en adelante, «¿Ha entrado ya la nómina?»). Enseña el resultado mientras se escribe (y, si hay varias cuentas, una línea con lo libre entre todas).
+Incluye «¿Cómo voy de gasto?» (también desde cualquier día de Mi mes → «Añadir algo este día»): la hoja para apuntar lo que hay hoy en una o varias cuentas de Santander (con la fecha y, por cuenta, una tarjeta: nombre y banco, el importe que se apunta en grande, una línea pequeña de contexto («Empezaste con X €; del ciclo anterior faltaron/sobraron Y €», sin la parte del arrastre si no lo hubo), la ayuda «Para ir en el plan, al menos X €» y, al escribir, la comparación («Hoy deberías tener X €; te faltan Y € / vas Y € por delante»), la etiqueta, lo libre este mes y una frase corta; los recibos de los últimos días para desmarcar si aún no se han cobrado y, del 25 en adelante, «¿Ha entrado ya la nómina?»). Enseña el resultado mientras se escribe (y, si hay varias cuentas, una línea con lo libre entre todas).
 
 Hoja «¿Qué ha pasado?» con estas opciones:
 
