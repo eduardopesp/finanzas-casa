@@ -2105,7 +2105,8 @@
     // lo mínimo que debería haber hoy en la cuenta para ir en plan
     out.minimo = r2(p.inicio - cobrados + mv.ent[k] + nomina - previsto);
     // cierre que marca el plan para ESTE ciclo (el día 5 siguiente): con todo el presupuesto gastado y todas las domiciliaciones cobradas
-    out.cierrePlan = r2(p.inicio - r2(B.recibos.filter((r) => r.cuenta === k).reduce((a, r) => a + r.importe, 0)) + mv.ent[k] - p.ventana);
+    // con las entradas de TODO el ciclo (hasta B.fin), no solo hasta la fecha de la medición
+    out.cierrePlan = r2(p.inicio - r2(B.recibos.filter((r) => r.cuenta === k).reduce((a, r) => a + r.importe, 0)) + movimientosCiclo(d, B, B.fin).ent[k] - p.ventana);
     if (saldo == null) return out;
     const gastado = r2(p.inicio - cobrados + mv.ent[k] + nomina - saldo);
     const dif = r2(previsto - gastado); // + vais por debajo del gasto previsto; − por encima
