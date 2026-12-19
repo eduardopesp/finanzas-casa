@@ -2765,11 +2765,7 @@
   }
   /** Contexto pequeño: con cuánto se empezó el ciclo y, solo si lo hubo, lo que sobró o faltó del anterior */
   function cgContexto(k, p) {
-    const emp = `${k === "comun" ? "Empezasteis" : "Empezaste"} con ${eur(p.inicio)}`;
-    // el arrastre siempre dice contra qué se compara: el nivel del Anexo de la cuenta (p.limite)
-    if (p.arrastre >= 0.5) return `${emp}. Sobran ${eur(p.arrastre)} sobre los ${eur(p.limite)} del plan.`;
-    if (p.arrastre <= -0.5) return `${emp}. Faltan ${eur(-p.arrastre)} para los ${eur(p.limite)} del plan.`;
-    return `${emp}.`;
+    return `${k === "comun" ? "Empezasteis" : "Empezaste"} con ${eur(p.inicio)}.`;
   }
   /** Lo que habría que tener hoy frente a lo que hay (minimo y dif vienen de core.js) */
   function cgComparar(m) {
@@ -2784,7 +2780,8 @@
     if (m.estado === "encima") return `Te has pasado del plan, pero aún tienes ${eur(m.libreCiclo)} sin comprometer.`;
     if (m.quedan <= 0) return "Ya has gastado lo previsto para este ciclo.";
     if (m.porDia == null) return "Hoy es el último día del ciclo.";
-    const d = `hasta ${eur(m.porDia)} al día`;
+    if (m.gastable <= 0) return "Hasta el 5 no queda margen para gastar.";
+    const d = m.porDia < 1 ? "menos de 1 € al día" : `hasta ${eur(m.porDia)} al día`;
     return m.estado === "debajo" ? `Vas con margen: puedes gastar ${d}.` : `Vas como tocaba: puedes gastar ${d}.`;
   }
   /** El número grande y su etiqueta corta; en negativo dice lo que falta, nunca «libres» */
@@ -2802,12 +2799,12 @@
       return `<div class="cg-cta" data-cg-cta="${k}"><div class="cg-cta-n reg-n"><span class="dot-c" style="--c:var(--f-comun)"></span>${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></div>
         ${ok ? `<p class="cg-ctx">${esc(cgContexto(k, B.presupuesto[k]))}</p>` : ""}
         <div class="cg-in-w"><input id="cg-in-${k}" class="input num-in cg-in" inputmode="decimal" autocomplete="off" data-cg-k="${k}" value="${esc(X.cuentas[k])}" placeholder="Importe" aria-label="Lo que hay ahora en ${esc(cgNombre(k))}"><span class="cg-eur" aria-hidden="true">€</span></div>
-        ${min != null && min > 0 ? `<p class="cg-ayuda">${min != null && min > 0 ? `Para ir en el plan, al menos ${eur(min)}.` : ""}</p>` : ""}
+        ${min != null && min > 0 ? `<p class="cg-ayuda">${min != null && min > 0 ? `Hoy deberías tener al menos ${eur(min)}.` : ""}</p>` : ""}
         <div class="cg-cta-r" data-cg-r="${k}"></div></div>`;
     }).join("");
     // recibos que el banco puede cobrar con un día o dos de retraso
     const dudosos = ok ? B.recibos.filter((r) => r.fecha <= X.fecha && C.diasEntre(r.fecha, X.fecha) <= 2) : [];
-    const rec = dudosos.length ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Recibos de estos días</h3><p class="note" style="margin:0 0 6px">A veces el banco los cobra un día o dos tarde. Desmarca los que aún no veas en la cuenta.</p>${dudosos.map((r) => `<label class="chk"><input type="checkbox" data-cg-rec="${esc(r.id)}" ${X.noCobrados.includes(r.id) ? "" : "checked"}><span>${esc(r.concepto)} · ${eur2(r.importe)} <small>${esc(cgNombre(r.cuenta))}, día ${C.diaDe(r.fecha)}</small></span></label>`).join("")}</div>` : "";
+    const rec = dudosos.length ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Domiciliaciones de estos días</h3><p class="note" style="margin:0 0 6px">A veces el banco las cobra un día o dos tarde. Desmarca las que aún no veas en la cuenta.</p>${dudosos.map((r) => `<label class="chk"><input type="checkbox" data-cg-rec="${esc(r.id)}" ${X.noCobrados.includes(r.id) ? "" : "checked"}><span>${esc(r.concepto)} · ${eur2(r.importe)} <small>${esc(cgNombre(r.cuenta))}, día ${C.diaDe(r.fecha)}</small></span></label>`).join("")}</div>` : "";
     const nom = ok && C.diaDe(X.fecha) >= 25 ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">¿Ha entrado ya la nómina?</h3><p class="note" style="margin:0 0 6px">Si ya está en la cuenta, la app la quita: es del ciclo siguiente.</p>${["A", "B"].map((m) => `<label class="chk"><input type="checkbox" data-cg-nom="${m}" ${X.nomina[m] ? "checked" : ""}><span>La de ${esc(N[m])} <small>${eur(B.nominaSig[m])} según las reglas</small></span></label>`).join("")}</div>` : "";
     const aviso = B.sinDatos ? "Hace falta al menos una foto de saldos." : B.cambio ? "Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas: elige un día del 5 al último del mes." : X.fecha <= B.inicio ? `Elige un día posterior a la foto de saldos (${C.fechaCorta(B.inicio)}).` : X.fecha > B.finMes ? "Elige un día hasta el último del mes." : "";
     return `<p class="sub cg-intro">Apunta lo que hay hoy en cada cuenta. No es la foto de saldos.</p>
@@ -2889,7 +2886,7 @@
     const todos = G.recibos.filter((r) => r.cuenta === k);
     if (!todos.length) return "";
     const cob = new Set(ev.recibosCobrados.map((r) => r.id + r.fecha));
-    return `<h3 class="h3" style="margin:14px 0 4px">Recibos del ciclo</h3><div class="rows">${todos.map((r) => `<div class="row"><div><div class="row-t">${esc(r.concepto)}</div><div class="row-s">${C.fechaCorta(r.fecha)}${r.aproximado ? " · aproximado" : ""}</div></div><div style="display:grid;justify-items:end;gap:4px"><span class="row-v">${eur2(r.importe)}</span><span class="tag ${cob.has(r.id + r.fecha) ? "" : "sim"}">${cob.has(r.id + r.fecha) ? "Cobrado" : "Por pasar"}</span></div></div>`).join("")}</div>`;
+    return `<h3 class="h3" style="margin:14px 0 4px">Domiciliaciones del ciclo</h3><div class="rows">${todos.map((r) => `<div class="row"><div><div class="row-t">${esc(r.concepto)}</div><div class="row-s">${C.fechaCorta(r.fecha)}${r.aproximado ? " · aproximado" : ""}</div></div><div style="display:grid;justify-items:end;gap:4px"><span class="row-v">${eur2(r.importe)}</span><span class="tag ${cob.has(r.id + r.fecha) ? "" : "sim"}">${cob.has(r.id + r.fecha) ? "Cobrado" : "Por pasar"}</span></div></div>`).join("")}</div>`;
   }
 
   function cardPlan() {
