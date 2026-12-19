@@ -2765,7 +2765,7 @@
   }
   /** Una sola frase corta por cuenta: añade algo al número grande (ritmo al día o qué hacer), no lo repite */
   function cgFrase(m) {
-    if (m.libreCiclo < 0) return m.pendientesCiclo > 0 ? "Antes de gastar nada, hay que pasar dinero a la cuenta." : "No queda dinero en la cuenta.";
+    if (m.libreCiclo < 0) return m.pendientesCiclo > 0 ? "No llega para las domiciliaciones que quedan." : "No queda dinero en la cuenta.";
     if (m.libreCiclo === 0) return m.pendientesCiclo > 0 ? "Lo que hay es justo para esas domiciliaciones." : "No queda dinero.";
     if (m.quedan <= 0) return "Ya has gastado lo previsto para este ciclo.";
     if (m.porDia == null) return "Hoy es el último día del ciclo.";
@@ -2785,7 +2785,7 @@
     const cuentas = C.OPERATIVOS.map((k) => {
       const min = ok ? C.evaluarControl(S.datos, C.normControl({ fecha: X.fecha, cuentas: { [k]: 0 }, nomina: X.nomina, noCobrados: X.noCobrados })).cuentas[k].minimo : null;
       return `<div class="cg-cta" data-cg-cta="${k}"><div class="cg-cta-n reg-n"><span class="dot-c" style="--c:var(--f-comun)"></span>${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></div>
-        <div class="cg-in-w"><input id="cg-in-${k}" class="input num-in cg-in" inputmode="decimal" autocomplete="off" data-cg-k="${k}" value="${esc(X.cuentas[k])}" placeholder="0" aria-label="Lo que hay ahora en ${esc(cgNombre(k))}"><span class="cg-eur" aria-hidden="true">€</span></div>
+        <div class="cg-in-w"><input id="cg-in-${k}" class="input num-in cg-in" inputmode="decimal" autocomplete="off" data-cg-k="${k}" value="${esc(X.cuentas[k])}" placeholder="Importe" aria-label="Lo que hay ahora en ${esc(cgNombre(k))}"><span class="cg-eur" aria-hidden="true">€</span></div>
         ${min != null ? `<p class="cg-ayuda">${min != null ? `Para ir en el plan, al menos ${eur(min)}.` : ""}</p>` : ""}
         <div class="cg-cta-r" data-cg-r="${k}"></div></div>`;
     }).join("");
