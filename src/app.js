@@ -2721,7 +2721,7 @@
     if (!m) return `<button type="button" class="cg-fila" data-act="cg-ver" data-k="${k}">${nom()}<span class="cg-v"><span class="cg-big"><span class="num">${eur(c.hoy.minimo)}</span><small>mínimo hoy en la cuenta</small></span></span>${ico("chev")}</button>`;
     const [et, cls] = CG_EST[m.estado];
     const cuando = m.fecha === G.hoy ? "hoy" : `el ${C.fechaCorta(m.fecha)}`;
-    const grande = `<span class="cg-big">${m.libreCiclo >= 0 ? `<span class="num">${eur(m.libreCiclo)}</span><small>libres este mes</small>` : `<span class="num delta-neg">−${eur(-m.libreCiclo)}</span><small>te faltan este mes</small>`}</span>`;
+    const grande = `<span class="cg-big">${m.libreCiclo >= 0 ? `<span class="num">${eur(m.libreCiclo)}</span><small>libres este mes</small>` : `<span class="num delta-neg">${eur(-m.libreCiclo)}</span><small>te faltan este mes</small>`}</span>`;
     return `<button type="button" class="cg-fila con-med" data-act="cg-ver" data-k="${k}">${nom(` <span class="tag ${cls}">${et}</span>`)}<span class="cg-v">${grande}</span>${ico("chev")}
       <span class="cg-pie">${cgBarra(p, m)}<small>${esc(cgFrase(m))}</small></span></button>`;
   }
@@ -2733,7 +2733,7 @@
     const sub = `Del ${C.fechaCorta(G.inicio)} al ${C.fechaCorta(G.fin)} · día ${G.dias} de ${G.diasVentana}${G.estimado ? " · sin foto de saldos de este ciclo: se parte de lo esperado" : ""}`;
     const filas = C.OPERATIVOS.map((k) => cgFila(G, k)).join("");
     const T = G.total;
-    const tot = T.gastado != null ? `<div class="nv-fila cg-tot"><span>Entre las tres<small>${Math.abs(T.dif) < 0.5 ? "Justo lo previsto" : `${eur(Math.abs(T.dif))} ${T.dif < 0 ? "más" : "menos"} de lo que tocaba`}</small></span><span class="num">${T.quedan >= 0 ? eur(T.quedan) : "−" + eur(-T.quedan)}<small>${T.quedan >= 0 ? "os quedan" : "gastado de más"} de ${eur(T.presupuesto)}</small></span></div>`
+    const tot = T.gastado != null ? `<p class="cg-tot cg-conj">${Math.abs(T.dif) < 0.5 ? "Entre las tres, justo lo previsto" : T.dif < 0 ? `Entre las tres os habéis pasado ${eur(-T.dif)} de lo que tocaba` : `Entre las tres vais ${eur(T.dif)} por debajo de lo que tocaba`}.</p>`
       : `<div class="nv-fila cg-tot"><span>Entre las tres<small>Para ir en plan, hoy debería haber al menos</small></span><span class="num">${eur(T.minimo)}<small>de ${eur(T.presupuesto)} para gastar</small></span></div>`;
     const finMes = G.hoy > G.finMes;
     const ley = C.OPERATIVOS.some((k) => G.cuentas[k].med) ? `<p class="note cg-ley"><span class="cg-ley-b"></span>lo gastado <span class="cg-ley-r"></span>lo que tocaría llevar gastado hoy</p>` : "";
@@ -2767,10 +2767,11 @@
   function cgFrase(m) {
     if (m.libreCiclo < 0) return m.pendientesCiclo > 0 ? "No llega para las domiciliaciones que quedan." : "No queda dinero en la cuenta.";
     if (m.libreCiclo === 0) return m.pendientesCiclo > 0 ? "Lo que hay es justo para esas domiciliaciones." : "No queda dinero.";
+    if (m.estado === "encima") return `Te has pasado del plan, pero aún tienes ${eur(m.libreCiclo)} sin comprometer.`;
     if (m.quedan <= 0) return "Ya has gastado lo previsto para este ciclo.";
     if (m.porDia == null) return "Hoy es el último día del ciclo.";
     const d = `hasta ${eur(m.porDia)} al día`;
-    return m.estado === "encima" ? `Vas por encima de lo previsto: mejor ${d}.` : m.estado === "debajo" ? `Vas con margen: puedes gastar ${d}.` : `Vas como tocaba: puedes gastar ${d}.`;
+    return m.estado === "debajo" ? `Vas con margen: puedes gastar ${d}.` : `Vas como tocaba: puedes gastar ${d}.`;
   }
   /** El número grande y su etiqueta corta; en negativo dice lo que falta, nunca «libres» */
   function cgLibre(m) {
