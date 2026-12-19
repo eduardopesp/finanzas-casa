@@ -2766,8 +2766,9 @@
   /** Contexto pequeño: con cuánto se empezó el ciclo y, solo si lo hubo, lo que sobró o faltó del anterior */
   function cgContexto(k, p) {
     const emp = `${k === "comun" ? "Empezasteis" : "Empezaste"} con ${eur(p.inicio)}`;
-    if (p.excedente > 0) return `${emp}; del ciclo anterior sobraron ${eur(p.excedente)} (a las huchas).`;
-    if (p.arrastre <= -0.5) return `${emp}; del ciclo anterior faltaron ${eur(-p.arrastre)}.`;
+    // el arrastre siempre dice contra qué se compara: el nivel del Anexo de la cuenta (p.limite)
+    if (p.arrastre >= 0.5) return `${emp}. Sobran ${eur(p.arrastre)} sobre los ${eur(p.limite)} del plan.`;
+    if (p.arrastre <= -0.5) return `${emp}. Faltan ${eur(-p.arrastre)} para los ${eur(p.limite)} del plan.`;
     return `${emp}.`;
   }
   /** Lo que habría que tener hoy frente a lo que hay (minimo y dif vienen de core.js) */
