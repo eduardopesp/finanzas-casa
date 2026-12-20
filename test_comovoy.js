@@ -42,7 +42,7 @@ const OUT = '/home/claude/work';
     ok((await p.locator('.sheet .cgx-cta').count()) === 3 && (await p.locator('.sheet .cgx-puede').count()) === 3, `[${tag}] detalle: tres cuentas con su «se puede gastar»`);
     const tx = await p.locator('.sheet .sheet-b').innerText();
     ok(['Por qué', 'En la cuenta', 'Domiciliaciones que faltan', 'Queda del tope'].every((t) => tx.includes(t)), `[${tag}] detalle: explica el por qué y los números`);
-    ok(['Gastado hasta ahora', 'aparte del gastado: domiciliaciones ya pagadas'].every((t) => tx.includes(t)), `[${tag}] detalle: el gastado del día a día y las domiciliaciones aparte`);
+    ok(['Gastado hasta ahora', 'aparte, domiciliaciones ya pagadas'].every((t) => tx.includes(t)), `[${tag}] detalle: el gastado del día a día y las domiciliaciones aparte`);
     ok((await p.locator('.sheet [data-cgx="comun"]').innerText()).includes('Común'), `[${tag}] detalle: bloque de la Común`);
     await p.screenshot({ path: `${OUT}/cg-${tag}-detalle.png` });
     await p.click('.sheet [data-act="cg-nuevo"]'); await p.waitForTimeout(300);

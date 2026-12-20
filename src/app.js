@@ -2777,7 +2777,7 @@
         ${fila("En la cuenta", m.saldo, `lo apuntaste el ${C.fechaCorta(m.fecha)}`)}
         <div class="nv-fila"><span>Gastado hasta ahora</span><span class="num">${eur2(m.gastado)}</span></div>
         <p class="cgx-aparte cgx-monto num">${esc(cgAparte(m))}</p>
-        <p class="cgx-sub">aparte del gastado: domiciliaciones ya pagadas</p>
+        <p class="cgx-sub">aparte, domiciliaciones ya pagadas</p>
         ${fila("Domiciliaciones que faltan", -m.pendientesCiclo, dias)}
         ${fila("Queda en la cuenta", m.libreCiclo, "después de esos recibos")}
         ${fila("Queda del tope", Math.max(0, m.quedaTope), `de ${eur2(p.tope)} del ciclo`)}
