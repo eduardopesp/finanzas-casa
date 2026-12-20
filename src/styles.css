@@ -1178,3 +1178,19 @@ body[data-ruta="asistente"] .ia-conv { padding-bottom: 20px; }
 .cg-dia { display: flex; align-items: center; gap: 10px; }
 .cg-dia label { margin: 0; flex: none; }
 .cg-dia .input { flex: 1; min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
+
+/* ¿Cómo voy?: tarjeta de Hoy mínima y bloque por cuenta */
+.cg-hoy { display: grid; gap: 2px; width: 100%; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cg-hoy-t { font-size: 15px; font-weight: 700; color: var(--ink-2); }
+.cg-hoy-n { font-size: 38px; line-height: 1.1; font-weight: 800; letter-spacing: -0.5px; }
+.cg-hoy-s { font-size: 14px; color: var(--ink-2); }
+.cg-hoy-r { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
+.cg-hero { display: grid; gap: 1px; margin-top: 8px; }
+.cg-hero-t { font-size: 14px; font-weight: 700; color: var(--ink-2); }
+.cg-hero-n { font-size: 34px; line-height: 1.1; font-weight: 800; letter-spacing: -0.5px; }
+.cg-hero small { font-size: 14px; color: var(--ink-2); font-weight: 600; }
+.cg-cta .cg-bar { margin: 10px 0 4px; }
+.cg-lin { display: grid; }
+.cg-nota { margin: 6px 0 0; font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.cg-ec { grid-column: 2; grid-row: 2; text-align: right; font-size: 12.5px; color: var(--ink-3); font-weight: 600; margin-top: -2px; }
+.cg-cta-r:not(:empty) { grid-row: 3; }

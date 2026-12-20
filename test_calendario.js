@@ -68,7 +68,7 @@ const ok = (c, t) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t); if (!c) f
     ok(await p.inputValue('[data-cg="fecha"]') === '2026-11-20', `[${tag}] «¿Cómo voy?» con la fecha del día`);
     await p.fill('[data-cg-k="comun"]', '900'); await p.waitForTimeout(150); await p.fill('[data-cg-k="personalA"]', '50'); await p.waitForTimeout(300);
     const res = (await p.textContent('[data-cg-res]')).replace(/\s+/g, ' ').trim();
-    ok(/Con margen|Hay que frenar|No llega|En plan/.test(res), `[${tag}] al anotar se ve qué tal vais: ${res.slice(0, 90)}`);
+    ok(/Con margen|Hay que frenar|No llega|En plan|hasta el 4/.test(res), `[${tag}] al anotar se ve qué tal vais: ${res.slice(0, 90)}`);
     if (tag === 'm') await p.screenshot({ path: `/home/claude/work/cal-m-cg-editor.png` });
     await p.click('[data-act="cg-guardar"]'); await p.waitForTimeout(500);
     const pts = await p.$$eval(`${dia('2026-11-20')} .ctl3 b`, (bs) => bs.map((b) => b.className));
