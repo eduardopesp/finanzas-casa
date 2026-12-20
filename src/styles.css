@@ -1187,6 +1187,7 @@ body[data-ruta="asistente"] .ia-conv { padding-bottom: 20px; }
 .cg-hoy-r { font-size: 13px; color: var(--ink-3); margin-top: 2px; }
 .cg-hoy-mas { font-size: 13px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 .cgx-tot { margin: 6px 0 0; font-size: 14px; color: var(--ink-2); }
+.cgx-aparte { margin: -4px 0 2px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
 .cgx-cta { border-top: 1px solid var(--line); padding: 14px 0 4px; margin-top: 12px; }
 .cgx-h { display: flex; align-items: center; gap: 8px; }
 .cgx-nom { display: flex; flex-direction: column; min-width: 0; font-weight: 700; font-size: 15px; }
