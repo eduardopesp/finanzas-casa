@@ -33,6 +33,12 @@ ok(C.cicloGasto(norm(), '2026-12-19').sinAnterior === undefined, 'ya no hay «si
 const g2 = norm(); g2.domiciliaciones.push({ id: 'a3', concepto: 'Seguro anual', importe: 300, dia: 25, cadaMeses: 1, primerMes: 1, importeTipo: 'fijo', cuenta: 'personalA', guardadoEn: '2026-10-01T09:00:00.000Z' });
 const e2 = C.cicloGasto(g2, '2026-12-19').cuentas.personalA.med;
 ok(e2.manda === 'caja' && cerca(e2.libreCiclo, 20) && cerca(e2.puedeGastar, 20) && e2.quedaTope > 100, 'Edu con un recibo de 300 más: 380 − 360 = 20, aunque del tope queden 118');
+// un recibo que el banco todavía no ha pasado no cuenta como cobrado: el gastado no puede salir negativo
+const g4 = norm();
+g4.domiciliaciones.push({ id: 'a9', concepto: 'Seguro móvil', importe: 50, dia: 7, cuenta: 'personalA', cadaMeses: 1, primerMes: 1, importeTipo: 'fijo', guardadoEn: '2026-10-01T09:00:00.000Z' });
+g4.controles = [{ id: 'c9', fecha: '2026-12-09', cuentas: { personalA: 582 }, nomina: {}, noCobrados: [], nota: '', guardadoEn: '2026-12-09T10:00:00.000Z' }];
+const e9 = C.cicloGasto(g4, '2026-12-19').cuentas.personalA.med;
+ok(cerca(e9.gastado, 10) && cerca(e9.cobrados, 0) && cerca(e9.pendientesCiclo, 110) && e9.recibosAtrasados.length === 1, 'Si el recibo de 50 del día 7 aún no ha salido (la cuenta solo bajó 10), no cuenta como cobrado: gastado 10, el recibo sigue pendiente');
 ok(C.cicloGasto(norm(), '2026-12-02').cambio === true, 'del 1 al 4 no se mide');
 console.log(fallos ? `${fallos} fallos` : 'Todo bien');
 process.exit(fallos ? 1 : 0);
