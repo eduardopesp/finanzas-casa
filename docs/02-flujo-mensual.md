@@ -31,7 +31,7 @@ Encima del calendario, **«Hoy toca»**: una tarjeta con lo siguiente que hay qu
 | −importe en rojo | Gastos extra de ese día (sumados), con un cuadrado del color de la cuenta de la que salió el dinero. Si salió de varias, la que más puso; si empatan: Inversión, Objetivos, Emergencia, colchones, Común, cuentas personales. |
 | +importe en verde | Ingresos extra (y los periódicos, en su día), con el cuadrado de la cuenta en la que entraron. |
 | ✓ verde junto al número | Ese día se hizo la foto de saldos. |
-| Tres puntos junto al número | Un «¿Cómo voy?» de ese día: un punto por cuenta (Común, A, B). Verde, ibais bien (o en plan); rojo, os pasabais; gris, esa cuenta no se anotó. |
+| Tres puntos junto al número | Un «¿Cómo voy?» de ese día: un punto por cuenta (Común, A, B). Verde, había margen o iban en plan; rojo, había que frenar o no llegaba; gris, esa cuenta no se anotó. |
 
 Los gastos simulados y los ingresos previstos no tienen día: salen **debajo del nombre del mes** («Previsto para [mes], sin día»), y se tocan para cambiarlos. Debajo del calendario, la leyenda plegada «¿Qué significa cada marca?».
 
@@ -41,7 +41,7 @@ Los gastos simulados y los ingresos previstos no tienen día: salen **debajo del
 - Último día: las nóminas y la paga extra.
 - El **día 5 lleva directo al cierre** de ese mes (si ya se puede cerrar; si es de un mes que aún no ha llegado, la hoja dice desde cuándo).
 - Recibos, gastos, ingresos, transferencias, «¿Cómo voy?» y la foto de saldos: cada uno se toca para verlo, cambiarlo o borrarlo. Si hay varios recibos, el total.
-- El «¿Cómo voy?» enseña cómo iba cada cuenta ese día (lo que había, lo gastado frente a lo previsto y «Vas bien / En plan / Te pasas»).
+- El «¿Cómo voy?» enseña cómo iba cada cuenta ese día (lo que había, cuánto se podía gastar hasta el 5 y «Con margen / En plan / Hay que frenar»).
 - Abajo, **«Añadir algo este día»**: pregunta qué es y abre el formulario con ese día puesto. Opciones: «¿Cómo voy? Saldos del día a día» (la primera; si ya hay uno ese día, «Corregir»), un recibo domiciliado (con ese día del mes), un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite y una transferencia entre vuestras cuentas. Si el día es de un mes que aún no ha llegado, el gasto o el ingreso se crea como previsto (simulado) para ese mes.
 
 «¿Cómo voy?» se puede anotar cualquier día **del 5 en adelante**, también días que aún no han llegado, siempre después de la foto de saldos de ese mes. **Del día 1 al 4 no**: se mezclan la nómina nueva y las transferencias automáticas (la opción sale apagada y lo explica).
