@@ -2727,6 +2727,11 @@
     else if (m.manda === "caja") out.push(m.pendientesCiclo > 0 ? `De los ${eur2(m.saldo)} de la cuenta, ${eur2(m.pendientesCiclo)} ya son de recibos: quedan ${eur2(m.puedeGastar)} para gastar.` : `En la cuenta hay ${eur2(m.saldo)}: eso es lo que manda.`);
     else out.push(`En la cuenta hay de sobra (${eur2(m.saldo)}). Lo que manda es el tope: te quedan ${eur2(Math.max(0, m.quedaTope))}.`);
     if (p.anterior && p.anterior.reduccion) out.push("El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber.");
+    if (m.recibosAtrasados && m.recibosAtrasados.length) {
+      const uno = m.recibosAtrasados.length === 1;
+      const ds = m.recibosAtrasados.map((r) => C.diaDe(r.fecha));
+      out.push(`${uno ? "El recibo" : "Los recibos"} ${ds.map((d) => `del ${d}`).join(" y ")} todavía no ${uno ? "ha" : "han"} salido de la cuenta: ${uno ? "sigue" : "siguen"} contando.`);
+    }
     return out;
   }
   /** Una cuenta, por dentro: el número, el al día, la barra del tope, las tres líneas y las notas */
@@ -2749,7 +2754,7 @@
     const alDia = cgAlDia(T.porDia, T.puedeGastar, G.diasRestanHoy, G);
     return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-n num">${eur2(T.puedeGastar)}</span><span class="cg-hoy-s">${esc(alDia)}</span>${T.pendientes > 0 ? `<span class="cg-hoy-s cg-hoy-r">Ya descontados ${eur2(T.pendientes)} de recibos</span>` : ""}</button></section>`;
   }
-  const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar del Anexo; en la de cada uno, su dinero personal del Anexo. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí. Las domiciliaciones que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esas domiciliaciones: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
+  const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar del Anexo; en la de cada uno, su dinero personal del Anexo. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí; un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente. Las domiciliaciones que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esas domiciliaciones: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
   /* ----- hoja para apuntar ----- */
   function abrirComoVoy(id, fecha) {
     if (bloqueadoPorViaje()) return;
