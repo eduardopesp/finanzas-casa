@@ -2760,7 +2760,7 @@
     }
   }
   /** La línea pequeña bajo el gastado: las domiciliaciones que ya han salido en el ciclo */
-  const cgAparte = (m) => (m.cobrados > 0 ? `aparte, ${eur2(m.cobrados)} ya pagados en domiciliaciones` : "sin domiciliaciones cobradas todavía");
+  const cgAparte = (m) => eur2(m.cobrados);
   /** Una cuenta en la hoja explicativa: los cuatro números y el motivo */
   function cgBloqueDetalle(k, m, p, G) {
     const cab = (et, cls) => `<div class="cgx-h"><span class="dot-c" style="--c:var(--f-comun)"></span><span class="cgx-nom">${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></span>${et ? `<span class="tag ${cls}" style="margin-left:auto">${esc(et)}</span>` : ""}</div>`;
@@ -2776,8 +2776,8 @@
       <div class="cg-lin">
         ${fila("En la cuenta", m.saldo, `lo apuntaste el ${C.fechaCorta(m.fecha)}`)}
         <div class="nv-fila"><span>Gastado hasta ahora</span><span class="num">${eur2(m.gastado)}</span></div>
-        <p class="cgx-aparte">${esc(cgAparte(m))}</p>
-        <p class="cgx-sub">solo el gasto del día a día</p>
+        <p class="cgx-aparte cgx-monto num">${esc(cgAparte(m))}</p>
+        <p class="cgx-sub">en gris, las domiciliaciones ya pagadas</p>
         ${fila("Domiciliaciones que faltan", -m.pendientesCiclo, dias)}
         ${fila("Queda en la cuenta", m.libreCiclo, "después de esos recibos")}
         ${fila("Queda del tope", Math.max(0, m.quedaTope), `de ${eur2(p.tope)} del ciclo`)}
