@@ -2155,6 +2155,18 @@
     out.descubierto = out.trasRecibos < 0;
     return out;
   }
+  /**
+   * Por qué una cuenta puede gastar lo que puede gastar: cuál de los dos límites manda.
+   * «caja»: el dinero que hay tras las domiciliaciones; «tope»: el tope del ciclo;
+   * «topeAgotado»: ya está gastado todo el tope; «noLlega»: ni las domiciliaciones caben;
+   * «sinMedicion»: esa cuenta no se ha apuntado este ciclo.
+   */
+  function motivoCiclo(m) {
+    if (!m || m.puedeGastar == null) return "sinMedicion";
+    if (m.libreCiclo < 0) return "noLlega";
+    if (m.manda === "tope") return m.quedaTope > 0 ? "tope" : "topeAgotado";
+    return "caja";
+  }
   /** Evalúa una medición «¿Cómo voy?» en su fecha */
   function evaluarControl(d, ctrl) {
     const B = baseCiclo(d, ctrl.fecha);
@@ -3108,7 +3120,7 @@
     DESTINOS_COMUN, ordenesDesdeComun, destinosDe, MIEMBROS_ORDEN, mapaComun, repartoInterno, convertirOrdenesGuardadas, ordenesCiclo,
     TIPOS_TRANSF, tipoTransferencia, normTransferencia, transfValida, transferenciasEntre, nombreCuentaT, esOper, esFondo, esNino,
     normNino, aportacionNinoEn, ninosMes, aportadoNino, valorNino, escenarioNino, horquillaNino, resumenNinos, serieAhorro, sumaAhorro,
-    resumenAsistente, normControl, domiciliadoCasa, cicloGasto, evaluarControl, baseCiclo, MARGEN_CONTROL, diasEntre,
+    resumenAsistente, normControl, domiciliadoCasa, cicloGasto, evaluarControl, motivoCiclo, baseCiclo, MARGEN_CONTROL, diasEntre,
   };
   root.SFFCore = API;
   if (typeof module !== "undefined" && module.exports) module.exports = API;

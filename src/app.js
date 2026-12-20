@@ -2743,16 +2743,69 @@
       <div class="cg-lin">${fila("Gastado desde el 5", m.gastado, `de un tope de ${eur2(p.tope)}`)}${fila("Domiciliaciones que faltan", m.pendientesCiclo, m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguna")}</div>
       ${cgNotas(m, p).map((t) => `<p class="cg-nota">${esc(t)}</p>`).join("")}`;
   }
+  /** La frase del motivo: por qué esa cuenta puede gastar lo que puede gastar */
+  function cgMotivo(m, p) {
+    const libre = eur2(m.libreCiclo), tope = eur2(p.tope), queda = eur2(Math.max(0, m.quedaTope));
+    switch (C.motivoCiclo(m)) {
+      case "noLlega":
+        return `No llega ni para las domiciliaciones que faltan: faltan ${eur2(-m.libreCiclo)} en la cuenta.`;
+      case "topeAgotado":
+        return `Ya está gastado todo el tope del ciclo (${eur2(m.gastado)} de ${tope}). El tope no deja la cuenta en rojo, así que no queda margen hasta el día 4.`;
+      case "tope":
+        return `Manda el tope del ciclo: te quedan ${queda} de los ${tope}, y en la cuenta hay de sobra (${libre} libres después de las domiciliaciones).`;
+      default:
+        return m.pendientesCiclo > 0
+          ? `Manda el dinero que hay en la cuenta: después de las domiciliaciones quedan ${libre}, menos que los ${queda} que te quedan del tope. Si gastaras el tope entero, la cuenta se quedaría en rojo.`
+          : `Manda el dinero que hay en la cuenta (${libre}), menos que los ${queda} que te quedan del tope. Si gastaras el tope entero, la cuenta se quedaría en rojo.`;
+    }
+  }
+  /** Una cuenta en la hoja explicativa: los cuatro números y el motivo */
+  function cgBloqueDetalle(k, m, p, G) {
+    const cab = (et, cls) => `<div class="cgx-h"><span class="dot-c" style="--c:var(--f-comun)"></span><span class="cgx-nom">${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></span>${et ? `<span class="tag ${cls}" style="margin-left:auto">${esc(et)}</span>` : ""}</div>`;
+    if (!m) return `<div class="cgx-cta" data-cgx="${k}">${cab()}<p class="cg-nota">No has apuntado lo que hay en esta cuenta este ciclo. Apúntalo y aquí saldrá lo que puedes gastar.</p></div>`;
+    const [et, cls] = cgEtiqueta(m);
+    const fila = (t, v, sub) => `<div class="nv-fila"><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="num">${eur2(v)}</span></div>`;
+    const dias = m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguna";
+    const red = p.anterior && p.anterior.reduccion > 0
+      ? `<p class="cg-nota">El tope de este ciclo es ${eur2(p.tope)} (${eur2(p.topeBase)} menos ${eur2(p.anterior.reduccion)}) porque la cuenta acabó el ciclo anterior debiendo ${eur2(p.anterior.rojo)}.</p>` : "";
+    const atras = m.recibosAtrasados && m.recibosAtrasados.length
+      ? `<p class="cg-nota">${m.recibosAtrasados.length === 1 ? "El recibo" : "Los recibos"} ${m.recibosAtrasados.map((r) => `del ${C.diaDe(r.fecha)}`).join(" y ")} todavía no ${m.recibosAtrasados.length === 1 ? "ha" : "han"} salido de la cuenta: ${m.recibosAtrasados.length === 1 ? "sigue" : "siguen"} contando.</p>` : "";
+    return `<div class="cgx-cta" data-cgx="${k}">${cab(et, cls)}
+      <div class="cg-lin">
+        ${fila("En la cuenta", m.saldo, `lo apuntaste el ${C.fechaCorta(m.fecha)}`)}
+        ${fila("Domiciliaciones que faltan", -m.pendientesCiclo, dias)}
+        ${fila("Queda en la cuenta", m.libreCiclo, "después de esos recibos")}
+        ${fila("Queda del tope", Math.max(0, m.quedaTope), `de ${eur2(p.tope)} del ciclo`)}
+      </div>
+      <div class="cgx-puede"><span>Se puede gastar</span><span class="num">${eur2(m.puedeGastar)}</span></div>
+      <p class="cg-nota"><b>Por qué:</b> ${esc(cgMotivo(m, p))}</p>${red}${atras}</div>`;
+  }
+  /** Hoja que abre la tarjeta de Hoy: cuenta por cuenta, de dónde sale el número */
+  function htmlCicloDetalle(G) {
+    const T = G.total;
+    const alDia = cgAlDia(T.porDia, T.puedeGastar, G.diasRestanHoy, G);
+    const cuentas = C.OPERATIVOS.map((k) => cgBloqueDetalle(k, G.cuentas[k].med, G.presupuesto[k], G)).join("");
+    return `<div class="cgx"><div class="cg-hero"><span class="cg-hero-n num">${eur2(T.puedeGastar)}</span><small>${esc(alDia)}</small></div>
+      <p class="cgx-tot">Entre las tres cuentas${T.pendientes > 0 ? `, ya descontados ${eur2(T.pendientes)} de domiciliaciones que faltan` : ""}.</p>
+      ${cuentas}
+      <p class="note cg-ley" style="margin-top:12px">Gastado = solo lo del día a día; los recibos van en su línea. El tope nunca deja la cuenta en rojo.</p></div>`;
+  }
+  function abrirCicloDetalle() {
+    const G = S.A && S.A.gastoCiclo;
+    if (!G || G.sinDatos || G.cambio || G.total.puedeGastar == null) return abrirComoVoyHoy();
+    const ya = (S.datos.controles || []).some((x) => x.fecha === hoyVista());
+    abrirSheet({ titulo: "Para gastar este ciclo", cuerpo: htmlCicloDetalle(G), pie: `<button class="btn" data-act="cg-que">Cómo se calcula</button><button class="btn primary" data-act="cg-nuevo">${ya ? "Corregir lo de hoy" : "Apunta lo que hay hoy"}</button>` });
+  }
   /** Tarjeta de Hoy, mínima: el número de las tres cuentas juntas, el «al día» y, si hay recibos pendientes, una línea. Toda ella abre «¿Cómo voy?» */
   function cardCiclo(compacta) {
     const G = S.A && S.A.gastoCiclo;
     if (!G || G.sinDatos) return "";
     if (G.cambio) return `<section class="card cg-card"><p class="cg-hoy-t">Para gastar este ciclo</p><p class="sub" style="margin:4px 0 0">Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas. Vuelve después de la foto del día 5.</p></section>`;
     const T = G.total;
-    const abre = G.hoy > G.finMes ? "" : ` data-act="cg-nuevo" ${enViaje() ? "disabled" : ""}`;
-    if (T.puedeGastar == null) return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-s">Apunta lo que hay en las tres cuentas para verlo.</span></button></section>`;
+    const abre = G.hoy > G.finMes ? "" : ` data-act="cg-detalle" ${enViaje() ? "disabled" : ""}`;
+    if (T.puedeGastar == null) return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre.replace("cg-detalle", "cg-nuevo")}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-s">Apunta lo que hay en las tres cuentas para verlo.</span></button></section>`;
     const alDia = cgAlDia(T.porDia, T.puedeGastar, G.diasRestanHoy, G);
-    return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-n num">${eur2(T.puedeGastar)}</span><span class="cg-hoy-s">${esc(alDia)}</span>${T.pendientes > 0 ? `<span class="cg-hoy-s cg-hoy-r">Ya descontados ${eur2(T.pendientes)} de recibos</span>` : ""}</button></section>`;
+    return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-n num">${eur2(T.puedeGastar)}</span><span class="cg-hoy-s">${esc(alDia)}</span>${T.pendientes > 0 ? `<span class="cg-hoy-s cg-hoy-r">Ya descontados ${eur2(T.pendientes)} de recibos</span>` : ""}<span class="cg-hoy-mas">Toca para ver cada cuenta ›</span></button></section>`;
   }
   const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar del Anexo; en la de cada uno, su dinero personal del Anexo. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí; un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente. Las domiciliaciones que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esas domiciliaciones: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
   /* ----- hoja para apuntar ----- */
@@ -4065,6 +4118,7 @@
     "nex-guardar": () => guardarExtraNino(),
     "nex-borrar": (el) => { if (!armar(el)) return; const X = S.nex; cerrarSheet(true); cambiar((d) => { const n = (d.ninos || []).find((x) => x.id === X.ninoId); if (n) { n.extras = n.extras.filter((e) => e.id !== X.id); n.guardadoEn = C.nowISO(); } }, "Aportación extra borrada"); },
     "ninos-anexo-ok": (el) => { const v = Number(el.getAttribute("data-ref")) || 0; cambiar((d) => (d.ajustes.ninosEnGasto = v), "Anotado: el gasto familiar ya incluye lo de los niños"); },
+    "cg-detalle": () => abrirCicloDetalle(),
     "cg-nuevo": () => abrirComoVoyHoy(),
     "cg-edit": (el) => { const id = el.getAttribute("data-id"); if (id) abrirComoVoy(id); },
     "cg-guardar": () => guardarComoVoy(),
