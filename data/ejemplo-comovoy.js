@@ -2,7 +2,8 @@
 // Hoy = 19 dic 2026. Ciclo del 5 dic al 4 ene.
 //   Común: saldo 1.409 · tope 1.850 · gastado 987 · domiciliaciones 780 → 629 (manda la caja)
 //   Edu:   saldo 380   · tope 330   · gastado 212 · domiciliaciones 60  → 118 (manda el tope)
-//   María: saldo 190   · tope 250 (330 − 80 porque el ciclo anterior acabó a cero) · gastado 148 · domiciliaciones 60 → 102 (manda el tope)
+//   María: saldo 190   · tope 330 (su cuenta acabó el ciclo anterior en 338, en positivo: el tope no baja) · gastado 148 · domiciliaciones 60 → 130 (manda la caja)
+// Con la foto del 5 dic de María en −40 (números rojos), su tope baja a 290.
 const dom = (id, concepto, importe, dia, cuenta) => ({ id, concepto, importe, dia, cuenta, cadaMeses: 1, primerMes: 1, importeTipo: 'fijo', guardadoEn: '2026-10-01T09:00:00.000Z' });
 const foto = (id, fecha, o) => ({ id, fecha, tipo: 'real', nota: '', guardadoEn: fecha + 'T09:00:00.000Z', saldos: { fondoPersonalMiembroA: 0, fondoPersonalMiembroB: 0, fondoEmergencia: 0, fondoObjetivos: 0, fondoInversion: 0 }, inversionAportado: 0, operativos: o });
 function datos(op) {
@@ -10,8 +11,8 @@ function datos(op) {
   return {
     formato: 'sff-datos', version: 3,
     estados: [
-      foto('e0', '2026-11-05', { comun: 2396, personalA: 592, personalB: op.mariaNov != null ? op.mariaNov : 418 }),
-      foto('e1', '2026-12-05', { comun: 2396, personalA: 592, personalB: 338 }),
+      foto('e0', '2026-11-05', { comun: 2396, personalA: 592, personalB: 418 }),
+      foto('e1', '2026-12-05', { comun: 2396, personalA: 592, personalB: op.mariaFoto != null ? op.mariaFoto : 338 }),
     ],
     anexo: [{ id: 'anx1', vigenteDesde: '2026-10-01', motivo: 'Vigente', guardadoEn: '2026-10-01T09:00:00.000Z', params: {
       familia: { nombreMiembroA: 'Edu', nombreMiembroB: 'María' }, ingresos: { miembroA: 2000, miembroB: 2000 },

@@ -2010,38 +2010,25 @@
     OPERATIVOS.forEach((k) => (pres[k] = { lineas: [] }));
     const porMover = { comun: 0, personalA: 0, personalB: 0 };
     (ref.pendientesDeMover || []).forEach((x) => (porMover[x.cuenta] = r2(porMover[x.cuenta] + x.importe)));
-    // Ciclo anterior (solo si hay foto de este ciclo y la inmediatamente anterior; con una sola foto NO hay dato y no se inventa).
-    // Regla de Edu: si la cuenta acabó el ciclo anterior a cero, el tope de este baja; si acabó en positivo porque el dinero de los
-    // ahorros la sostuvo, el tope no se toca. Se resuelve así: `faltó` = lo que el ciclo se pasó (el mismo cálculo que «lo que sobra»
-    // entre dos fotos) y `cubierto` = lo que se pasó de las huchas a esa cuenta en ese periodo. El tope baja lo que faltó y NO cubrieron
-    // los ahorros (nunca más que el tope). Si faltó 80 y los ahorros pusieron 80, no baja; si no pusieron nada, baja 80.
+    // Ciclo anterior. Regla de Edu: el tope del ciclo es el del Anexo y SOLO baja si la cuenta acabó el ciclo anterior en números rojos
+    // (el saldo de la foto del día 5 es negativo); entonces baja exactamente lo que quedó a deber. Si se gastó de más pero los ahorros
+    // o su propio colchón la mantuvieron en positivo, el tope no se toca: lo que limita es el dinero de la cuenta.
     const anterior = {};
-    out.sinAnterior = null;
     if (foto) {
-      const prevF = reales.filter((e) => e.fecha < foto.fecha).slice(-1)[0];
-      if (!prevF) out.sinAnterior = "primera";
-      else {
-        const sb = diffMonths(mesBaseDeFecha(prevF.fecha), M) === 1 ? sobranteEntre(d, prevF, foto) : null;
-        if (!sb) out.sinAnterior = "lejos";
-        else {
-          const trf = transferenciasEntre(d, prevF.fecha, foto.fecha);
-          OPERATIVOS.forEach((k) => {
-            const falto = r2(Math.max(0, -sb.cuentas[k]));
-            const cubierto = r2(trf.filter((t) => esFondo(t.origen) && t.destino === k).reduce((a, t) => a + t.importe, 0));
-            anterior[k] = { sobra: sb.cuentas[k], falto, cubierto };
-          });
-        }
-      }
+      OPERATIVOS.forEach((k) => {
+        const saldo = r2(foto.operativos[k] || 0);
+        anterior[k] = { saldo, rojo: saldo < 0 ? r2(-saldo) : 0 };
+      });
     }
     // el tope de cada cuenta: la Común, el gasto familiar del Anexo; cada persona, su dinero personal del Anexo
     const topeBase = { comun: g.total, personalA: dp.A, personalB: dp.B };
     const nomTope = { comun: "Gasto familiar del Anexo", personalA: "Dinero personal del Anexo", personalB: "Dinero personal del Anexo" };
     OPERATIVOS.forEach((k) => {
       const an = anterior[k];
-      const red = an ? r2(Math.min(topeBase[k], Math.max(0, an.falto - an.cubierto))) : 0;
+      const red = an ? r2(Math.min(topeBase[k], an.rojo)) : 0;
       if (an) an.reduccion = red >= 0.5 ? red : 0;
       pres[k].lineas.push({ t: nomTope[k], v: r2(topeBase[k]), nota: "" });
-      if (an && an.reduccion) pres[k].lineas.push({ t: "Menos lo que faltó el ciclo anterior", v: -an.reduccion, nota: "La cuenta acabó a cero y los ahorros no lo cubrieron" });
+      if (an && an.reduccion) pres[k].lineas.push({ t: "Menos lo que la cuenta acabó debiendo", v: -an.reduccion, nota: "Acabó el ciclo anterior en números rojos" });
     });
     OPERATIVOS.forEach((k) => {
       const p = pres[k];
@@ -2984,12 +2971,10 @@
       const G = A.gastoCiclo;
       if (!G || G.sinDatos) { L.push("Sin datos: hace falta una foto de saldos.", ""); return; }
       if (G.cambio) { L.push("Hoy es del día 1 al 4: se mezclan la nómina nueva y las órdenes, no se mide. El control vuelve tras la foto del día 5.", ""); return; }
-      L.push(`Ciclo del ${G.inicio} al ${G.ultimo} (el ciclo va del día 5 al día 4 siguiente; día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. Cada cuenta tiene su TOPE: la Común, el gasto familiar del Anexo; cada persona, su dinero personal del Anexo. «Gastado» = solo gasto del día a día desde la foto (ni recibos ni transferencias). «Para gastar este ciclo» (puede gastar) = el MENOR de lo que queda del tope y de lo que hay en la cuenta menos las domiciliaciones que faltan hasta el día 4 (− la nómina nueva si ya ha entrado; el dinero que entra el 1–3 es del ciclo siguiente): el tope nunca deja la cuenta en rojo. «Al día» = eso entre los días que quedan hasta el día 4. Si el ciclo anterior acabó con la cuenta a cero, el tope baja lo que faltó y no cubrieron los ahorros; si los ahorros la sostuvieron, el tope no se toca. La tarjeta de Hoy enseña la suma de las tres cuentas.`, "");
-      if (G.sinAnterior === "primera") L.push("Ciclo anterior: no hay dato (esta es la primera foto de saldos). No se puede saber si se gastó de más o de menos y no se estima.", "");
-      else if (G.sinAnterior === "lejos") L.push("Ciclo anterior: no hay foto del mes anterior, no se compara.", "");
+      L.push(`Ciclo del ${G.inicio} al ${G.ultimo} (el ciclo va del día 5 al día 4 siguiente; día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. Cada cuenta tiene su TOPE: la Común, el gasto familiar del Anexo; cada persona, su dinero personal del Anexo. «Gastado» = solo gasto del día a día desde la foto (ni recibos ni transferencias). «Para gastar este ciclo» (puede gastar) = el MENOR de lo que queda del tope y de lo que hay en la cuenta menos las domiciliaciones que faltan hasta el día 4 (− la nómina nueva si ya ha entrado; el dinero que entra el 1–3 es del ciclo siguiente): el tope nunca deja la cuenta en rojo. «Al día» = eso entre los días que quedan hasta el día 4. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. La tarjeta de Hoy enseña la suma de las tres cuentas.`, "");
       const nomK = { comun: "Común", personalA: N.A, personalB: N.B };
-      tabla(["Cuenta", "Tope del ciclo", "Última medición", "Había", "Gastado desde la foto", "Queda del tope", "Domiciliaciones que faltan hasta el 4", "Libre (tras ellas)", "Para gastar este ciclo", "Al día", "Manda", "Tope bajado por el ciclo anterior"],
-        OPERATIVOS.map((k) => { const e = (n) => eur2(n); const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.tope), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.quedaTope) : "—", m ? e(m.pendientesCiclo) : "—", m ? e(m.libreCiclo) : "—", m ? e(m.puedeGastar) : "—", m && m.porDia != null ? e(m.porDia) : "—", m ? (m.manda === "caja" ? "la caja" : "el tope") : "—", p.anterior ? (p.anterior.reduccion ? e(p.anterior.reduccion) : "no") : "sin dato"]; }));
+      tabla(["Cuenta", "Tope del ciclo", "Última medición", "Había", "Gastado desde la foto", "Queda del tope", "Domiciliaciones que faltan hasta el 4", "Libre (tras ellas)", "Para gastar este ciclo", "Al día", "Manda", "Tope bajado (cuenta en rojo al acabar el ciclo anterior)"],
+        OPERATIVOS.map((k) => { const e = (n) => eur2(n); const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.tope), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.quedaTope) : "—", m ? e(m.pendientesCiclo) : "—", m ? e(m.libreCiclo) : "—", m ? e(m.puedeGastar) : "—", m && m.porDia != null ? e(m.porDia) : "—", m ? (m.manda === "caja" ? "la caja" : "el tope") : "—", p.anterior && p.anterior.reduccion ? e(p.anterior.reduccion) : "no"]; }));
       if (G.total.puedeGastar != null) L.push(`- Entre las tres (lo de la tarjeta de Hoy): ${eur2(G.total.puedeGastar)} para gastar hasta el ${G.ultimo}${G.total.porDia != null ? `, ${eur2(G.total.porDia)} al día` : ""}; ya descontados ${eur2(G.total.pendientes)} de recibos.`);
       OPERATIVOS.forEach((k) => { const p = G.presupuesto[k]; L.push(`- De dónde sale lo de ${nomK[k]}: ${p.lineas.map((l) => `${l.t} ${eur2(l.v)}`).join("; ") || "nada"}. Empezó el ciclo con ${eur2(p.inicio)}.`); });
       L.push("");

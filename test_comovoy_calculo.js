@@ -16,26 +16,23 @@ ok(Math.floor(co.porDia) === 39, 'Común: 39 € al día');
 // Edu: manda el tope
 ok(cerca(G.presupuesto.personalA.tope, 330) && cerca(ed.gastado, 212) && cerca(ed.pendientesCiclo, 60), 'Edu: tope 330, gastado 212, domiciliaciones 60');
 ok(cerca(ed.quedaTope, 118) && cerca(ed.libreCiclo, 320) && ed.manda === 'tope' && cerca(ed.puedeGastar, 118), 'Edu: 118 del tope frente a 320 de caja → 118 (manda el tope)');
-// María: el tope baja 80
+// María: acabó el ciclo anterior en 338 (positivo): el tope NO baja
 const pm = G.presupuesto.personalB;
-ok(pm.anterior && cerca(pm.anterior.falto, 80) && pm.anterior.cubierto === 0 && cerca(pm.anterior.reduccion, 80), 'María: el ciclo anterior acabó a cero (faltó 80, los ahorros no pusieron nada)');
-ok(cerca(pm.topeBase, 330) && cerca(pm.tope, 250), 'María: tope 250 (330 − 80)');
-ok(cerca(ma.gastado, 148) && cerca(ma.pendientesCiclo, 60) && cerca(ma.quedaTope, 102) && cerca(ma.libreCiclo, 130) && ma.manda === 'tope' && cerca(ma.puedeGastar, 102), 'María: gastado 148, 102 del tope frente a 130 de caja → 102');
+ok(pm.anterior && pm.anterior.saldo === 338 && pm.anterior.rojo === 0 && pm.anterior.reduccion === 0 && cerca(pm.tope, 330), 'María: la foto del 5 dic es 338 (en positivo): tope 330, no baja');
+ok(cerca(ma.gastado, 148) && cerca(ma.pendientesCiclo, 60) && cerca(ma.quedaTope, 182) && cerca(ma.libreCiclo, 130) && ma.manda === 'caja' && cerca(ma.puedeGastar, 130), 'María: quedan 182 del tope frente a 130 de caja → 130 (manda la caja)');
 ok(!G.presupuesto.comun.anterior.reduccion && !G.presupuesto.personalA.anterior.reduccion, 'Común y Edu: el tope no baja');
 // el número de Hoy: las tres juntas
-ok(cerca(G.total.puedeGastar, 629 + 118 + 102) && cerca(G.total.pendientes, 780 + 60 + 60), 'Hoy: 849 entre las tres, ya descontados 900 de recibos');
-ok(cerca(G.total.porDia, 849 / 16), 'Hoy: el al día sale de la suma (849 entre 16 días)');
-// los ahorros sostuvieron a María: el tope NO baja
-const cubierto = C.cicloGasto(norm({ mariaNov: 338, transferencias: [{ id: 't1', fecha: '2026-11-28', origen: 'fondoEmergencia', destino: 'personalB', importe: 80, concepto: 'Para llegar a fin de ciclo' }] }), '2026-12-19');
-ok(cubierto.presupuesto.personalB.anterior.cubierto === 80 && cubierto.presupuesto.personalB.anterior.reduccion === 0 && cerca(cubierto.presupuesto.personalB.tope, 330), 'Si los ahorros cubrieron los 80, el tope se queda en 330');
+ok(cerca(G.total.puedeGastar, 629 + 118 + 130) && cerca(G.total.puedeGastar, 877) && cerca(G.total.pendientes, 900), 'Hoy: 877 entre las tres, ya descontados 900 de recibos');
+ok(cerca(G.total.porDia, 877 / 16), 'Hoy: el al día sale de la suma (877 entre 16 días)');
+// cuenta en números rojos al acabar el ciclo anterior: baja exactamente lo que quedó a deber
+const rojo = C.cicloGasto(norm({ mariaFoto: -40 }), '2026-12-19').presupuesto.personalB;
+ok(rojo.anterior.rojo === 40 && cerca(rojo.anterior.reduccion, 40) && cerca(rojo.topeBase, 330) && cerca(rojo.tope, 290), 'María con la foto del 5 dic en −40: tope 290 (330 − 40)');
+// sin foto de este ciclo no se inventa nada
+ok(C.cicloGasto(norm(), '2026-12-19').sinAnterior === undefined, 'ya no hay «sinAnterior»');
 // el tope nunca deja la cuenta en rojo: con un recibo grande, manda la caja
 const g2 = norm(); g2.domiciliaciones.push({ id: 'a3', concepto: 'Seguro anual', importe: 300, dia: 25, cadaMeses: 1, primerMes: 1, importeTipo: 'fijo', cuenta: 'personalA', guardadoEn: '2026-10-01T09:00:00.000Z' });
 const e2 = C.cicloGasto(g2, '2026-12-19').cuentas.personalA.med;
 ok(e2.manda === 'caja' && cerca(e2.libreCiclo, 20) && cerca(e2.puedeGastar, 20) && e2.quedaTope > 100, 'Edu con un recibo de 300 más: 380 − 360 = 20, aunque del tope queden 118');
-// una sola foto: no hay ciclo anterior
-const d1 = norm(); d1.estados.shift();
-const G1 = C.cicloGasto(d1, '2026-12-19');
-ok(G1.sinAnterior === 'primera' && G1.presupuesto.personalB.anterior === null && cerca(G1.presupuesto.personalB.tope, 330), 'Con una sola foto no hay ciclo anterior ni se inventa: tope 330');
 ok(C.cicloGasto(norm(), '2026-12-02').cambio === true, 'del 1 al 4 no se mide');
 console.log(fallos ? `${fallos} fallos` : 'Todo bien');
 process.exit(fallos ? 1 : 0);
