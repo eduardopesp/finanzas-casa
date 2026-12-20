@@ -31,7 +31,7 @@ Publicar en el artifact: `list_files` del slug para la versión y `publish_files
 | `data/real.json` | Copia de los datos reales que se incrusta en el artifact (no va en el zip ni en GitHub). |
 | `data/ejemplo.json`, `data/ejemplos.json` | Ejemplos (los generan `gen_ejemplo.js` y `gen_ejemplos.js`). |
 | `docs/*.md` | Guía de la app para el asistente. **Si cambia la app, hay que actualizarla.** |
-| `netlify/` | `sw.js` (`CACHE`, ahora `sff-sencillo-16`; eventos `push`), manifest e iconos. |
+| `netlify/` | `sw.js` (`CACHE`, ahora `sff-sencillo-18`; eventos `push`), manifest e iconos. |
 | `funciones/`, `lib-avisos/` | Servidor de avisos y del guardado automático cifrado en Netlify. |
 | `videos/` | Vídeos explicativos. **Antes de hacer uno, leer `videos/CATALOGO.md` y `videos/LEEME.md`.** |
 | `vendor/` | `qrcode.min.js` (MIT) y `jsqr.min.js` (Apache 2.0). Ver `vendor/LICENCIAS.md`. |
@@ -281,7 +281,7 @@ Validado por Edu en el artifact antes de pasar al código (regla 7).
 **Zip v24** = todo lo de arriba (artifact sencillo publicado con lo mismo). Publicado en producción el 7 dic 2026; «Hoy toca» se queda. Pendiente: `test_ordenes_comun.js` sigue desfasada; `test_ninos_trf.js` necesita la versión anterior en `/home/claude/viejo/src/`.
 
 ## Estado anterior (29 nov, mañana)
-**Zip v23**: quitada la versión original (pedido por Edu). Carpetas renombradas: `docs-nuevo/` → `docs/`, `netlify-nuevo/` → `netlify/`, `dist-nuevo/` → `dist/`; `netlify.toml` publica `netlify/` con `node build.js netlify`. En `app.js` ya no existe `NUEVO` (`INICIO = "hoy"`). Caché `sff-sencillo-16`. **Ojo al hacer `git push`:** al descomprimir encima, hay que borrar antes del repositorio las carpetas antiguas `docs-nuevo/` y `netlify-nuevo/` (o descomprimir en una carpeta limpia conservando `.git`).
+**Zip v23**: quitada la versión original (pedido por Edu). Carpetas renombradas: `docs-nuevo/` → `docs/`, `netlify-nuevo/` → `netlify/`, `dist-nuevo/` → `dist/`; `netlify.toml` publica `netlify/` con `node build.js netlify`. En `app.js` ya no existe `NUEVO` (`INICIO = "hoy"`). Caché `sff-sencillo-18`. **Ojo al hacer `git push`:** al descomprimir encima, hay que borrar antes del repositorio las carpetas antiguas `docs-nuevo/` y `netlify-nuevo/` (o descomprimir en una carpeta limpia conservando `.git`).
 
 ## Estado anterior (29 nov, madrugada)
 **Zip v22** = lo último (pedido por Edu para publicar): «¿Cómo voy?» y «Para gastar este ciclo», recibos de casa desde la lista (fuera del Anexo, con «De casa / Solo de esta persona»), límite personal + recibos de casa. Caché `sff-sencillo-11`. Artifact sencillo publicado (versión `1795913226-9b24`). Edu hace `git push`. La original no se ha publicado en su artifact ni en su zip de Netlify (tiene el mismo código).
