@@ -40,5 +40,10 @@ g4.controles = [{ id: 'c9', fecha: '2026-12-09', cuentas: { personalA: 582 }, no
 const e9 = C.cicloGasto(g4, '2026-12-19').cuentas.personalA.med;
 ok(cerca(e9.gastado, 10) && cerca(e9.cobrados, 0) && cerca(e9.pendientesCiclo, 110) && e9.recibosAtrasados.length === 1, 'Si el recibo de 50 del día 7 aún no ha salido (la cuenta solo bajó 10), no cuenta como cobrado: gastado 10, el recibo sigue pendiente');
 ok(C.cicloGasto(norm(), '2026-12-02').cambio === true, 'del 1 al 4 no se mide');
+ok(C.motivoCiclo(co) === 'caja' && C.motivoCiclo(ed) === 'tope' && C.motivoCiclo(ma) === 'caja', 'Motivo: en la Común y en María manda la caja; en Edu, el tope');
+ok(C.motivoCiclo(null) === 'sinMedicion', 'Motivo: una cuenta sin apuntar no tiene motivo');
+ok(C.motivoCiclo({ libreCiclo: -12, manda: 'caja', quedaTope: 100, puedeGastar: 0 }) === 'noLlega', 'Motivo: si no caben las domiciliaciones, «no llega»');
+ok(C.motivoCiclo({ libreCiclo: 80, manda: 'tope', quedaTope: 0, puedeGastar: 0 }) === 'topeAgotado', 'Motivo: tope gastado del todo');
+ok(C.motivoCiclo({ libreCiclo: 0, manda: 'tope', quedaTope: 40, puedeGastar: 0 }) === 'tope', 'Motivo: con la caja a cero pero tope de sobra, manda el tope');
 console.log(fallos ? `${fallos} fallos` : 'Todo bien');
 process.exit(fallos ? 1 : 0);
