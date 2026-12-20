@@ -1,0 +1,53 @@
+# Publicación en Cloudflare Workers (la de Netlify sigue siendo la de netlify.toml).
+#  · push a main      → se publica de verdad (wrangler deploy)
+#  · pull request     → se sube una versión de prueba con dirección propia (pr-<número>), SIN publicarla
+# Los avisos y el guardado automático están apagados en las vistas previas (ver worker/index.mjs).
+name: Cloudflare
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CLOUDFLARE_ACCOUNT_ID: a59f3c86f9731c5139065f6e0675bbf5
+
+jobs:
+  publicar:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    concurrency: cloudflare-produccion
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node build.js netlify
+      - run: npx wrangler@4 deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  vista-previa:
+    # los PR desde forks no tienen acceso a los secretos
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    concurrency:
+      group: cloudflare-pr-${{ github.event.number }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node build.js netlify
+      - run: node test_datos_servidor.mjs && node test_avisos_servidor.mjs && node --no-warnings test_almacen_cloudflare.mjs
+      - run: npx wrangler@4 versions upload --preview-alias pr-${{ github.event.number }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

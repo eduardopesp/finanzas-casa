@@ -1,0 +1,29 @@
+{
+  // Publicación de la app en Cloudflare Workers (la de Netlify sigue en netlify.toml).
+  // Guía: PUBLICAR-CLOUDFLARE.md
+  "name": "finanzas-casa",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-19",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Dirección workers.dev y vistas previas por PR (sus direcciones NO tocan los datos: ver HOST_PRODUCCION en worker/index.mjs)
+  "workers_dev": true,
+  "preview_urls": true,
+
+  // La página, el service worker, el manifest y los iconos: la misma carpeta que publica Netlify.
+  // Hay que generarla antes con «node build.js netlify». Solo /api/* pasa por el Worker.
+  "assets": {
+    "directory": "./netlify",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+
+  // Avisos programados: cada hora en punto (como el «@hourly» de Netlify)
+  "triggers": { "crons": ["0 * * * *"] },
+
+  // Almacén de la familia (avisos y guardado automático): una sola instancia con SQLite
+  "durable_objects": {
+    "bindings": [{ "name": "ALMACEN", "class_name": "AlmacenFamilia" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlmacenFamilia"] }]
+}
