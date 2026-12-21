@@ -2814,6 +2814,18 @@
     const alDia = cgAlDia(T.porDia, T.puedeGastar, G.diasRestanHoy, G);
     return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-n num">${eur2(T.puedeGastar)}</span><span class="cg-hoy-s">${esc(alDia)}</span>${T.pendientes > 0 ? `<span class="cg-hoy-s cg-hoy-r">Ya descontados ${eur2(T.pendientes)} de recibos</span>` : ""}<span class="cg-hoy-mas">Toca para ver cada cuenta ›</span></button></section>`;
   }
+  /** Tarjeta de Hoy: cómo vais frente al plan. Toda ella abre la gráfica «Real frente al plan» (Ahorros › Evolución) */
+  function cardFrentePlan() {
+    const A = S.A;
+    const pv = A.plan || {};
+    const pu = pv.ultimo;
+    if (!pu) return `<section class="card cg-card" id="sec-frente-plan"><button type="button" class="cg-hoy" data-act="ir-plan"><span class="cg-hoy-t">Frente al plan</span><span class="cg-hoy-s">Con la segunda medición verás si vais por encima o por debajo de lo previsto.</span></button></section>`;
+    const enPlan = Math.abs(pu.dif) < 50;
+    const cls = enPlan ? "" : pu.dif < 0 ? "delta-neg" : "delta-pos";
+    const donde = enPlan ? "En plan" : pu.dif < 0 ? "Por debajo de lo previsto" : "Por encima de lo previsto";
+    const desde = pv.puntos && pv.puntos[0] ? `desde el ${C.fechaCorta(pv.puntos[0].fecha)}` : "desde la primera medición";
+    return `<section class="card cg-card" id="sec-frente-plan"><button type="button" class="cg-hoy" data-act="ir-plan"><span class="cg-hoy-t">Frente al plan</span><span class="cg-hoy-n num ${cls}">${enPlan ? eur(0) : eur(pu.dif, { signo: true })}</span><span class="cg-hoy-s ${cls}">${esc(donde)}</span><span class="cg-hoy-s cg-hoy-r">Sin contar la bolsa · ${esc(desde)}</span><span class="cg-hoy-mas">Toca para ver la gráfica ›</span></button></section>`;
+  }
   const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar del Anexo; en la de cada uno, su dinero personal del Anexo. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí; un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente. Las domiciliaciones que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esas domiciliaciones: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
   /* ----- hoja para apuntar ----- */
   function abrirComoVoy(id, fecha) {
@@ -4929,7 +4941,7 @@
     const recMedia = S.datos.domiciliaciones.length ? C.r2(Array.from({ length: 12 }, (_, i) => totRec(C.addMonths(ymH, i))).reduce((a, x) => a + x, 0) / 12) : 0;
     const recSigAlto = recSig > recMedia + 0.5;
     const recibosCard = S.datos.domiciliaciones.length ? `<button type="button" class="card nv-recibos" data-act="hoy-recibos" data-mes="${ymH}"><div class="nv-fila"><span class="kicker" style="margin:0">Recibos domiciliados · ${esc(C.mesLargo(ymH).split(" de ")[0])}</span>${ico("chev")}</div><div class="nv-fila"><b class="num h2" style="margin:0">${recAprox ? "≈ " : ""}${eur(recTot)}</b><span class="sub" style="margin:0">${recPend > 0 ? `quedan ${recAprox ? "≈ " : ""}${eur(recPend)}` : "ya cobrados todos"}</span></div><div class="nv-rec-sig">En ${esc(C.mesLargo(ymSig).split(" de ")[0])}: <b class="num ${recSigAlto ? "delta-neg" : ""}">${eur(recSig)}</b> · la media es ${eur(recMedia)} al mes</div></button>` : "";
-    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${syLlegadosHoyHTML()}${tocaHTML}${cardCiclo(true)}${cifras}${recibosCard}${etapa}${av}${cardGastoCuentas()}${extra}</div>`;
+    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${syLlegadosHoyHTML()}${tocaHTML}${cardCiclo(true)}${cardFrentePlan()}${cifras}${recibosCard}${etapa}${av}${cardGastoCuentas()}${extra}</div>`;
   }
 
   /* ---------- Guía de cada pantalla (botón «?» de arriba) ---------- */
