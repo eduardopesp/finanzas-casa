@@ -135,7 +135,7 @@ Control del gasto a mitad de mes, aparte de la foto de saldos. El **ciclo** va d
 
 ## Plan frente a real
 
-Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **sin contar la bolsa** (Inversión cuenta por lo aportado, no por lo que vale). Se ve en Ahorros › Evolución → «Ahorro en detalle» («Real frente al plan») y, en la vista completa, en el resumen completo de Hoy. La diferencia se explica en una cascada: gastos extraordinarios, ingresos extra que cuentan como mejora, pagas que se quedaron en Santander, lo que sobró del día a día, ahorro extra, sacado de los ahorros y otras diferencias. Necesita al menos dos mediciones en meses distintos.
+Compara lo que deberíais tener según el plan con lo que tenéis de verdad, **sin contar la bolsa** (Inversión cuenta por lo aportado, no por lo que vale). Se ve en Ahorros › Evolución → «Ahorro en detalle» («Real frente al plan»), en la tarjeta «Frente al plan» de Hoy (con la diferencia y un toque para abrir esa gráfica) y, en la vista completa, en el resumen completo de Hoy. La diferencia se explica en una cascada: gastos extraordinarios, ingresos extra que cuentan como mejora, pagas que se quedaron en Santander, lo que sobró del día a día, ahorro extra, sacado de los ahorros y otras diferencias. Necesita al menos dos mediciones en meses distintos.
 
 ## La bolsa y la horquilla
 
