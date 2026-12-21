@@ -2760,7 +2760,7 @@
     }
   }
   /** La línea pequeña bajo el gastado: las domiciliaciones que ya han salido en el ciclo */
-  const cgAparte = (m) => (m.cobrados > 0 ? `y ${eur2(m.cobrados)} en domiciliaciones ya cobradas` : "sin domiciliaciones cobradas todavía");
+  const cgAparte = (m) => eur2(m.cobrados);
   /** Una cuenta en la hoja explicativa: los cuatro números y el motivo */
   function cgBloqueDetalle(k, m, p, G) {
     const cab = (et, cls) => `<div class="cgx-h"><span class="dot-c" style="--c:var(--f-comun)"></span><span class="cgx-nom">${esc(cgNombre(k))}<small>${esc(C.nombreOperativa(k, S.A.params))}</small></span>${et ? `<span class="tag ${cls}" style="margin-left:auto">${esc(et)}</span>` : ""}</div>`;
@@ -2775,8 +2775,9 @@
     return `<div class="cgx-cta" data-cgx="${k}">${cab(et, cls)}
       <div class="cg-lin">
         ${fila("En la cuenta", m.saldo, `lo apuntaste el ${C.fechaCorta(m.fecha)}`)}
-        ${fila("Gastado hasta ahora", m.gastado, "solo el día a día, sin recibos")}
-        <p class="cgx-aparte">${esc(cgAparte(m))}</p>
+        <div class="nv-fila cgx-gasto"><span>Gastado hasta ahora</span><span class="num">${eur2(m.gastado)}</span></div>
+        <p class="cgx-monto num">${esc(cgAparte(m))}</p>
+        <p class="cgx-sub">aparte, domiciliaciones ya pagadas</p>
         ${fila("Domiciliaciones que faltan", -m.pendientesCiclo, dias)}
         ${fila("Queda en la cuenta", m.libreCiclo, "después de esos recibos")}
         ${fila("Queda del tope", Math.max(0, m.quedaTope), `de ${eur2(p.tope)} del ciclo`)}
@@ -2792,7 +2793,7 @@
     const cobTotal = C.r2(C.OPERATIVOS.reduce((a, k) => a + ((G.cuentas[k].med && G.cuentas[k].med.cobrados) || 0), 0));
     return `<div class="cgx"><div class="cg-hero"><span class="cg-hero-n num">${eur2(T.puedeGastar)}</span><small>${esc(alDia)}</small></div>
       <p class="cgx-tot">Entre las tres cuentas${T.pendientes > 0 ? `, ya descontados ${eur2(T.pendientes)} de domiciliaciones que faltan` : ""}.</p>
-      <p class="cgx-aparte">Gastado hasta ahora ${eur2(T.gastado)}${cobTotal > 0 ? `, y ${eur2(cobTotal)} en domiciliaciones ya cobradas` : ", sin domiciliaciones cobradas todavía"}.</p>
+      <p class="cgx-aparte">Gastado hasta ahora ${eur2(T.gastado)}${cobTotal > 0 ? `; aparte, ${eur2(cobTotal)} en domiciliaciones ya cobradas` : ", sin domiciliaciones cobradas todavía"}.</p>
       ${cuentas}
       <p class="note cg-ley" style="margin-top:12px">Gastado = solo lo del día a día; los recibos van en su línea. El tope nunca deja la cuenta en rojo.</p></div>`;
   }
