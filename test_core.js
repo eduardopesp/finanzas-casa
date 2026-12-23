@@ -51,4 +51,4 @@ d2.domiciliaciones = C.normalizar(JSON.stringify(Object.assign(C.serializar(d2),
 console.log('recibos ene/feb/dic', C.recibosMes(d2, '2027-01').map(x => x.concepto + ' ' + x.prudente), C.recibosMes(d2, '2027-02').map(x => x.concepto), C.recibosMes(d2, '2026-12').map(x => x.concepto));
 console.log('equivalente', C.equivalenteMensual(d2), 'pendientes 5 ene', JSON.stringify(require('./src/core.js').pendientesTrasDia ? 'n/a' : ''));
 const A4 = C.analizar(d2, '2026-11-22');
-console.log('avisos dom', A4.avisos.filter(a => a.clave === 'recibos' || /Domiciliaciones/.test(a.titulo)).map(a => a.titulo + ' | ' + a.texto + ' ' + JSON.stringify(a.lineas || [])));
+console.log('avisos dom', A4.avisos.filter(a => a.clave === 'recibos' || /[Rr]ecibo/.test(a.titulo)).map(a => a.titulo + ' | ' + a.texto + ' ' + JSON.stringify(a.lineas || [])));

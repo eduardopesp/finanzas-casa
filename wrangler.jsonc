@@ -25,5 +25,13 @@
   "durable_objects": {
     "bindings": [{ "name": "ALMACEN", "class_name": "AlmacenFamilia" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlmacenFamilia"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AlmacenFamilia"] }],
+
+  // Vistas previas de los PR («wrangler preview»): cada una tiene su propio almacén vacío, aparte del real.
+  // El resto (página, compatibilidad y migraciones) lo toman de arriba.
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "ALMACEN", "class_name": "AlmacenFamilia" }]
+    }
+  }
 }
