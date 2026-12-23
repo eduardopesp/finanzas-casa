@@ -1,8 +1,8 @@
 # 4. Cómo se hace cada cosa
 
-Las rutas se indican así: «Ajustes → Nuestras reglas». Ajustes se abre con la rueda de arriba (en ordenador, en el menú de la izquierda). Varias rutas llevan a las pantallas de detalle de siempre, que conservan palabras como «Anexo I» o «fondos».
+Las rutas se indican así: «Ajustes → Nuestras reglas». Ajustes es el último botón de abajo (en ordenador, en el menú de la izquierda).
 
-## Sueldos y Anexo I
+## Sueldos y Reglas
 
 ### Cambiar un sueldo (aumento, cambio de trabajo, reducción de jornada)
 1. Lo más fácil: **Ajustes → «Ha cambiado algo (sueldo, gasto de casa…)»** → elegir qué ha cambiado (por ejemplo, «El sueldo de María»). Se abre la nueva versión de las reglas con el motivo ya escrito y el campo señalado. (También: Ajustes → Nuestras reglas → **Nueva versión**, o en una versión de la lista, **Usar como base**.)
@@ -10,64 +10,64 @@ Las rutas se indican así: «Ajustes → Nuestras reglas». Ajustes se abre con 
 3. **Motivo**: ya viene escrito si se usó el camino guiado; se puede cambiar.
 4. Cambia **Nómina de A** o **Nómina de B** (neta al mes, sin pagas extra si no van prorrateadas).
 5. Abajo se ve en directo el nuevo dinero personal, el objetivo de emergencia y la capacidad de ahorro.
-6. **Guardar versión**. La app recalcula el plan, la proyección y las órdenes.
-7. Mirad **Mi mes → Transferencias automáticas**: probablemente haya que cambiar las órdenes permanentes en Santander antes del día 2/3. Cuando lo hagáis, «Ya las he cambiado».
+6. **Guardar versión**. La app recalcula el plan, la previsión y las transferencias.
+7. Mirad **Mi mes → Transferencias automáticas**: probablemente haya que cambiar las transferencias automáticas en Santander antes del día 2/3. Cuando lo hagáis, «Ya las he cambiado».
 
-Ejemplo: B pasa de 1.500 € a 1.650 € desde marzo de 2027 → nueva versión vigente desde el 3 de marzo de 2027 con Nómina de B 1.650 €. La capacidad de ahorro sube 150 € (si el dinero personal no cambia) y las órdenes de B suben.
+Ejemplo: B pasa de 1.500 € a 1.650 € desde marzo de 2027 → nueva versión vigente desde el 3 de marzo de 2027 con Nómina de B 1.650 €. La capacidad de ahorro sube 150 € (si el dinero personal no cambia) y las transferencias de B suben.
 
 ### La nómina ha llegado distinta solo un mes (IRPF, horas, un descuento)
-No se cambia el Anexo. Al hacer la foto de saldos (Mi mes → «Anotar los saldos de hoy», o el cierre del día 5), en **Nóminas recibidas** se apunta lo que llegó de verdad. La diferencia no cuenta como ahorro ni como gasto y las órdenes no cambian. Si pasa 3 meses seguidos, la app avisa: «La nómina de X lleva 3 meses unos Y € por debajo/encima del Anexo» y conviene crear una versión nueva.
+No hay que cambiar vuestras reglas. Al hacer la foto de saldos (Mi mes → «Anotar los saldos de hoy», o el cierre del día 5), en **Nóminas recibidas** se apunta lo que llegó de verdad. La diferencia no cuenta como ahorro ni como gasto y las transferencias no cambian. Si pasa 3 meses seguidos, la app avisa: «La nómina de X lleva 3 meses unos Y € por debajo/encima de vuestras reglas» y conviene crear una versión nueva.
 
-### Corregir una versión del Anexo (un error al teclear)
+### Corregir una versión de vuestras reglas (un error al teclear)
 Ajustes → Nuestras reglas → lista de versiones → tocar la versión → **Editar** → cambiar → **Guardar cambios**. Se corrige en su sitio. Si las reglas han cambiado a partir de una fecha, mejor crear una versión nueva.
 
 ### Subir el gasto familiar, el dinero personal o los objetivos
-Igual que un sueldo: Nueva versión del Anexo con la fecha desde la que vale y el motivo.
+Igual que un sueldo: Nueva versión de vuestras reglas con la fecha desde la que vale y el motivo.
 
-### Cambiar los porcentajes de reparto de cada fase
-Ajustes → Nuestras reglas → Nueva versión → sección de reparto de la fase (Fase 1, 2 o 3) → escribir en % o en euros. El último campo se queda con el resto para sumar 100 %.
+### Cambiar los porcentajes de reparto de cada etapa
+Ajustes → Nuestras reglas → Nueva versión → sección de reparto de la etapa (Etapa 1, 2 o 3) → escribir en % o en euros. El último campo se queda con el resto para sumar 100 %.
 
 ### Pagas extra
-Ajustes → «Ha cambiado algo» → «Las pagas extra» (o Nuestras reglas → Nueva versión) → **Pagas extra** → para cada miembro, «Añadir paga» (o el atajo «Junio y diciembre») con mes e importe. El mes es el del día 5 en que ya tenéis la paga en la cuenta: si llega con la nómina del 1 de diciembre, diciembre; si llega el 20 de diciembre, enero. Además: «Cada uno se queda para sí (%)» y adónde va el resto («Destino de la fase» = como un excedente: Fase 1 → Emergencia, Fase 2 → Objetivos, Fase 3 → Inversión; o «% de la fase»). Ese mes la app espera nómina + paga y, el día 3, recuerda la transferencia puntual de la paga (no hay que tocar las órdenes periódicas). Al registrar se puede indicar cómo la repartisteis de verdad («¿Lo repartisteis de otra forma?»).
+Ajustes → «Ha cambiado algo» → «Las pagas extra» (o Nuestras reglas → Nueva versión) → **Pagas extra** → para cada miembro, «Añadir paga» (o el atajo «Junio y diciembre») con mes e importe. El mes es el del día 5 en que ya tenéis la paga en la cuenta: si llega con la nómina del 1 de diciembre, diciembre; si llega el 20 de diciembre, enero. Además: «Cada uno se queda para sí (%)» y adónde va el resto («Destino de la etapa» = como lo que sobra: Etapa 1 → Emergencia, Etapa 2 → Objetivos, Etapa 3 → Inversión; o «% de la etapa»). Ese mes la app espera nómina + paga y, el día 3, recuerda la transferencia puntual de la paga (no hay que tocar las transferencias periódicas). En la foto de saldos se puede indicar cómo la repartisteis de verdad («¿Lo repartisteis de otra forma?»).
 
 ## Cada mes
 
-### Hacer la foto de saldos (registrar los saldos)
-Mi mes → «Anotar los saldos de hoy», o Apuntar (+) → «Anotar los saldos de hoy», o Hoy → botón «Anotar los saldos de hoy», o el cierre del día 5 (paso 1). En ordenador, también «Foto de saldos» en el menú. Escribir el saldo de cada fondo y cuenta (o «Rellenar vacíos con lo esperado» y corregir los que no cuadren) → **Guardar medición**. Para miles no hace falta punto ni coma: 3420 vale.
+### Hacer la foto de saldos (anotar los saldos)
+Mi mes → «Anotar los saldos de hoy», o Apuntar (+) → «Anotar los saldos de hoy», o Hoy → botón «Anotar los saldos de hoy», o el cierre del día 5 (paso 1). En ordenador, también «Foto de saldos» en el menú. Escribir el saldo de cada hucha y cuenta (o «Rellenar vacíos con lo esperado» y corregir los que no cuadren) → **Guardar foto**. Para miles no hace falta punto ni coma: 3420 vale.
 
-### Corregir o borrar una medición
-Foto de saldos → Últimas mediciones (o Ajustes → Copias y dispositivos → Historial de mediciones) → tocar la medición → **Editar** (corregir fecha, nota, saldos, nóminas, niños) → «Guardar cambios». O **Borrar**. Se puede deshacer.
+### Corregir o borrar una foto de saldos
+Foto de saldos → Últimas fotos de saldos (o Ajustes → Copias y dispositivos → Historial de fotos de saldos) → tocar la foto de saldos → **Editar** (corregir fecha, nota, saldos, nóminas, niños) → «Guardar cambios». O **Borrar**. Se puede deshacer.
 
 ### Saber si gastamos de más a mitad de mes («¿Cómo voy?»)
-Cualquier día del 5 al último del mes (después de la foto de saldos de ese mes): + Apuntar → «¿Cómo voy de gasto?», la tarjeta «Para gastar este ciclo» de Hoy, o **Mi mes → tocar el día → «Añadir algo este día» → «¿Cómo voy?»** (sirve para cualquier día, también uno pasado o uno que aún no ha llegado; del 1 al 4 no se puede). En el calendario quedan tres puntos (Común, A, B): verde, margen o en plan; rojo, hay que frenar; gris, sin anotar. Apuntad lo que hay en una o varias cuentas de Santander: cada una muestra al instante cuánto se puede gastar hasta el día 4 (el menor entre lo que queda del tope y lo que hay tras las domiciliaciones que faltan) y su detalle. Guardad. Si un recibo de los últimos días aún no aparece en el banco, desmarcadlo; del 25 en adelante, marcad si ya ha entrado la nómina. No es la foto de saldos: no cambia el cierre. La tarjeta de Hoy abre una hoja que lo explica cuenta por cuenta (lo que hay, lo que queda tras las domiciliaciones, lo que se puede gastar y por qué). Para corregirla o borrarla: en esa hoja, «Corregir lo de hoy»; o el día en Mi mes; y usad «Borrar» o cambiad el importe.
+Cualquier día del 5 al último del mes (después de la foto de saldos de ese mes): + Apuntar → «¿Cómo voy de gasto?», la tarjeta «Para gastar este ciclo» de Hoy, o **Mi mes → tocar el día → «Añadir algo este día» → «¿Cómo voy?»** (sirve para cualquier día, también uno pasado o uno que aún no ha llegado; del 1 al 4 no se puede). En el calendario quedan tres puntos (Común, A, B): verde, margen o en plan; rojo, hay que frenar; gris, sin anotar. Apuntad lo que hay en una o varias cuentas de Santander: cada una muestra al instante cuánto se puede gastar hasta el día 4 (el menor entre lo que queda del tope y lo que hay tras los recibos que faltan) y su detalle. Guardad. Si un recibo de los últimos días aún no aparece en el banco, desmarcadlo; del 25 en adelante, marcad si ya ha entrado la nómina. No es la foto de saldos: no cambia el cierre. La tarjeta de Hoy abre una hoja que lo explica cuenta por cuenta (lo que hay, lo que queda tras los recibos, lo que se puede gastar y por qué). Para corregirla o borrarla: en esa hoja, «Corregir lo de hoy»; o el día en Mi mes; y usad «Borrar» o cambiad el importe.
 
 ### Hacer el cierre de mes
 Mi mes → tocar el **día 5** del calendario (o «Hoy toca», o el botón de Hoy cuando toca) → seguir los pasos. Ver «Qué hacer cada mes».
 
 ### Apuntar algo desde el calendario (Mi mes)
-Mi mes → tocar el día → abajo, **«Añadir algo este día»** → elegir: «¿Cómo voy?», un recibo domiciliado, un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite o una transferencia entre vuestras cuentas. El formulario se abre con ese día puesto. En un mes que aún no ha llegado, el gasto o el ingreso se guarda como previsto (sale debajo del nombre del mes). Para cambiar o borrar algo: tocar el día y tocarlo en la lista.
+Mi mes → tocar el día → abajo, **«Añadir algo este día»** → elegir: «¿Cómo voy?», un recibo, un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite o una transferencia entre vuestras cuentas. El formulario se abre con ese día puesto. En un mes que aún no ha llegado, el gasto o el ingreso se guarda como previsto (sale debajo del nombre del mes). Para cambiar o borrar algo: tocar el día y tocarlo en la lista.
 
 ### Ver la guía de una pantalla
 Tocar el **?** de arriba: un recuadro enseña cada parte de la pantalla con su explicación; «Siguiente» para avanzar, «Salir» para cerrar.
 
-### Apuntar las órdenes permanentes que tenéis en Santander
-Ajustes → **Transferencias automáticas** (Órdenes permanentes) → escribir en cada fila el importe que tiene puesto cada orden (o «Copiar las que tocan» si ya las tenéis como dice la app) → **Guardar órdenes**. Desde entonces la app avisa cuando haya que cambiarlas.
+### Apuntar las transferencias automáticas que tenéis en Santander
+Ajustes → **Transferencias automáticas** (Transferencias automáticas) → escribir en cada fila el importe que tiene puesto cada transferencia (o «Copiar las que tocan» si ya las tenéis como dice la app) → **Guardar transferencias**. Desde entonces la app avisa cuando haya que cambiarlas.
 
 ### Pasar todo por la Cuenta común (modo «Todo por la Común»)
-Ajustes → Transferencias automáticas → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su fondo personal). Día 3: la Común manda una transferencia a Revolut y dos a Trade Republic (Objetivos e Inversión, que son cuentas distintas). Día 4: reparto dentro de Revolut. A cada fondo llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las órdenes guardadas.
+Ajustes → Transferencias automáticas → **Camino del dinero** → «Todo por la Común». Día 2: cada uno pasa a la Común su parte del gasto y del ahorro (también su colchón). Día 3: la Común manda una transferencia a Revolut y dos a Trade Republic (Objetivos e Inversión, que son cuentas distintas). Día 4: reparto dentro de Revolut. a cada hucha llega lo mismo; solo cambia el camino. Las pagas extra siguen saliendo de quien las cobra. Al cambiar de modo, revisad las transferencias guardadas.
 
-### Mover un excedente
-Cuando una cuenta de Santander pasa de su límite al registrar, la app dice «Os sobraron X € del día a día: muévelos…». Se hace la transferencia al fondo que indica y en el cierre (paso Mover dinero) se marca «Hecho».
+### Mover lo que sobra
+Cuando una cuenta de Santander pasa de su límite en la foto de saldos, la app dice «Os sobraron X € del día a día: muévelos…». Se hace la transferencia a la hucha que indica y en el cierre (paso Mover dinero) se marca «Hecho».
 
-## Gastos extraordinarios
+## Gastos extra
 
 ### Apuntar un gasto que ya ha pasado
-**Apuntar (+) → «He pagado algo que no es del día a día»** (o Ahorros › Movimientos → Gastos → Añadir gasto extraordinario) → «Ocurrido» → fecha, importe, descripción, **tipo de gasto** (Individual / Familiar pequeño / Familiar imprevisto serio / Familiar previsto) y, si es individual, quién lo gasta. La app propone de qué cuentas sale («De dónde sale el dinero»); se puede cambiar cada importe o añadir otra cuenta → **Guardar**.
+**Apuntar (+) → «He pagado algo que no es del día a día»** (o Ahorros › Movimientos → Gastos → Añadir gasto extra) → «Ocurrido» → fecha, importe, descripción, **tipo de gasto** (Individual / Familiar pequeño / Familiar imprevisto serio / Familiar previsto) y, si es individual, quién lo gasta. La app propone de qué cuentas sale («De dónde sale el dinero»); se puede cambiar cada importe o añadir otra cuenta → **Guardar**.
 
 Ejemplo: avería del coche de 900 € pagada desde Emergencia → tipo «Familiar imprevisto serio» → sale de Emergencia.
 
-### Simular un gasto futuro
-**Apuntar (+) → «Quiero prever algo que pasará» → «Un gasto futuro»** (queda marcado «Simulado (futuro)») → «Dentro de N meses», importe y tipo. La proyección lo descuenta y en Gastos se ve cuánto retrasa el fondo de emergencia. Cuando ocurra, abrirlo y cambiarlo a «Ocurrido» con la fecha real (la app avisa si ya debería haber pasado).
+### Prever un gasto futuro
+**Apuntar (+) → «Quiero prever algo que pasará» → «Un gasto futuro»** (queda marcado «Previsto (futuro)») → «Dentro de N meses», importe y tipo. La previsión lo descuenta y en Gastos se ve cuánto retrasa la hucha de emergencia. Cuando ocurra, abrirlo y cambiarlo a «Ocurrido» con la fecha real (la app avisa si ya debería haber pasado).
 
 ### Editar o borrar un gasto
 Ahorros › Movimientos → Gastos → tocar el gasto en la lista → cambiar → Guardar, o Borrar.
@@ -78,7 +78,7 @@ Ahorros › Movimientos → Gastos → tocar el gasto en la lista → cambiar �
 **Apuntar (+) → «Ha entrado dinero que no es nómina»** (o Ahorros › Movimientos → Ingresos → Añadir ingreso extra) → «Ocurrido» (o «Previsto» si aún no ha llegado) → concepto, importe, fecha, **cuenta donde entra** → reparto (la app propone el del plan; se pueden añadir destinos o dejar parte en Santander) → **¿Cuenta como mejora frente al plan?** (Sí si es algo extra como una venta; No si es como nómina, una paga o bonus que ya contabais) → **¿Ya está en su destino?** (Sí si ya lo habéis movido; si no, la app lo recordará) → Guardar.
 
 ### Apuntar un ingreso periódico (una ayuda mensual, un alquiler que cobráis)
-Apuntar (+) → «Ha entrado dinero que no es nómina» → tipo **Periódico** → cada cuánto, día, primer mes de cobro, desde y hasta (opcional), cuenta y reparto → Guardar. Cuenta en la proyección y en el ahorro real cada vez que llega.
+Apuntar (+) → «Ha entrado dinero que no es nómina» → tipo **Periódico** → cada cuánto, día, primer mes de cobro, desde y hasta (opcional), cuenta y reparto → Guardar. Cuenta en la previsión y en el ahorro real cada vez que llega.
 
 ### Confirmar que un ingreso ya está movido
 Ahorros › Movimientos → Ingresos → aviso «Pendiente de mover» → **Ya está movido**. O en el cierre, paso Mover dinero → Hecho.
@@ -98,7 +98,7 @@ Ejemplo: vais justos y pasáis 200 € de Emergencia a la Santander Común → o
 Ejemplo: «Vacaciones de verano», 1.750 €, julio, cada año, solo Objetivos.
 
 ### Pagar una meta (marcarla como pagada)
-**Apuntar (+) → «Hemos pagado una meta»** → elegir la meta, o Ahorros › Metas → tarjeta → **Marcar pagada**, o en el cierre, paso Metas y gastos. Se abre un gasto extraordinario ya rellenado: ajustad el importe real y de qué cuentas sale (primero Objetivos y, si la meta lo permite, Inversión) → Guardar. Queda como «Meta marcada como pagada».
+**Apuntar (+) → «Hemos pagado una meta»** → elegir la meta, o Ahorros › Metas → tarjeta → **Marcar pagada**, o en el cierre, paso Metas y gastos. Se abre un gasto extra ya rellenado: ajustad el importe real y de qué cuentas sale (primero Objetivos y, si la meta lo permite, Inversión) → Guardar. Queda como «Meta marcada como pagada».
 
 ### Cambiar la fecha o el importe de una meta
 Ahorros › Metas → tarjeta → **Editar** → cambiar → Guardar. Si no llega, la app sugiere aportar más al mes o pasarla a la fecha posible («Usar…»).
@@ -112,11 +112,11 @@ Ahorros › Metas → tarjeta Objetivos → campo del techo. Si Objetivos pasa d
 ## Niños
 
 ### Crear la cuenta de un niño
-**Ahorros › Niños** → **Añadir niño** → nombre, dónde está (por defecto Trade Republic), a nombre de quién (A o B), aportación mensual (por defecto 30 €), primer mes, horizonte en años (hasta cuándo se dibuja la horquilla, por defecto 20) y tipo de inversión para la horquilla → Guardar.
-Después: **subid el gasto familiar del Anexo lo mismo que aportáis** (Ajustes → «Ha cambiado algo» → «Lo que gastamos en casa»), porque la aportación sale de la Cuenta común. Si no, la app avisa «Sube el gasto familiar X € para las cuentas de los niños»; si ya estaba incluido, se pulsa «Ya está incluido».
+**Ahorros › Niños** → **Añadir niño** → nombre, dónde está (por defecto Trade Republic), a nombre de quién (A o B), aportación mensual (por defecto 30 €), primer mes, horizonte en años (hasta cuándo se dibuja el rango, por defecto 20) y tipo de inversión para el rango → Guardar.
+Después: **subid el gasto familiar de vuestras reglas lo mismo que aportáis** (Ajustes → «Ha cambiado algo» → «Lo que gastamos en casa»), porque la aportación sale de la Cuenta común. Si no, la app avisa «Sube el gasto familiar X € para las cuentas de los niños»; si ya estaba incluido, se pulsa «Ya está incluido».
 
 ### Cambiar la aportación mensual de un niño
-Ahorros › Niños → tarjeta del niño → **Editar** → nuevo importe en «Aportación mensual» → «El nuevo importe, desde» (el mes desde el que cambia; los meses anteriores conservan el importe que tenían) → Guardar. Recordad ajustar el gasto familiar del Anexo.
+Ahorros › Niños → tarjeta del niño → **Editar** → nuevo importe en «Aportación mensual» → «El nuevo importe, desde» (el mes desde el que cambia; los meses anteriores conservan el importe que tenían) → Guardar. Recordad ajustar el gasto familiar de vuestras reglas.
 
 ### Aportación extra a un niño
 **Apuntar (+) → «Dinero para los niños»** (o Ahorros › Niños → Aportación extra) → niño, fecha, importe, concepto y **¿De dónde sale?**: «De fuera» (un regalo de los abuelos; no toca vuestras cuentas) o «De vuestras cuentas» (se apunta como transferencia y cuenta como ahorro) → Guardar.
@@ -124,10 +124,10 @@ Ahorros › Niños → tarjeta del niño → **Editar** → nuevo importe en «A
 ### Apuntar lo que vale la cuenta de un niño
 Al hacer la foto de saldos, en «Cuentas de los niños», escribir lo que vale hoy (opcional). Lo aportado lo calcula la app.
 
-## Recibos (domiciliaciones)
+## Recibos (recibos)
 
 ### Añadir un recibo
-Ajustes → **Recibos** → **Añadir domiciliación** → concepto, importe de cada recibo, día del mes, si el importe es **fijo** o **aproximado** (luz, gas…: se planifica con un margen), cada cuánto (mensual, bimestral, trimestral, semestral, anual) y un mes en que se cobra, cuenta de cargo y fechas de inicio y fin (opcionales) → Guardar. La app dice en qué meses se cobra y cuánto supone al mes. Si el recibo va en la cuenta de uno de los dos, elegid si es **de casa** (luz, comunidad: cuenta como gasto familiar y esa persona pone menos en la Común) o **solo de esa persona** (su gimnasio: lo paga su dinero personal). Añadir, cambiar o quitar un recibo de casa en una cuenta personal cambia lo que esa persona pasa a la Común: la app avisa de cambiar la transferencia.
+Ajustes → **Recibos** → **Añadir recibo** → concepto, importe de cada recibo, día del mes, si el importe es **fijo** o **aproximado** (luz, gas…: se planifica con un margen), cada cuánto (mensual, bimestral, trimestral, semestral, anual) y un mes en que se cobra, cuenta de cargo y fechas de inicio y fin (opcionales) → Guardar. La app dice en qué meses se cobra y cuánto supone al mes. Si el recibo va en la cuenta de uno de los dos, elegid si es **de casa** (luz, comunidad: cuenta como gasto familiar y esa persona pone menos en la Común) o **solo de esa persona** (su gimnasio: lo paga su dinero personal). Añadir, cambiar o quitar un recibo de casa en una cuenta personal cambia lo que esa persona pasa a la Común: la app avisa de cambiar la transferencia.
 
 ### Dar de baja un recibo
 Ajustes → Recibos → tocar el recibo → poner fecha de fin (así se conserva el histórico) o Borrar.
@@ -161,10 +161,10 @@ Botón amarillo **«Guardar cambios»** de arriba (solo sale cuando hay algo sin
 Sin guardado automático: botón amarillo **«Guardar cambios»** de arriba → **Guardar copia** o Ajustes → Copias y dispositivos → **Descargar .json**. También el botón «Guardar copia» del último paso del cierre. En el iPhone, en el menú, «Guardar en Archivos» → iCloud Drive. Cada descarga lleva fecha y hora en el nombre. Hacedlo al terminar el cierre de cada mes y después de cambios importantes. Si no sale «Copia pendiente», todo está guardado en el último archivo.
 
 ### Abrir los datos en otro móvil u ordenador (o tras cambios del otro miembro)
-Ajustes → Copias y dispositivos → **Abrir archivo** → elegir el .json más reciente de iCloud. Si en este dispositivo hay cambios que no están en el archivo, la app avisa: **«Juntar con lo de la app»** (recomendado: fusiona sin perder nada) o «Abrir tal cual» (sustituye).
+Ajustes → Copias y dispositivos → **Abrir archivo** → elegir el .json más reciente de iCloud. Si en este dispositivo hay cambios que no están en el archivo, la app avisa: **«Juntar con lo de la app»** (recomendado: lo une sin perder nada) o «Abrir tal cual» (sustituye).
 
 ### Juntar los cambios de los dos
-Si cada uno ha apuntado cosas en su móvil: uno descarga la copia, el otro la abre con «Juntar» (fusionar por id), y luego este descarga la copia buena y la guarda en iCloud.
+Si cada uno ha apuntado cosas en su móvil: uno descarga la copia, el otro la abre con «Juntar», y luego este descarga la copia buena y la guarda en iCloud.
 
 ### Deshacer un cambio
 Justo después, el botón **Deshacer** del aviso de abajo. Más tarde: Ajustes → Copias y dispositivos → «Últimos cambios» → Deshacer en el cambio elegido (quita también los posteriores).
@@ -194,16 +194,19 @@ Ajustes → Avisos en el móvil → interruptores y horas. Cada persona elige lo
 Abrir la app → en Hoy sale «Te faltan N cambios» → **Abrir el archivo de iCloud** → elegir el archivo más reciente → si pregunta, «Juntar con lo de la app». El aviso se quita solo y el número del icono también. Si de verdad ya los tienes, «Ya los tengo». Mientras falten, al guardar la copia la app frena con «Te faltan cambios» para no pisar el archivo de iCloud.
 
 ### Cambiar la vista (sencilla o completa)
-Ajustes → «¿Cuánto quieres ver?» → Sencilla o Completa. Se guarda en ese móvil.
+Ajustes → Aspecto → «¿Cuánto queréis ver?» → Sencilla o Completa. Se guarda en ese móvil.
 
 ### Repetir la bienvenida
 Ajustes → «Repetir la bienvenida».
 
-### Cambiar el tema (oscuro/claro) o los meses a proyectar
-Ajustes → Avanzado → Tema (Oscuro, Claro, Sistema) o «Meses a proyectar».
+### Cambiar el estilo o poner la app en claro u oscuro
+Ajustes → **Aspecto**. «Claro u oscuro»: Claro, Oscuro o Automático (como el móvil). «Estilo»: tocar una de las cinco muestras (Menta, Papel, Mar, Barro, Nítido); cambia al momento y se queda puesto en ese móvil. Para letra más grande y más contraste, **Nítido**. Para volver al de siempre, **Menta**.
+
+### Cambiar los meses de previsión
+Ajustes → Avanzado → «Meses de previsión». (Ahí también está Claro u oscuro.)
 
 ### Poner el nombre de vuestros bancos
-Ajustes → **Bancos, intereses e impuestos** → escribir el «Banco del día a día», el «Banco de los colchones y la emergencia» y el «Banco de metas e inversión». Se guarda al salir del campo. Vacío = el nombre de siempre. Cambia los textos de toda la app; no cambia los cálculos ni las órdenes.
+Ajustes → **Bancos, intereses e impuestos** → escribir el «Banco del día a día», el «Banco de los colchones y la emergencia» y el «Banco de metas e inversión». Se guarda al salir del campo. Vacío = el nombre de siempre. Cambia los textos de toda la app; no cambia los cálculos ni las transferencias.
 
 ### Apuntar el interés que da una hucha
 Ajustes → **Bancos, intereses e impuestos** → «Interés al año de cada hucha (%)» → el % bruto que anuncia el banco en el colchón de cada uno, Emergencia u Objetivos (por ejemplo 2 o 2,25). La app quita el 19 % de IRPF y lo suma cada mes. Debajo dice cuánto daría al mes con lo que hay ahora. Si el banco cambia el tipo, se cambia aquí.
@@ -218,7 +221,7 @@ Ahorros → Metas → tarjeta **Impuestos de la bolsa** (y, en cada meta que usa
 Ahorros → Metas → **¿Y si…?** (o Ajustes → ¿Y si…?). Rellenad solo lo que cambie: por ejemplo «Reducción de jornada de María» (propone su nómina con un 12,5 % menos) y «Desde» el mes en que empieza. La tabla «Qué cambiaría» compara con el plan de ahora. Para comprar algo, «Una meta nueva»; para un susto, «Un gasto que no estaba previsto»; para una venta o herencia, «Un dinero que entra». No se guarda nada. Si os convence, hacedlo de verdad: el sueldo con «Ha cambiado algo», la meta en Metas y el gasto con +.
 
 ### Cambiar los supuestos de la bolsa
-Ajustes → Avanzado → «Inversión: supuestos para la horquilla» → perfil o rentabilidad y volatilidad a mano (pasa a «Personalizado»). Solo cambia la horquilla y el riesgo de las metas, no el plan.
+Ajustes → Avanzado → «Inversión: supuestos para el rango» → perfil o rentabilidad y volatilidad a mano (pasa a «Personalizado»). Solo cambia el rango y el riesgo de las metas, no el plan.
 
 ## Asistente
 

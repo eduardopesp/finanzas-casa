@@ -30,6 +30,10 @@ const A = (page, fn) => page.evaluate(`(${fn})(window.SFFApp.S, window.SFFApp.S.
 
 
   // ===== 1. Estado de partida (órdenes directas) =====
+  // el ejemplo ya viene con «Todo por la Común»: se pasa a directas y se apuntan las que tocan
+  await ruta(page, 'configuracion');
+  await clic(page, '[data-act=ord-modo][data-v=directo]');
+  await clic(page, '[data-act=ord-copiar]'); await clic(page, '[data-act=ord-guardar]');
   const antes = await A(page, (S, A, C) => ({ pat: A.patrimonio, proy: JSON.stringify(A.proy.map((p) => p.saldos)), esp: JSON.stringify(C.esperadoEn(S.datos, '2026-12-05', null, {}).operativos), ord: S.datos.ordenesPermanentes.map((o) => [o.id, o.miembro, o.destino, o.importe]), conf: S.datos.ordenesPermanentes.reduce((a, o) => a + o.importe, 0) }));
   OK(antes.ord.length >= 8, 'el ejemplo tiene órdenes directas', antes.ord.length);
 
@@ -38,26 +42,26 @@ const A = (page, fn) => page.evaluate(`(${fn})(window.SFFApp.S, window.SFFApp.S.
   await clic(page, '[data-act=ord-modo][data-v=comun]');
   const tras = await A(page, (S, A, C) => ({ modo: S.datos.ajustes.ordenesDesdeComun, ord: S.datos.ordenesPermanentes.map((o) => [o.id, o.miembro, o.destino, o.importe]), borr: S.datos.borrados, pat: A.patrimonio, proy: JSON.stringify(A.proy.map((p) => p.saldos)), esp: JSON.stringify(C.esperadoEn(S.datos, '2026-12-05', null, {}).operativos), conf: S.datos.ordenesPermanentes.filter((o) => o.miembro !== 'C').reduce((a, o) => a + o.importe, 0), cmp: A.comparacion }));
   OK(tras.modo === true, 'se guarda la opción en ajustes');
-  OK(tras.ord.some((o) => o[1] === 'C' && o[2] === 'revolut') && tras.ord.some((o) => o[1] === 'C' && o[2] === 'tradeRepublic'), 'aparecen las órdenes de la Común', tras.ord);
+  OK(tras.ord.some((o) => o[1] === 'C' && o[2] === 'revolut') && tras.ord.some((o) => o[1] === 'C' && o[2] === 'trObjetivos') && tras.ord.some((o) => o[1] === 'C' && o[2] === 'trInversion'), 'aparecen las órdenes de la Común', tras.ord);
   OK(Math.abs(tras.conf - antes.conf) < 0.01, 'lo que sale de las cuentas personales es lo mismo que antes', { antes: antes.conf, ahora: tras.conf });
   const quitadas = antes.ord.filter((o) => !tras.ord.some((x) => x[0] === o[0])).map((o) => o[0]);
   OK(quitadas.length > 0 && quitadas.every((id) => tras.borr.includes(id)), 'las órdenes directas que sobran se borran con lápida', quitadas);
   OK(tras.pat === antes.pat && tras.proy === antes.proy, 'patrimonio y proyección no cambian');
   OK(tras.esp === antes.esp, 'lo esperado del día 5 en cada cuenta no cambia', { antes: antes.esp, ahora: tras.esp });
-  OK(tras.cmp.filas.every((f) => (f.miembro === 'C') === ['revolut', 'tradeRepublic'].includes(f.destino)), 'la comparación usa los destinos nuevos');
+  OK(tras.cmp.filas.every((f) => (f.miembro === 'C') === ['revolut', 'trObjetivos', 'trInversion'].includes(f.destino)), 'la comparación usa los destinos nuevos');
   await page.screenshot({ path: 'shots/oc-config-390.png', fullPage: true });
 
   // ===== 3. Este mes: calendario y tarjeta de órdenes =====
   await ruta(page, 'este-mes');
   const txt = await page.textContent('#view');
-  OK(/Órdenes a la Común/.test(txt) && /De la Común a los fondos/.test(txt) && /Reparto en Revolut y Trade Republic/.test(txt), 'calendario con días 2, 3 y 4');
+  OK(/Transferencias a la Común/.test(txt) && /De la Común a las huchas/.test(txt) && /Reparto en Revolut/.test(txt), 'calendario con días 2, 3 y 4');
   OK(/Santander Común · día 3/.test(txt) && /Día 4, dentro de Revolut/.test(txt), 'tarjeta de órdenes con el grupo de la Común y el reparto');
-  OK(/Día 4: reparte .* en Revolut y Trade Republic/.test(txt), 'tarjeta del día 4 incluye Trade Republic');
+  OK(/Día 4: reparte .* en Revolut/.test(txt), 'tarjeta del día 4: reparto en Revolut');
   await page.screenshot({ path: 'shots/oc-mes-390.png', fullPage: true });
 
   // ===== 4. Desglose de lo esperado en la Común =====
   const des = await A(page, (S, A, C) => C.esperadoEn(S.datos, '2026-12-05', null, {}).desglose.comun.lineas.map((l) => [l.t, l.v]));
-  const pf = des.find((l) => /para los fondos/.test(l[0])), sal = des.find((l) => /a Revolut y Trade Republic/.test(l[0]));
+  const pf = des.find((l) => /para las huchas/.test(l[0])), sal = des.find((l) => /a Revolut y Trade Republic/.test(l[0]));
   OK(pf && sal && Math.abs(pf[1] + sal[1]) < 0.01 && pf[1] > 0, 'en la Común entra y sale lo de los fondos', des);
 
   // ===== 5. Cambiar un importe y marcar como puestas =====
@@ -101,11 +105,11 @@ const A = (page, fn) => page.evaluate(`(${fn})(window.SFFApp.S, window.SFFApp.S.
   const viejo = require('/home/claude/viejo/src/core.js');
   const r = viejo.normalizar(json);
   let fallaViejo = null; try { viejo.analizar(r.datos, '2026-11-25'); } catch (e) { fallaViejo = e.message; }
-  OK(!fallaViejo && r.datos.ordenesPermanentes.length === 6, 'la versión antigua lo abre y lo analiza', fallaViejo);
+  OK(!fallaViejo && r.datos.ordenesPermanentes.length === JSON.parse(json).ordenesPermanentes.length, 'la versión antigua lo abre y lo analiza sin perder ninguna', { fallaViejo, n: r.datos.ordenesPermanentes.length });
   const vuelta = JSON.stringify(viejo.serializar(r.datos));
   const nuevoC = require('/home/claude/sff/src/core.js');
   const n2 = nuevoC.normalizar(vuelta).datos;
-  OK(n2.ajustes.ordenesDesdeComun === true && n2.ordenesPermanentes.filter((o) => o.miembro === 'C').length === 2, 'tras guardar con la versión antigua, las órdenes de la Común se recuperan');
+  OK(n2.ajustes.ordenesDesdeComun === true && n2.ordenesPermanentes.filter((o) => o.miembro === 'C').length === 3, 'tras guardar con la versión antigua, las órdenes de la Común se recuperan');
 
   console.log(`\n${fallos} FALLOS`);
   console.log('ERRORES DE CONSOLA:', errores.length ? errores.join(' | ') : 'ninguno');

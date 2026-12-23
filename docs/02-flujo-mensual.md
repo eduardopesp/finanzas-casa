@@ -33,7 +33,7 @@ Encima del calendario, **«Hoy toca»**: una tarjeta con lo siguiente que hay qu
 | ✓ verde junto al número | Ese día se hizo la foto de saldos. |
 | Tres puntos junto al número | Un «¿Cómo voy?» de ese día: un punto por cuenta (Común, A, B). Verde, había margen o iban en plan; rojo, había que frenar o no llegaba; gris, esa cuenta no se anotó. |
 
-Los gastos simulados y los ingresos previstos no tienen día: salen **debajo del nombre del mes** («Previsto para [mes], sin día»), y se tocan para cambiarlos. Debajo del calendario, la leyenda plegada «¿Qué significa cada marca?».
+Los gastos previstos y los ingresos previstos no tienen día: salen **debajo del nombre del mes** («Previsto para [mes], sin día»), y se tocan para cambiarlos. Debajo del calendario, la leyenda plegada «¿Qué significa cada marca?».
 
 **Tocar un día** abre una hoja con todo lo que pasa ese día (como los eventos del calendario del móvil):
 - Días 2 y 3: cada transferencia automática con su importe (las de los meses que vienen, según la previsión; las de meses ya pasados, sin importes), lo de las cuentas de los niños y la paga extra que se mueve a mano.
@@ -42,19 +42,19 @@ Los gastos simulados y los ingresos previstos no tienen día: salen **debajo del
 - El **día 5 lleva directo al cierre** de ese mes (si ya se puede cerrar; si es de un mes que aún no ha llegado, la hoja dice desde cuándo).
 - Recibos, gastos, ingresos, transferencias, «¿Cómo voy?» y la foto de saldos: cada uno se toca para verlo, cambiarlo o borrarlo. Si hay varios recibos, el total.
 - El «¿Cómo voy?» enseña cómo iba cada cuenta ese día (lo que había y cuánto se podía gastar hasta el 4).
-- Abajo, **«Añadir algo este día»**: pregunta qué es y abre el formulario con ese día puesto. Opciones: «¿Cómo voy? Saldos del día a día» (la primera; si ya hay uno ese día, «Corregir»), un recibo domiciliado (con ese día del mes), un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite y una transferencia entre vuestras cuentas. Si el día es de un mes que aún no ha llegado, el gasto o el ingreso se crea como previsto (simulado) para ese mes.
+- Abajo, **«Añadir algo este día»**: pregunta qué es y abre el formulario con ese día puesto. Opciones: «¿Cómo voy? Saldos del día a día» (la primera; si ya hay uno ese día, «Corregir»), un recibo (con ese día del mes), un gasto que no es del día a día, un ingreso que no es nómina, un ingreso que se repite y una transferencia entre vuestras cuentas. Si el día es de un mes que aún no ha llegado, el gasto o el ingreso se crea como previsto para ese mes.
 
 «¿Cómo voy?» se puede anotar cualquier día **del 5 en adelante**, también días que aún no han llegado, siempre después de la foto de saldos de ese mes. **Del día 1 al 4 no**: se mezclan la nómina nueva y las transferencias automáticas (la opción sale apagada y lo explica).
 
-Debajo del calendario: el botón **«Anotar los saldos de hoy»** (la foto de saldos completa, siempre disponible), si un mes quedó sin cerrar el aviso con «Cerrarlo», y la tarjeta **«Tus órdenes ya sirven para el [día]»** (las transferencias automáticas: lo que debe salir de cada cuenta y adónde; si hay que cambiar alguna, lo dice y está «Ya las he puesto así»). En el ordenador, el calendario va a la izquierda, más grande, y lo demás a la derecha.
+Debajo del calendario: el botón **«Anotar los saldos de hoy»** (la foto de saldos completa, siempre disponible), si un mes quedó sin cerrar el aviso con «Cerrarlo», y la tarjeta **«Tus transferencias ya sirven para el [día]»** (las transferencias automáticas: lo que debe salir de cada cuenta y adónde; si hay que cambiar alguna, lo dice y está «Ya las he puesto así»). En el ordenador, el calendario va a la izquierda, más grande, y lo demás a la derecha.
 
 ## El cierre del día 5, paso a paso
 
 Se abre tocando el día 5 en Mi mes, con «Hoy toca» (Mi mes) o con el botón de «Lo que toca ahora» (Hoy). Pasos:
 
-1. **Foto de saldos**: se escribe lo que hay en cada hucha (colchón de A y de B, emergencia, Metas, Inversión y, opcional, «Inversión: lo aportado») y en cada cuenta para gastar (Común, A, B). Junto a cada campo sale lo esperado; «Rellenar vacíos con lo esperado» completa los que cuadran. También: nóminas recibidas (si cambió el IRPF), dinero extra del periodo (movido o pendiente), transferencias entre cuentas y lo que vale la cuenta de cada niño. Si un importe parece un error al teclear, la app pregunta. Termina con «Guardar medición».
+1. **Foto de saldos**: se escribe lo que hay en cada hucha (colchón de A y de B, emergencia, Metas, Inversión y, opcional, «Inversión: lo aportado») y en cada cuenta para gastar (Común, A, B). Junto a cada campo sale lo esperado; «Rellenar vacíos con lo esperado» completa los que cuadran. También: nóminas recibidas (si cambió el IRPF), dinero extra del periodo (movido o pendiente), transferencias entre cuentas y lo que vale la cuenta de cada niño. Si un importe parece un error al teclear, la app pregunta. Termina con «Guardar foto».
 2. **Mover dinero** (lo que sobra): si una cuenta para gastar pasa de su límite, o hay dinero extra pendiente de ir a una hucha, se hace la transferencia en el banco y se marca «Hecho».
-3. **Órdenes** (transferencias automáticas): si cambian para el mes que viene, se cambian en Santander y se pulsa «Ya las he cambiado».
+3. **Transferencias** (transferencias automáticas): si cambian para el mes que viene, se cambian en Santander y se pulsa «Ya las he cambiado».
 4. **Metas y gastos**: marcar como pagadas las metas del mes y como ocurridos los gastos previstos.
 5. **Cerrar**: «Os sobró X €» (o «Gastasteis de más») y la diferencia frente al plan; botones «Cerrar [mes]» y «Guardar copia». Guardad la copia en iCloud.
 

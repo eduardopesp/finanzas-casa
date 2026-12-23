@@ -31,7 +31,7 @@ Publicar en el artifact: `list_files` del slug para la versión y `publish_files
 | `data/real.json` | Copia de los datos reales que se incrusta en el artifact (no va en el zip ni en GitHub). |
 | `data/ejemplo.json`, `data/ejemplos.json` | Ejemplos (los generan `gen_ejemplo.js` y `gen_ejemplos.js`). |
 | `docs/*.md` | Guía de la app para el asistente. **Si cambia la app, hay que actualizarla.** |
-| `netlify/` | `sw.js` (`CACHE`, ahora `sff-sencillo-18`; eventos `push`), manifest e iconos. |
+| `netlify/` | `sw.js` (`CACHE`, ahora `sff-sencillo-21`; eventos `push`), manifest e iconos. |
 | `funciones/`, `lib-avisos/` | Servidor de avisos y del guardado automático cifrado en Netlify. |
 | `videos/` | Vídeos explicativos. **Antes de hacer uno, leer `videos/CATALOGO.md` y `videos/LEEME.md`.** |
 | `vendor/` | `qrcode.min.js` (MIT) y `jsqr.min.js` (Apache 2.0). Ver `vendor/LICENCIAS.md`. |
@@ -53,13 +53,24 @@ Publicar en el artifact: `list_files` del slug para la versión y `publish_files
 1. Cambiar `src/*` (y, si hace falta, `gen_ejemplos.js` y luego `node gen_ejemplos.js q`).
 2. `node build.js && node build.js netlify`.
 3. Probar: `node test_core.js`, `node test_comovoy.js`, `node test_nuevo.js`, `node test_nuevo_foto.js`, `node test_hoy_scroll.js`, `node test_ajustes_ia.js`, `node test_bancos_ysi.js`, `node test_sync_app.js`, `node test_nuevo_bloqueo.js`, `node test_avisos_app.js`, `node test_avisos_servidor.mjs`, `node test_datos_servidor.mjs`, `node test_asistente.js` (los dos errores 400 son a propósito), `node test_metas.js`, `node test_cierre.js`, `node test_cierre2.js`, `node test_registro.js`, `node test_extra_registro.js`, `node test_ingreso_registro.js`, `node test_filtro_mes.js`, `node test_proteccion.js`, `node test_calendario.js` y `node test_guia.js` (Mi mes y la guía «?», dic 2026), `node test_ninos_trf.js` (necesita la versión anterior de `src/` en `/home/claude/viejo/src/`).
-   - `test_ordenes_comun.js` está desfasada (parte de órdenes directas y de la orden única a Trade Republic): hay que rehacerla. `test_browser.js` (de la original) se borró.
+   - `test_ordenes_comun.js` está al día desde el 23 dic 2026 (parte de «cada uno desde su cuenta», pasa a «todo por la Común» y comprueba las tres transferencias del día 3). `test_aspecto.js` (nueva): los cinco estilos en claro y oscuro, a 390 y 1440 px; con `netlify` detrás, prueba esa versión.
+   - Sin `data/real.json` (por ejemplo, en una copia recién bajada de GitHub) varias pruebas no tienen familia con la que trabajar: hay que compilar **en otra carpeta** con un archivo de ensayo inventado, nunca crearlo aquí.
    - Las de `test_metas.js` y las que la reutilizan entran con la bienvenida vista y la vista completa.
    - Usan Playwright en `/opt/npm-tools/node_modules/playwright`, Chrome en `/usr/bin/google-chrome`, las fuentes de `/home/claude/fonts/node_modules/@fontsource` (`npm i @fontsource/manrope @fontsource/newsreader`) y la ruta `/home/claude/sff` (enlace a la carpeta del proyecto).
 4. Revisar con capturas a 390 px (móvil) y a 1440 px (ordenador).
 4b. **Asistente al día** (regla 6): `docs/`, `resumenAsistente` y, si hace falta, `iaSistema`.
 5. **Publicar en el artifact** (`publish_files` con `dist/index.html`).
 6. **Probar en el móvil y publicar**: ver el apartado siguiente.
+
+## Rediseño: más claro y con estilos (23 dic 2026, pendiente del visto bueno de Edu)
+
+Solo aspecto, textos y sitio de las cosas: ni cálculos, ni formato del JSON, ni claves de localStorage (la única novedad es el campo `estilo` dentro de `sff4.ui`), ni servidor.
+
+- **Estilos** (Ajustes › Aspecto): `ESTILOS` en `app.js` (menta, papel, mar, barro, nitido) → atributo `data-estilo` en `<html>`; el claro/oscuro sigue en `data-sff`. Los colores, letra y formas de cada uno son variables al principio de `styles.css`. Para añadir uno: una línea en `ESTILOS`, sus dos bloques de variables (claro y oscuro) y pasar `test_aspecto.js`. «Automático» cambia al momento si el móvil pasa a oscuro.
+- **Una palabra para cada cosa, en todas las pantallas:** hucha (no fondo), colchón (no fondo personal), nuestras reglas (no Anexo I), etapa (no fase), foto de saldos (no medición), lo que sobra (no excedente), transferencias automáticas (no órdenes), recibos (no domiciliaciones), previsto (no simulado), previsión (no proyección), rango (no horquilla). **En el código y en el JSON siguen los nombres de antes.** Tabla en `docs/01-conceptos.md`.
+- **Hoy**: dos columnas en ordenador (lo que hay que hacer · los números). Los avisos salen todos, plegados (`avisoPlegado`): 4 a la vista en sencilla, 8 en completa, y «Ver los otros N».
+- **Listas de opciones** (Apuntar, Ajustes, «Añadir algo este día»…): todas con el mismo componente `opcion(icono, attrs, titulo, sub)`.
+- `excedentesDe` (core.js): el nombre visible del destino usa los bancos de la familia (antes ponía «Revolut» y «Trade Republic» fijos). El `tipo` y los importes, igual.
 
 ## Probar en el móvil y publicar (pedido por Edu, 7 dic 2026)
 
@@ -147,7 +158,7 @@ Cuidado:
 
 - Mismo código: `window.SFF_DISENO = "nuevo"` (lo pone `node build.js nuevo` → `dist-nuevo/index.html`; `node build.js netlify nuevo` → `netlify-nuevo/`). Sin el flag, la app es la de siempre.
 - Artifact aparte con datos reales: slug `7eb5a9e6-208d-49f4-97d0-2ceb7e155d9d` («Sistema Financiero Familiar · diseño sencillo»), con la capacidad `downloads`. Propuesta visual (lienzo): `38e0d612-836a-4830-8cc0-62135b4dc090`.
-- Navegación: Hoy (`hoy`), Mi mes (`mimes`), Apuntar (hoja «¿Qué ha pasado?»), Ahorros (`ahorros`: Huchas, Metas, Niños, Evolución, Movimientos) y Ajustes (`ajustes`, rueda arriba). Las rutas antiguas siguen y se agrupan en la pestaña que toca (`GRUPO_NAV`).
+- Navegación: Hoy (`hoy`), Mi mes (`mimes`), Apuntar (hoja «¿Qué ha pasado?»), Ahorros (`ahorros`: Huchas, Metas, Niños, Evolución, Movimientos) y Ajustes (`ajustes`; desde el 23 dic 2026, quinta pestaña abajo; antes, rueda arriba). Las rutas antiguas siguen y se agrupan en la pestaña que toca (`GRUPO_NAV`).
 - Vista sencilla o completa (`S.ui.vista`, por navegador). Bienvenida de 5 pantallas (`sff4.bienvenida`). «¿Qué es esto?» (`QUE`). Cambiar una regla, guiado (`nv-regla`).
 - Foto de saldos (= Registrar): siempre accesible desde Hoy, Mi mes, Apuntar y el menú lateral.
 - `calendarioMes()` sale de `vMes()` y lo usan «Este mes» y «Mi mes». Pruebas: `test_nuevo.js` y `test_nuevo_foto.js` (usan `dist-nuevo/`); `node test_asistente.js netlify-nuevo`.
@@ -278,7 +289,7 @@ Validado por Edu en el artifact antes de pasar al código (regla 7).
 - Pruebas nuevas: `test_calendario.js` y `test_guia.js`. `test_nuevo.js` comprueba el calendario y que el día 5 lleva al cierre. Caché `sff-sencillo-13`.
 
 ## Estado al cerrar la conversación (4 dic 2026) — leer al empezar la siguiente
-**Zip v24** = todo lo de arriba (artifact sencillo publicado con lo mismo). Publicado en producción el 7 dic 2026; «Hoy toca» se queda. Pendiente: `test_ordenes_comun.js` sigue desfasada; `test_ninos_trf.js` necesita la versión anterior en `/home/claude/viejo/src/`.
+**Zip v24** = todo lo de arriba (artifact sencillo publicado con lo mismo). Publicado en producción el 7 dic 2026; «Hoy toca» se queda. Pendiente: `test_ordenes_comun.js` seguía desfasada (rehecha el 23 dic 2026); `test_ninos_trf.js` necesita la versión anterior en `/home/claude/viejo/src/`.
 
 ## Estado anterior (29 nov, mañana)
 **Zip v23**: quitada la versión original (pedido por Edu). Carpetas renombradas: `docs-nuevo/` → `docs/`, `netlify-nuevo/` → `netlify/`, `dist-nuevo/` → `dist/`; `netlify.toml` publica `netlify/` con `node build.js netlify`. En `app.js` ya no existe `NUEVO` (`INICIO = "hoy"`). Caché `sff-sencillo-18`. **Ojo al hacer `git push`:** al descomprimir encima, hay que borrar antes del repositorio las carpetas antiguas `docs-nuevo/` y `netlify-nuevo/` (o descomprimir en una carpeta limpia conservando `.git`).

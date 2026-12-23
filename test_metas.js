@@ -45,7 +45,7 @@ const A = (page, fn) => page.evaluate(`(() => { const S = window.SFFApp.S, A = S
   OK(inv && /\+346 €/.test(inv) && /\+5,3 %/.test(inv), 'KPI de inversión en € y %', inv);
   OK(kpis.some((k) => /^Metas a tiempo 3\s*de 3/.test(k)), 'KPI de metas: 3 de 3');
   OK(kpis.some((k) => /^Frente al plan −1\.264 €/.test(k)), 'Frente al plan sin la bolsa');
-  OK(kpis.some((k) => /^Patrimonio en fondos .*De ello, \+346 € por la bolsa/.test(k)), 'Patrimonio separa el efecto de la bolsa');
+  OK(kpis.some((k) => /^Patrimonio en huchas .*De ello, \+346 € por la bolsa/.test(k)), 'Patrimonio separa el efecto de la bolsa');
   await clic(page, '[data-act=ir-plan]');
   await page.waitForTimeout(400);
   const plan = await page.evaluate(() => ({ ruta: window.SFFApp.S.ruta, top: Math.round(document.getElementById('sec-plan').getBoundingClientRect().top), cas: document.querySelector('.cascada') ? document.querySelector('.cascada').innerText.replace(/\s+/g, ' ') : null }));
@@ -208,7 +208,7 @@ const A = (page, fn) => page.evaluate(`(() => { const S = window.SFFApp.S, A = S
   // ===== 5b. Ajustes nuevos: nómina real, mejora, confirmar movimiento, fecha posible, ayuda entre miembros =====
   ({ ctx, page } = await nuevo(browser, 390, 'aj', { ejemplo: true, fecha: '2026-11-22T10:00:00' }));
   const kS = await txt(page, '.kpi-sob');
-  OK(/Aparte, nóminas frente al Anexo: Marta −36 €/.test(kS), 'el KPI separa la nómina de Marta (−36 €)', kS);
+  OK(/Aparte, nóminas frente a vuestras reglas: Marta −36 €/.test(kS), 'el KPI separa la nómina de Marta (−36 €)', kS);
   OK(await A(page, (S, A) => A.avisos.some((a) => a.clave === 'nomina')), 'aviso: la nómina lleva 3 meses por debajo');
   const casN = await A(page, (S, A) => A.plan.cascada);
   OK(casN.ingresos === 180 && casN.ingresosPlan === 310, 'la renta (como nómina) va en el plan; la bici cuenta como mejora', casN);
@@ -224,7 +224,7 @@ const A = (page, fn) => page.evaluate(`(() => { const S = window.SFFApp.S, A = S
   const nomIn = await page.evaluate(() => Array.from(document.querySelectorAll('[data-reg-nom]')).map((i) => i.value));
   OK(nomIn.length === 2 && nomIn[0] === '2150' && nomIn[1] === '1190', 'Registrar propone la nómina del Anexo', nomIn);
   await page.fill('[data-reg-nom=A]', '2110');
-  OK(/−40 € frente al Anexo/.test(await txt(page, '[data-nom-dif=A]')), 'muestra la diferencia al escribirla');
+  OK(/−40 € frente a vuestras reglas/.test(await txt(page, '[data-nom-dif=A]')), 'muestra la diferencia al escribirla');
   await clic(page, '[data-act=reg-rellenar]');
   await clic(page, 'form[data-form=reg] button[type=submit]'); if (await page.$('[data-act=reg-forzar]')) await clic(page, '[data-act=reg-forzar]');
   await page.waitForTimeout(400);

@@ -167,7 +167,7 @@ const ESPECS = [];
 // 1. Empezando: 6 meses, sueldos modestos, todavía sin invertir
 ESPECS.push({
   id: 'empezando', nombre: 'Lucía y Dani', etiqueta: 'Empezando · 6 meses',
-  desc: 'Pareja joven de alquiler. Enfermera (14 pagas) y dependiente (12 pagas). Llenando los fondos personales, sin invertir todavía y con una boda que no llega a tiempo.',
+  desc: 'Pareja joven de alquiler. Enfermera (14 pagas) y dependiente (12 pagas). Llenando los colchones, sin invertir todavía y con una boda que no llega a tiempo.',
   seed: 11, inicio: '2026-06',
   anexos: [{ desde: '2026-06-01', motivo: 'Configuración inicial', p: { familia: { nombreMiembroA: 'Lucía', nombreMiembroB: 'Dani' }, ingresos: { miembroA: 1780, miembroB: 1320 }, gasto: 1900, dp: [250, 180], fp: [1000, 1000, 100], meses: 4, lim: [2400, 450], pct: { fase1: { emergencia: 80, objetivos: 20, inversion: 0 }, fase2: { emergencia: 70, objetivos: 30, inversion: 0 }, fase3: { objetivos: 60, inversion: 40 } }, pagasA: [{ mes: 6, importe: 1780 }, { mes: 12, importe: 1780 }], pagaPct: 20 } }],
   doms: [
@@ -329,7 +329,7 @@ const vacCA = { 2020: [900, 'Vacaciones en el pueblo'], 2021: [1500, 'Vacaciones
 const pCA = (desde, motivo, x) => ({ desde, motivo, p: Object.assign({ familia: { nombreMiembroA: 'Carmen', nombreMiembroB: 'Álex' }, dp: [280, 200], fp: [1000, 1000, 100], lim: [2800, 500], pagaPct: 10 }, x) });
 ESPECS.push({
   id: 'siete-anios', nombre: 'Carmen y Álex', etiqueta: '7 años · casa comprada',
-  desc: 'Empezaron de alquiler en 2019. Con la app pagaron el coche, la entrada de su casa (2023), una reforma y la llegada de Martina. Siete versiones del Anexo, una cartera de inversión que pasó 2020 y 2022 y la cuenta de fondos de Martina.',
+  desc: 'Empezaron de alquiler en 2019. Con la app pagaron el coche, la entrada de su casa (2023), una reforma y la llegada de Martina. Siete versiones de las reglas, una cartera de inversión que pasó 2020 y 2022 y la cuenta de fondos de Martina.',
   seed: 59, inicio: '2019-11',
   anexos: [
     pCA('2019-11-01', 'Configuración inicial', { ingresos: { miembroA: 1900, miembroB: 1700 }, gasto: 2050, pagasB: [{ mes: 6, importe: 1700 }, { mes: 12, importe: 1700 }] }),
@@ -462,7 +462,7 @@ ESPECS.push({
 /* ===================== Generar ===================== */
 const marta = JSON.parse(fs.readFileSync('./data/ejemplo.json', 'utf8'));
 if (!(marta.ajustes || {}).ordenesDesdeComun) { marta.ajustes = Object.assign({}, marta.ajustes, { ordenesDesdeComun: true }); marta.ordenesPermanentes = porComun(marta.ordenesPermanentes, 'ord_'); }
-const lista = [{ id: 'marta', nombre: 'Marta y Sergio', etiqueta: '9 meses · el de siempre', desc: 'Programadora (12 pagas) y administrativo (14 pagas). Gastos extraordinarios ocurridos y simulados, una meta de piso que se apoya en Inversión y la nómina con más IRPF.', datos: marta }];
+const lista = [{ id: 'marta', nombre: 'Marta y Sergio', etiqueta: '9 meses · el de siempre', desc: 'Programadora (12 pagas) y administrativo (14 pagas). Gastos extra ocurridos y previstos, una meta de piso que se apoya en Inversión y la nómina con más IRPF.', datos: marta }];
 // orden: de menos a más historia
 const orden = ['empezando', 'marta', 'sin-bolsa', 'casi-casa', 'un-sueldo', 'siete-anios'];
 ESPECS.forEach((sp) => {

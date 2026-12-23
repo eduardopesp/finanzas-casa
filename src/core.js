@@ -168,9 +168,9 @@
   const ES_FONDO = { personalA: 1, personalB: 1, emergencia: 1, objetivos: 1, inversion: 1 };
   const GRUPOS = ["personales", "emergencia", "objetivos", "inversion"];
   const TIPOS_GASTO = {
-    individual: { nombre: "Individual", ayuda: "Lo paga quien lo gasta, de su fondo personal" },
+    individual: { nombre: "Individual", ayuda: "Lo paga quien lo gasta, de su colchón" },
     familiarPequeno: { nombre: "Familiar pequeño", ayuda: "Sale de la cuenta común" },
-    familiarSerio: { nombre: "Familiar imprevisto serio", ayuda: "Sale del fondo de emergencia" },
+    familiarSerio: { nombre: "Familiar imprevisto serio", ayuda: "Sale de la hucha de emergencia" },
     familiarPrevisto: { nombre: "Familiar previsto", ayuda: "Sale de Objetivos" },
   };
   /** Cadena de cuentas: primero la que marca la regla; si no llega, las siguientes */
@@ -291,7 +291,7 @@
     const out = Object.assign({}, i, {
       id: i.id || genId("imp"),
       tipo,
-      descripcion: String(i.descripcion || "Gasto extraordinario"),
+      descripcion: String(i.descripcion || "Gasto extra"),
       importe: r2(num(i.importe)),
       origen,
       guardadoEn: i.guardadoEn || nowISO(),
@@ -314,9 +314,9 @@
   const esNino = (c) => /^nino:/.test(String(c || ""));
   const cuentaTOk = (c) => esOper(c) || esFondo(c) || esNino(c);
   const TIPOS_TRANSF = {
-    ahorro: { nombre: "Ahorro extra", ayuda: "Del día a día a un fondo: suma al ahorro y no cuenta como gasto del mes" },
-    desvio: { nombre: "Sacado de los ahorros", get ayuda() { return `De un fondo al día a día: es un desvío del plan, no ahorro en ${BN.d}`; } },
-    recolocar: { nombre: "Entre fondos", ayuda: "No cambia el patrimonio; si toca Inversión, ajusta lo aportado" },
+    ahorro: { nombre: "Ahorro extra", ayuda: "Del día a día a una hucha: suma al ahorro y no cuenta como gasto del mes" },
+    desvio: { nombre: "Sacado de los ahorros", get ayuda() { return `De una hucha al día a día: es un desvío del plan, no ahorro en ${BN.d}`; } },
+    recolocar: { nombre: "Entre huchas", ayuda: "No cambia el patrimonio; si toca Inversión, ajusta lo aportado" },
     entreCuentas: { nombre: "Entre cuentas del día a día", ayuda: "No cambia nada para la familia; corrige lo que sobra de cada cuenta" },
     ninos: { nombre: "Aportación extra a los niños", ayuda: "Suma a lo aportado en su cuenta; cuenta como ahorro" },
   };
@@ -488,7 +488,7 @@
         tipo: "simulado",
         mes: g.mes,
         mesReferencia: base,
-        descripcion: g.descripcion || "Gasto extraordinario",
+        descripcion: g.descripcion || "Gasto extra",
         importe: r2(g.origen.reduce((a, o) => a + o.importe, 0)),
         origen: g.origen,
         tipoGasto: tipoPorCuenta(g.origen[0].cuenta),
@@ -589,7 +589,7 @@
     COLECCIONES.forEach((k) => (d[k] = d[k].filter((x) => !borr.has(x.id))));
     ordenar(d);
     const migrados = migrarEventos(d, eventos, obj.guardadoEn);
-    if (migrados) notas.push(`${migrados} evento${migrados > 1 ? "s" : ""} de la simulación antigua pasa${migrados > 1 ? "n" : ""} a gastos extraordinarios simulados.`);
+    if (migrados) notas.push(`${migrados} evento${migrados > 1 ? "s" : ""} de la simulación antigua pasa${migrados > 1 ? "n" : ""} a gastos previstos.`);
     return { datos: d, notas };
   }
 
@@ -841,7 +841,7 @@
   /* ---------- órdenes ---------- */
   const DESTINOS = [
     { key: "comun", get nombre() { return `${BN.d} Común`; }, corto: "Común" },
-    { key: "revolutPersonal", get nombre() { return `${BN.c} Personal`; }, corto: "Fondo personal" },
+    { key: "revolutPersonal", get nombre() { return `${BN.c} Personal`; }, corto: "Colchón" },
     { key: "revolutComun", get nombre() { return `${BN.c} Común`; }, corto: "Emergencia" },
     { key: "trObjetivos", get nombre() { return `${BN.m} Objetivos`; }, corto: "Objetivos" },
     { key: "trInversion", get nombre() { return `${BN.m} Inversión`; }, corto: "Inversión" },
@@ -859,7 +859,7 @@
       { key: "otroMiembro", get nombre() { return `${BN.d} de tu pareja`; }, corto: "Para su dinero personal" },
     ],
     comun: [
-      { key: "revolut", get nombre() { return `${BN.c}`; }, corto: "Fondos personales y emergencia" },
+      { key: "revolut", get nombre() { return `${BN.c}`; }, corto: "Colchones y emergencia" },
       { key: "trObjetivos", get nombre() { return `${BN.m} Objetivos`; }, corto: "Metas" },
       { key: "trInversion", get nombre() { return `${BN.m} Inversión`; }, corto: "Inversión" },
     ],
@@ -1109,7 +1109,7 @@
             const em = Math.round((resto * pc.emergencia) / 100), ob = Math.round((resto * pc.objetivos) / 100);
             aFondos.fondoEmergencia = em; aFondos.fondoObjetivos = ob; aFondos.fondoInversion = r2(resto - em - ob);
           }
-          destino = "Repartida con los % de la fase";
+          destino = "Repartida con los % de la etapa";
         } else {
           const dst = E.destinoExcedente(fase);
           aFondos[FONDO_DESTINO_EXC[dst.tipo]] = resto;
@@ -1172,7 +1172,9 @@
       return Object.assign({}, f, { clave: k, limite, limiteBase: f.limite, limiteRecibos: extraLim[k], excedente: Math.max(0, Math.round(f.saldo - limite)), saldoReal: estado.operativos[k], pendiente: pend[k], descubierto: f.saldo < 0 ? r2(-f.saldo) : 0 });
     });
     const total = filas.reduce((a, f) => a + f.excedente, 0);
-    return { filas, destino: r.destino, total, fondoDestino: FONDO_DESTINO_EXC[r.destino.tipo], fase, porMover, pendientesDeMover: estado.pendientesDeMover || [] };
+    // el motor trae el nombre de serie de los bancos: aquí, el de las huchas y los bancos de la familia
+    const destino = Object.assign({}, r.destino, { nombre: { revolut: `Hucha de emergencia (${BN.c})`, objetivos: `Objetivos (${BN.m})`, inversion: `Inversión (${BN.m})` }[r.destino.tipo] || r.destino.nombre });
+    return { filas, destino, total, fondoDestino: FONDO_DESTINO_EXC[r.destino.tipo], fase, porMover, pendientesDeMover: estado.pendientesDeMover || [] };
   }
 
   /* ---------- saldo esperado para una medición en `fecha` ---------- */
@@ -1236,10 +1238,10 @@
       const ciclos = n > 1 ? ` (${n} ciclos)` : "";
       ["A", "B"].forEach((m) => {
         const k = m === "A" ? "personalA" : "personalB", a = acc[m], otro = m === "A" ? nom.B : nom.A;
-        linea(k, "Nómina según el Anexo" + ciclos, a.nom);
+        linea(k, "Nómina según vuestras reglas" + ciclos, a.nom);
         linea(k, `Transferencia de ${otro}`, a.ayuda);
-        linea(k, ordenesDesdeComun(d) ? "Órdenes del día 2 (a la Común)" : "Órdenes del día 3", -a.ord);
-        linea(k, "Recibos domiciliados", -a.dom);
+        linea(k, ordenesDesdeComun(d) ? "Transferencias del día 2 (a la Común)" : "Transferencias del día 3", -a.ord);
+        linea(k, "Recibos", -a.dom);
         linea(k, "Dinero personal para gastar", -a.pers);
       });
       // lo que va a las cuentas de los niños sale de la Común y forma parte del gasto familiar
@@ -1248,10 +1250,10 @@
       if (ordenesDesdeComun(d)) {
         let paraFondos = 0;
         pr.forEach((p) => { const o = ordenesDe(p.params, p.antes); paraFondos += o.totalA + o.totalB - (o.mapa["A.comun"] || 0) - (o.mapa["B.comun"] || 0) - (o.mapa["A.otroMiembro"] || 0) - (o.mapa["B.otroMiembro"] || 0); });
-        linea("comun", "Órdenes del día 2: gasto familiar" + ciclos, ordComun);
-        linea("comun", "Órdenes del día 2: para los fondos" + ciclos, paraFondos, "Entra y sale el mismo ciclo");
-        linea("comun", `Órdenes del día 3 a ${BN.c} y ${BN.m}` + ciclos, -paraFondos, "Lo de los fondos sigue su camino");
-      } else linea("comun", "Órdenes del día 3" + ciclos, ordComun);
+        linea("comun", "Transferencias del día 2: gasto familiar" + ciclos, ordComun);
+        linea("comun", "Transferencias del día 2: para las huchas" + ciclos, paraFondos, "Entra y sale el mismo ciclo");
+        linea("comun", `Transferencias del día 3 a ${BN.c} y ${BN.m}` + ciclos, -paraFondos, "Lo de las huchas sigue su camino");
+      } else linea("comun", "Transferencias del día 3" + ciclos, ordComun);
       linea("comun", "Gasto familiar del mes", -(gastoComun - kids), kids > 0 ? "Sin lo de los niños; incluye los recibos de la cuenta común" : "Incluye los recibos de la cuenta común");
       if (kids > 0) linea("comun", "Cuentas de los niños", -kids, "Sale del gasto familiar");
       // nómina real distinta de la del Anexo (solo la del último ciclo)
@@ -1261,14 +1263,14 @@
           const v = opts.nominas[m];
           if (v == null || v === "" || !isFinite(num(v))) return;
           const dif = r2(num(v) - esp[m]);
-          if (Math.abs(dif) >= 0.5) mov(m === "A" ? "personalA" : "personalB", dif, "Nómina real distinta del Anexo", `Llegaron ${eur2(num(v))}`);
+          if (Math.abs(dif) >= 0.5) mov(m === "A" ? "personalA" : "personalB", dif, "Nómina real distinta de la de vuestras reglas", `Llegaron ${eur2(num(v))}`);
         });
       }
     }
     const exc = excedentesDe(d, prev);
     let excMovido = 0;
     if (n > 0 && exc.total > 0) {
-      exc.filas.forEach((f) => { if (f.excedente) mov(f.clave, -f.excedente, "Excedente pasado a los fondos"); });
+      exc.filas.forEach((f) => { if (f.excedente) mov(f.clave, -f.excedente, "Lo que sobraba, pasado a las huchas"); });
       s[exc.fondoDestino] = r2(s[exc.fondoDestino] + exc.total);
       if (exc.fondoDestino === "fondoInversion") aport += exc.total;
       excMovido = exc.total;
@@ -1300,16 +1302,16 @@
     extras.forEach((x) => {
       const movido = !noMov.has(x.ref);
       const entra = (signo) => Object.keys(x.aFondos).forEach((f) => { s[f] = r2(s[f] + signo * x.aFondos[f]); if (f === "fondoInversion") aport += signo * x.aFondos[f]; });
-      if (x.esPaga) { if (movido && x.importe > 0) { entra(1); mov(x.cuenta, -x.importe, "Paga extra a los fondos"); } }
+      if (x.esPaga) { if (movido && x.importe > 0) { entra(1); mov(x.cuenta, -x.importe, "Paga extra a las huchas"); } }
       else if (x.yaEnFondos) { if (!movido) { entra(-1); mov(x.cuenta, x.importe, `${x.concepto}: sin mover aún`); } }
-      else if (x.desdeAntes) { if (movido) { entra(1); mov(x.cuenta, -x.importe, `${x.concepto}: movido a los fondos`); } }
-      else if (movido) { if (x.cuenta) { linea(x.cuenta, `Ingreso extra: ${x.concepto}`, x.importe); linea(x.cuenta, "…movido a los fondos", -x.importe); } entra(1); }
+      else if (x.desdeAntes) { if (movido) { entra(1); mov(x.cuenta, -x.importe, `${x.concepto}: pasado a las huchas`); } }
+      else if (movido) { if (x.cuenta) { linea(x.cuenta, `Ingreso extra: ${x.concepto}`, x.importe); linea(x.cuenta, "…pasado a las huchas", -x.importe); } entra(1); }
       else mov(x.cuenta, x.importe, `Ingreso extra: ${x.concepto} (sin mover)`);
     });
     const reales = d.imprevistos.filter((i) => i.tipo === "real" && i.fecha > prev.fecha && i.fecha <= fecha);
     reales.forEach((i) => i.origen.forEach((o) => {
       if (ES_FONDO[o.cuenta]) s = E.aplicarEvento(s, { fondo: o.cuenta, importe: o.importe });
-      else if (o.cuenta === "comun") mov("comun", -o.importe, `Gasto extraordinario: ${i.descripcion}`);
+      else if (o.cuenta === "comun") mov("comun", -o.importe, `Gasto extra: ${i.descripcion}`);
       if (o.cuenta === "inversion") aport -= o.importe;
     }));
     // transferencias puntuales entre cuentas
@@ -2022,7 +2024,7 @@
     }
     // el tope de cada cuenta: la Común, el gasto familiar del Anexo; cada persona, su dinero personal del Anexo
     const topeBase = { comun: g.total, personalA: dp.A, personalB: dp.B };
-    const nomTope = { comun: "Gasto familiar del Anexo", personalA: "Dinero personal del Anexo", personalB: "Dinero personal del Anexo" };
+    const nomTope = { comun: "Gasto familiar de vuestras reglas", personalA: "Dinero personal de vuestras reglas", personalB: "Dinero personal de vuestras reglas" };
     OPERATIVOS.forEach((k) => {
       const an = anterior[k];
       const red = an ? r2(Math.min(topeBase[k], an.rojo)) : 0;
@@ -2306,13 +2308,13 @@
   }
 
   /* ---------- avisos ---------- */
-  const NOMBRE_FONDO = { fondoPersonalMiembroA: "Fondo personal A", fondoPersonalMiembroB: "Fondo personal B", fondoEmergencia: "Emergencia", fondoObjetivos: "Objetivos", fondoInversion: "Inversión" };
+  const NOMBRE_FONDO = { fondoPersonalMiembroA: "Colchón A", fondoPersonalMiembroB: "Colchón B", fondoEmergencia: "Emergencia", fondoObjetivos: "Objetivos", fondoInversion: "Inversión" };
   function nombresFondo(params) {
-    return Object.assign({}, NOMBRE_FONDO, { fondoPersonalMiembroA: "Fondo personal de " + params.familia.nombreMiembroA, fondoPersonalMiembroB: "Fondo personal de " + params.familia.nombreMiembroB });
+    return Object.assign({}, NOMBRE_FONDO, { fondoPersonalMiembroA: "Colchón de " + params.familia.nombreMiembroA, fondoPersonalMiembroB: "Colchón de " + params.familia.nombreMiembroB });
   }
   function nombreCuenta(c, params) {
     const A = params.familia.nombreMiembroA, B = params.familia.nombreMiembroB;
-    return { personalA: "Fondo personal de " + A, personalB: "Fondo personal de " + B, comun: "Cuenta común", emergencia: "Emergencia", objetivos: "Objetivos", inversion: "Inversión" }[c] || c;
+    return { personalA: "Colchón de " + A, personalB: "Colchón de " + B, comun: "Cuenta común", emergencia: "Emergencia", objetivos: "Objetivos", inversion: "Inversión" }[c] || c;
   }
   /** Nombre de cualquier cuenta de una transferencia: día a día, fondo o cuenta de un niño */
   function nombreCuentaT(c, params, d) {
@@ -2491,14 +2493,14 @@
     const persTot = ini.saldos.fondoPersonalMiembroA + ini.saldos.fondoPersonalMiembroB;
     const persObj = fp.objetivoMiembroA + fp.objetivoMiembroB;
     const F = E.FASES;
-    if (A.fase === F.FASE1) A.faseInfo = { n: 1, nombre: "Completar fondos personales", progreso: persObj ? Math.min(1, persTot / persObj) : 1, actual: persTot, meta: persObj };
-    else if (A.fase === F.FASE2) A.faseInfo = { n: 2, nombre: "Fondo de emergencia", progreso: A.objetivoEmergencia ? Math.min(1, ini.saldos.fondoEmergencia / A.objetivoEmergencia) : 1, actual: ini.saldos.fondoEmergencia, meta: A.objetivoEmergencia };
-    else if (A.fase === F.REPOSICION_FASE3) A.faseInfo = { n: 3, nombre: "Reponer fondos personales", progreso: persObj ? Math.min(1, persTot / persObj) : 1, actual: persTot, meta: persObj };
+    if (A.fase === F.FASE1) A.faseInfo = { n: 1, nombre: "Llenar los colchones", progreso: persObj ? Math.min(1, persTot / persObj) : 1, actual: persTot, meta: persObj };
+    else if (A.fase === F.FASE2) A.faseInfo = { n: 2, nombre: "Hucha de emergencia", progreso: A.objetivoEmergencia ? Math.min(1, ini.saldos.fondoEmergencia / A.objetivoEmergencia) : 1, actual: ini.saldos.fondoEmergencia, meta: A.objetivoEmergencia };
+    else if (A.fase === F.REPOSICION_FASE3) A.faseInfo = { n: 3, nombre: "Reponer los colchones", progreso: persObj ? Math.min(1, persTot / persObj) : 1, actual: persTot, meta: persObj };
     else A.faseInfo = { n: 3, nombre: "Objetivos e inversión", progreso: 1, actual: null, meta: null };
     // próximo hito
     const cand = [];
-    if (A.hitos.personales && !A.hitos.personales.ya) cand.push({ k: A.hitos.personales.k, mes: A.hitos.personales.mes, nombre: "Fondos personales completos" });
-    if (A.hitos.emergencia && !A.hitos.emergencia.ya) cand.push({ k: A.hitos.emergencia.k, mes: A.hitos.emergencia.mes, nombre: "Fondo de emergencia completo" });
+    if (A.hitos.personales && !A.hitos.personales.ya) cand.push({ k: A.hitos.personales.k, mes: A.hitos.personales.mes, nombre: "Colchones llenos" });
+    if (A.hitos.emergencia && !A.hitos.emergencia.ya) cand.push({ k: A.hitos.emergencia.k, mes: A.hitos.emergencia.mes, nombre: "Hucha de emergencia llena" });
     const cambioFase = A.proy.find((p) => p.fase !== A.fase);
     cand.sort((a, b) => a.k - b.k);
     A.proximoHito = cand[0] || null;
@@ -2589,8 +2591,8 @@
 
   function avisosVacio(d) {
     const out = [];
-    if (!d.anexo.length) out.push({ nivel: "accion", titulo: "Configura el Anexo I", texto: "Ingresos, gasto familiar y objetivos. Sin esto la app no puede calcular.", ruta: "configuracion" });
-    out.push({ nivel: "accion", titulo: "Registra tu primera medición", texto: "Apunta el saldo de cada fondo y cuenta para empezar.", ruta: "registrar" });
+    if (!d.anexo.length) out.push({ nivel: "accion", titulo: "Apunta vuestras reglas", texto: "Ingresos, gasto familiar y objetivos. Sin esto la app no puede calcular.", ruta: "configuracion" });
+    out.push({ nivel: "accion", titulo: "Haced la primera foto de saldos", texto: "Apunta el saldo de cada hucha y cuenta para empezar.", ruta: "registrar" });
     return out;
   }
 
@@ -2604,24 +2606,24 @@
     const hoy = A.hoy;
     // 1. falta registro
     const mesHoy = ymDe(hoy);
-    if (diaDe(hoy) >= 5 && A.base < mesHoy) out.push({ nivel: "accion", titulo: "Toca registrar saldos", texto: `La última medición es del ${fechaLarga(A.ini.ultimo.fecha)}.`, ruta: "registrar" });
+    if (diaDe(hoy) >= 5 && A.base < mesHoy) out.push({ nivel: "accion", titulo: "Toca la foto de saldos", texto: `La última foto de saldos es del ${fechaLarga(A.ini.ultimo.fecha)}.`, ruta: "registrar" });
     // 2. órdenes que cambiar
     if (A.comparacion.hayConf) {
       if (A.comparacion.cambios.length) out.push({
         nivel: "accion", clave: "ordenes",
-        titulo: `Cambia ${A.comparacion.cambios.length} ${A.comparacion.cambios.length > 1 ? "órdenes" : "orden"} antes del día ${diaOrd}`,
+        titulo: `Cambia ${A.comparacion.cambios.length} ${A.comparacion.cambios.length > 1 ? "transferencias" : "transferencia"} antes del día ${diaOrd}`,
         texto: `Para el ciclo de ${mesLargo(A.cicloOrdenes)}.`,
         lineas: A.comparacion.cambios.map((c) => ({ t: `${nm(c.miembro)} → ${c.nombre}`, v: `${eur(c.configurada)} → ${eur(c.toca)}`, d: r2(c.toca - c.configurada) })),
         ruta: "este-mes",
       });
-    } else out.push({ nivel: "info", titulo: "Apunta tus órdenes permanentes", texto: `Así la app te avisará de cuáles cambiar antes del día ${diaOrd}.`, ruta: "configuracion" });
+    } else out.push({ nivel: "info", titulo: "Apunta tus transferencias automáticas", texto: `Así la app te avisará de cuáles cambiar antes del día ${diaOrd}.`, ruta: "configuracion" });
     // 3. cambios futuros
     if (A.cambiosFuturos.length) {
       const c = A.cambiosFuturos[0];
       out.push({
         nivel: "info", clave: "futuros",
-        titulo: `En ${mesLargo(c.mes)} ${c.cambios.length > 1 ? "cambian " + c.cambios.length + " órdenes" : "cambia 1 orden"}`,
-        texto: c.fase !== A.fase ? `Empieza la ${nombreFase(c.fase).toLowerCase()}.` : "Lo marca la proyección.",
+        titulo: `En ${mesLargo(c.mes)} ${c.cambios.length > 1 ? "cambian " + c.cambios.length + " transferencias" : "cambia 1 orden"}`,
+        texto: c.fase !== A.fase ? `Empieza la ${nombreFase(c.fase).toLowerCase()}.` : "Lo marca la previsión.",
         lineas: c.cambios.map((x) => ({ t: `${nm(x.miembro)} → ${dName(x.destino, x.miembro)}`, v: `${eur(x.antes)} → ${eur(x.despues)}`, d: r2(x.despues - x.antes) })),
       });
     }
@@ -2641,26 +2643,26 @@
       if (lineas.length) out.push({
         nivel: "atencion", clave: "saldos",
         titulo: `${lineas.length} saldo${lineas.length > 1 ? "s" : ""} distinto${lineas.length > 1 ? "s" : ""} de lo previsto`,
-        texto: esp.reales.length ? `Ya descuenta ${esp.reales.map((i) => `${i.descripcion} (${eur2(i.importe)})`).join(", ")}.` : `Comparado con la medición del ${fechaCorta(esp.prev.fecha)}.`,
+        texto: esp.reales.length ? `Ya descuenta ${esp.reales.map((i) => `${i.descripcion} (${eur2(i.importe)})`).join(", ")}.` : `Comparado con la foto de saldos del ${fechaCorta(esp.prev.fecha)}.`,
         lineas,
       });
     }
     // 5. excedentes y descubiertos
     const ex = A.excedentes;
     ex.filas.forEach((f) => {
-      if (f.descubierto > 0) out.push({ nivel: "accion", titulo: `Faltan ${eur(f.descubierto)} en ${nombreOperativa(f.clave, P)}`, texto: `Quedan ${eur(f.pendiente)} en domiciliaciones este mes y el saldo era ${eur(f.saldoReal)}. Cúbrelo antes del próximo recibo.` });
+      if (f.descubierto > 0) out.push({ nivel: "accion", titulo: `Faltan ${eur(f.descubierto)} en ${nombreOperativa(f.clave, P)}`, texto: `Quedan ${eur(f.pendiente)} en recibos este mes y el saldo era ${eur(f.saldoReal)}. Cúbrelo antes del próximo recibo.` });
     });
     const porMover = A.porMover || [];
     if (porMover.length) out.push({
       nivel: "accion", clave: "porMover",
-      titulo: `Mueve ${eur2(porMover.reduce((a, x) => a + x.importe, 0))} de dinero extra a los fondos`,
-      texto: `Destino según la fase: ${ex.destino.nombre}. No cuenta como ahorro del mes. Cuando lo hagáis, confirmadlo.`,
+      titulo: `Mueve ${eur2(porMover.reduce((a, x) => a + x.importe, 0))} de dinero extra a las huchas`,
+      texto: `Destino según la etapa: ${ex.destino.nombre}. No cuenta como ahorro del mes. Cuando lo hagáis, confirmadlo.`,
       lineas: porMover.map((x) => ({ t: `${x.concepto}: de ${nombreOperativa(x.cuenta, P)} a ${x.aFondos ? Object.keys(x.aFondos).map((f) => nom[f]).join(" y ") : ex.destino.nombre}`, v: eur2(x.importe), act: "mov-hecho", ref: x.ref, btn: "Ya está movido" })),
     });
     if (ex.total > 0) out.push({
       nivel: "accion", clave: "excedente",
       titulo: `Os sobraron ${eur(ex.total)} del día a día: muévelos el mes que viene`,
-      texto: `Destino: ${ex.destino.nombre}. Ya descuenta las domiciliaciones pendientes y el dinero extra.`,
+      texto: `Destino: ${ex.destino.nombre}. Ya descuenta los recibos pendientes y el dinero extra.`,
       lineas: ex.filas.filter((f) => f.excedente > 0).map((f) => ({ t: nombreOperativa(f.clave, P), v: `${eur(f.excedente)} sobre ${eur(f.limite)}` })),
       ruta: "este-mes",
     });
@@ -2671,8 +2673,8 @@
       const media = r2(difs.reduce((a, x) => a + x, 0) / 3);
       if (Math.abs(media) >= 10 && difs.every((x) => Math.sign(x) === Math.sign(media) && Math.abs(x) >= 3)) out.push({
         nivel: "info", clave: "nomina",
-        titulo: `La nómina de ${nm(m)} lleva 3 meses unos ${eur(Math.abs(media))} ${media < 0 ? "por debajo" : "por encima"} del Anexo`,
-        texto: "Si va a seguir así (IRPF, complementos…), actualiza el Anexo para que el plan y las órdenes cuadren.",
+        titulo: `La nómina de ${nm(m)} lleva 3 meses unos ${eur(Math.abs(media))} ${media < 0 ? "por debajo" : "por encima"} de vuestras reglas`,
+        texto: "Si va a seguir así (IRPF, complementos…), actualiza vuestras reglas para que el plan y las transferencias cuadren.",
         lineas: conNom.map((e) => ({ t: mesLargo(addMonths(mesBaseDeFecha(e.fecha), -1)), v: eur(difNomina(d, e)[m], { signo: true }) })),
         ruta: "configuracion",
       });
@@ -2684,7 +2686,7 @@
       out.push({
         nivel: pu.dif < 0 ? "atencion" : "ok",
         titulo: `Vais ${eur(Math.abs(pu.dif))} ${pu.dif < 0 ? "por debajo" : "por encima"} del plan`,
-        texto: (imp.length ? `Gastos extraordinarios desde el inicio: ${eur2(pu.sumaAcum)} (${imp.slice(0, 3).map((i) => i.descripcion).join(", ")}${imp.length > 3 ? "…" : ""}).` : "Sin gastos extraordinarios registrados en ese periodo.") + (A.plan.cascada && A.plan.cascada.desvios > 0 ? ` Sacado de los ahorros para el día a día: ${eur2(A.plan.cascada.desvios)}.` : ""),
+        texto: (imp.length ? `Gastos extra desde el inicio: ${eur2(pu.sumaAcum)} (${imp.slice(0, 3).map((i) => i.descripcion).join(", ")}${imp.length > 3 ? "…" : ""}).` : "Sin gastos extra registrados en ese periodo.") + (A.plan.cascada && A.plan.cascada.desvios > 0 ? ` Sacado de los ahorros para el día a día: ${eur2(A.plan.cascada.desvios)}.` : ""),
         ruta: "ahorro",
       });
     }
@@ -2696,10 +2698,10 @@
         if (!x.decidida && x.ventana && x.empezada) out.push({
           nivel: "accion", clave: "proteccion",
           titulo: `Proteger «${x.nombre}» de la bolsa`,
-          texto: `${eur(x.deInv)} de esta meta saldrían de Inversión en ${mesLargo(x.mes)}. Ventana de ${anios}: ${x.ventana.motivo}. ` +
-            (x.totalRedirige > 0 ? `Propuesta: desde ${mesLargo(x.desde)}, lo que el plan manda a Inversión va a Objetivos: ${x.primerMes > 0 ? `${eur(x.primerMes)} el primer mes en las órdenes` : "las órdenes"}${x.totalPaga > 0 ? " y la parte de las pagas extra" : ""}, ${eur(x.totalRedirige)} en total. ` : "Ahora el plan apenas manda dinero a Inversión. ") +
+          texto: `${eur(x.deInv)} de esta meta saldrían de Inversión en ${mesLargo(x.mes)}. Conviene empezar ${anios} antes: ${x.ventana.motivo}. ` +
+            (x.totalRedirige > 0 ? `Propuesta: desde ${mesLargo(x.desde)}, lo que el plan manda a Inversión va a Objetivos: ${x.primerMes > 0 ? `${eur(x.primerMes)} el primer mes en las transferencias` : "las transferencias"}${x.totalPaga > 0 ? " y la parte de las pagas extra" : ""}, ${eur(x.totalRedirige)} en total. ` : "Ahora el plan apenas manda dinero a Inversión. ") +
             (x.venta > 0 ? `Aun así faltarán ${eur(x.falta)}: desde ${mesLargo(x.ventaDesde)}, vended unos ${eur(x.venta)} al mes de Inversión. ` : "") +
-            "No cambia el Anexo y podéis quitarla cuando queráis.",
+            "No cambia vuestras reglas y podéis quitarla cuando queráis.",
           botones: [{ act: "prot-aplicar", ref: x.metaId, t: "Aplicar", primary: true }, { act: "prot-no", ref: x.metaId, t: "Ahora no" }],
           ruta: "metas",
         });
@@ -2723,7 +2725,7 @@
         if (T > 0 && difO < -0.5 * T) out.push({
           nivel: "atencion", clave: "protOrden",
           titulo: "¿Habéis cambiado la orden de Inversión a Objetivos?",
-          texto: `Este ciclo tocaba desviar ${eur(T)} a Objetivos para proteger ${ultP.map((x) => { const mm = d.metas.find((y) => y.id === x.metaId); return `«${mm ? mm.nombre : "una meta"}»`; }).join(" y ")}, pero Objetivos tiene ${eur(-difO)} menos de lo esperado. Revisad las órdenes de ${BN.m} en ${BN.d}.`,
+          texto: `Este ciclo tocaba desviar ${eur(T)} a Objetivos para proteger ${ultP.map((x) => { const mm = d.metas.find((y) => y.id === x.metaId); return `«${mm ? mm.nombre : "una meta"}»`; }).join(" y ")}, pero Objetivos tiene ${eur(-difO)} menos de lo esperado. Revisad las transferencias de ${BN.m} en ${BN.d}.`,
           ruta: "este-mes",
         });
       }
@@ -2741,7 +2743,7 @@
     // 6b. gasto extraordinario previsto para este mes
     if (A.gastosEsteMes.length) out.push({
       nivel: "accion", clave: "gastoMes",
-      titulo: `Este mes toca ${A.gastosEsteMes.length > 1 ? `${A.gastosEsteMes.length} gastos extraordinarios` : "un gasto extraordinario"}: ${eur2(A.gastosEsteMes.reduce((a, i) => a + i.importe, 0))}`,
+      titulo: `Este mes toca ${A.gastosEsteMes.length > 1 ? `${A.gastosEsteMes.length} gastos extra` : "un gasto extra"}: ${eur2(A.gastosEsteMes.reduce((a, i) => a + i.importe, 0))}`,
       texto: "Cuando lo paguéis, márcalo como ocurrido con su fecha.",
       lineas: A.gastosEsteMes.map((i) => ({ t: i.descripcion, v: i.origen.map((o) => `${eur2(o.importe)} de ${nombreCuenta(o.cuenta, P)}`).join(" · ") })),
       ruta: "extraordinarios",
@@ -2749,7 +2751,7 @@
     // 7. simulados vencidos
     d.imprevistos.filter((i) => i.tipo === "simulado").forEach((i) => {
       const t = mesObjetivo(i, A.base);
-      if (t < ymDe(hoy)) out.push({ nivel: "info", titulo: `"${i.descripcion}" ya debería haber pasado`, texto: `Estaba simulado para ${mesLargo(t)}. Márcalo como ocurrido o bórralo.`, ruta: "extraordinarios" });
+      if (t < ymDe(hoy)) out.push({ nivel: "info", titulo: `"${i.descripcion}" ya debería haber pasado`, texto: `Estaba previsto para ${mesLargo(t)}. Márcalo como ocurrido o bórralo.`, ruta: "extraordinarios" });
     });
     // 8. pagas extra del próximo ciclo
     if (A.pagasCiclo && A.pagasCiclo.length) {
@@ -2804,14 +2806,14 @@
     return {
       nivel: "accion", clave: "ninosGasto",
       titulo: `Sube el gasto familiar ${eur(sube)} para las cuentas de los niños`,
-      texto: `Desde ${mesLargo(mes)} salen ${eur(ahora)} al mes de la Cuenta común hacia los niños, y el gasto familiar del Anexo (${eur(ref.params.gastoFamiliar.total)}) no ha cambiado desde el ${fechaLarga(ref.vigenteDesde)}. Si no lo subís, saldrá del dinero del día a día. Crea una versión nueva del Anexo.`,
+      texto: `Desde ${mesLargo(mes)} salen ${eur(ahora)} al mes de la Cuenta común hacia los niños, y el gasto familiar de vuestras reglas (${eur(ref.params.gastoFamiliar.total)}) no ha cambiado desde el ${fechaLarga(ref.vigenteDesde)}. Si no lo subís, saldrá del dinero del día a día. Crea una versión nueva de vuestras reglas.`,
       botones: [{ act: "ninos-anexo-ok", ref: String(ahora), t: "Ya está incluido" }],
       ruta: "configuracion",
     };
   }
   function nombreFase(f) {
     const F = E.FASES;
-    return { [F.FASE1]: "Fase 1", [F.FASE2]: "Fase 2", [F.FASE3]: "Fase 3", [F.REPOSICION_FASE3]: "Fase 3 (reposición)" }[f] || f;
+    return { [F.FASE1]: "Etapa 1", [F.FASE2]: "Etapa 2", [F.FASE3]: "Etapa 3", [F.REPOSICION_FASE3]: "Etapa 3 (reponiendo)" }[f] || f;
   }
 
   /* ---------- series para gráficas ---------- */
@@ -2980,14 +2982,14 @@
     const seccion = (t, fn) => { L.push("## " + t, ""); try { fn(); } catch (err) { L.push("(No se ha podido calcular esta parte: " + err.message + ")", ""); } };
     const N = A.nombres;
     L.push("# Resumen calculado por la app", "", `Fecha de hoy: ${hoy}. Familia: ${N.A} (miembro A) y ${N.B} (miembro B). Importes en euros. Los meses son meses de ciclo (AAAA-MM).`, "");
-    if (A.vacio) { L.push("Todavía no hay ninguna medición (saldos registrados), así que no hay proyecciones."); return L.join("\n"); }
+    if (A.vacio) { L.push("Todavía no hay ninguna foto de saldos (saldos registrados), así que no hay previsión."); return L.join("\n"); }
     const ult = A.ini.ultimo;
     seccion("Situación actual", () => {
-      L.push(`- Última medición: ${ult.fecha}${ult.tipo === "real" ? "" : " (" + ult.tipo + ")"}. Número de mediciones: ${d.estados.filter((x) => x.tipo !== "plan").length}.`);
-      L.push(`- Fase del plan: ${nombreFase(A.fase)} — ${A.faseInfo.nombre}${A.faseInfo.meta ? ` (${e(A.faseInfo.actual)} de ${e(A.faseInfo.meta)}, ${Math.round(A.faseInfo.progreso * 100)} %)` : ""}.`);
+      L.push(`- Última foto de saldos: ${ult.fecha}${ult.tipo === "real" ? "" : " (" + ult.tipo + ")"}. Número de fotos de saldos: ${d.estados.filter((x) => x.tipo !== "plan").length}.`);
+      L.push(`- Etapa del plan: ${nombreFase(A.fase)} — ${A.faseInfo.nombre}${A.faseInfo.meta ? ` (${e(A.faseInfo.actual)} de ${e(A.faseInfo.meta)}, ${Math.round(A.faseInfo.progreso * 100)} %)` : ""}.`);
       const s = ult.saldos;
-      L.push(`- Fondos en la última medición: Fondo personal ${N.A} ${e(s.fondoPersonalMiembroA)}, Fondo personal ${N.B} ${e(s.fondoPersonalMiembroB)}, Emergencia ${e(s.fondoEmergencia)}, Objetivos ${e(s.fondoObjetivos)}, Inversión ${e(s.fondoInversion)}.`);
-      L.push(`- Patrimonio (suma de los fondos, sin cuentas del día a día ni niños): ${e(A.patrimonioMedido)}.${A.deltaPrevio != null ? ` Cambio frente a la medición anterior: ${e(A.deltaPrevio)}.` : ""}`);
+      L.push(`- Huchas en la última foto de saldos: Colchón ${N.A} ${e(s.fondoPersonalMiembroA)}, Colchón ${N.B} ${e(s.fondoPersonalMiembroB)}, Emergencia ${e(s.fondoEmergencia)}, Objetivos ${e(s.fondoObjetivos)}, Inversión ${e(s.fondoInversion)}.`);
+      L.push(`- Patrimonio (suma de las huchas, sin cuentas del día a día ni niños): ${e(A.patrimonioMedido)}.${A.deltaPrevio != null ? ` Cambio frente a la foto de saldos anterior: ${e(A.deltaPrevio)}.` : ""}`);
       const o = ult.operativos || {};
       L.push(`- Cuentas del día a día (${BN.d}): Común ${e(o.comun)}, ${N.A} ${e(o.personalA)}, ${N.B} ${e(o.personalB)}. Total ${e(A.operativasTotal)}.`);
       L.push(`- Inversión (bolsa): vale ${e(A.inversion.valor)}, aportado ${e(A.inversion.aportado)}, resultado ${e(A.inversion.resultado)} (${(A.inversion.pct * 100).toFixed(1)} %).`);
@@ -2997,24 +2999,24 @@
       const ints = Object.keys(A.intereses || {});
       if (ints.length) L.push(`- Intereses de las huchas (bruto al año): ${ints.map((f) => `${{ fondoPersonalMiembroA: `colchón de ${A.nombres.A}`, fondoPersonalMiembroB: `colchón de ${A.nombres.B}`, fondoEmergencia: "Emergencia", fondoObjetivos: "Objetivos" }[f]} ${String(A.intereses[f]).replace(".", ",")} %`).join(", ")}. La previsión los suma netos del 19 % de IRPF (unos ${e(A.interesesMes)} el primer mes).`);
       L.push(`- Bancos: día a día ${BN.d}; colchones y emergencia ${BN.c}; Objetivos e Inversión ${BN.m}.`);
-      L.push(`- Fondo de emergencia: objetivo ${e(A.objetivoEmergencia)} (${A.coberturaObjetivo} meses de nivel de vida de ${e(A.nivelVida)}); cubre ahora ${A.cobertura.toFixed(1)} meses.`);
+      L.push(`- Hucha de emergencia: objetivo ${e(A.objetivoEmergencia)} (${A.coberturaObjetivo} meses de nivel de vida de ${e(A.nivelVida)}); cubre ahora ${A.cobertura.toFixed(1)} meses.`);
       if (A.proximoHito) L.push(`- Próximo hito: ${A.proximoHito.nombre} en ${A.proximoHito.mes}.`);
-      if (A.cambioFase) L.push(`- Próximo cambio de fase: a ${nombreFase(A.cambioFase.fase)} en ${A.cambioFase.mes}.`);
+      if (A.cambioFase) L.push(`- Próximo cambio de etapa: a ${nombreFase(A.cambioFase.fase)} en ${A.cambioFase.mes}.`);
       L.push("");
     });
     seccion("Para gastar este ciclo («¿Cómo voy?», control del gasto a mitad de mes)", () => {
       const G = A.gastoCiclo;
       if (!G || G.sinDatos) { L.push("Sin datos: hace falta una foto de saldos.", ""); return; }
-      if (G.cambio) { L.push("Hoy es del día 1 al 4: se mezclan la nómina nueva y las órdenes, no se mide. El control vuelve tras la foto del día 5.", ""); return; }
-      L.push(`Ciclo del ${G.inicio} al ${G.ultimo} (el ciclo va del día 5 al día 4 siguiente; día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. Cada cuenta tiene su TOPE: la Común, el gasto familiar del Anexo; cada persona, su dinero personal del Anexo. «Gastado» = solo gasto del día a día desde la foto (ni recibos ni transferencias); un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente, así el gastado nunca sale negativo. «Para gastar este ciclo» (puede gastar) = el MENOR de lo que queda del tope y de lo que hay en la cuenta menos las domiciliaciones que faltan hasta el día 4 (− la nómina nueva si ya ha entrado; el dinero que entra el 1–3 es del ciclo siguiente): el tope nunca deja la cuenta en rojo. «Al día» = eso entre los días que quedan hasta el día 4. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. La tarjeta de Hoy enseña la suma de las tres cuentas.`, "");
+      if (G.cambio) { L.push("Hoy es del día 1 al 4: se mezclan la nómina nueva y las transferencias, no se mide. El control vuelve tras la foto del día 5.", ""); return; }
+      L.push(`Ciclo del ${G.inicio} al ${G.ultimo} (el ciclo va del día 5 al día 4 siguiente; día ${G.dias} de ${G.diasVentana})${G.estimado ? "; sin foto de saldos de este ciclo, se parte de lo esperado" : ""}. Cada cuenta tiene su TOPE: la Común, el gasto familiar de vuestras reglas; cada persona, su dinero personal de vuestras reglas. «Gastado» = solo gasto del día a día desde la foto (ni recibos ni transferencias); un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente, así el gastado nunca sale negativo. «Para gastar este ciclo» (puede gastar) = el MENOR de lo que queda del tope y de lo que hay en la cuenta menos los recibos que faltan hasta el día 4 (− la nómina nueva si ya ha entrado; el dinero que entra el 1–3 es del ciclo siguiente): el tope nunca deja la cuenta en rojo. «Al día» = eso entre los días que quedan hasta el día 4. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. La tarjeta de Hoy enseña la suma de las tres cuentas.`, "");
       const nomK = { comun: "Común", personalA: N.A, personalB: N.B };
-      tabla(["Cuenta", "Tope del ciclo", "Última medición", "Había", "Gastado desde la foto", "Queda del tope", "Domiciliaciones que faltan hasta el 4", "Libre (tras ellas)", "Para gastar este ciclo", "Al día", "Manda", "Tope bajado (cuenta en rojo al acabar el ciclo anterior)"],
+      tabla(["Cuenta", "Tope del ciclo", "Última foto de saldos", "Había", "Gastado desde la foto", "Queda del tope", "Recibos que faltan hasta el 4", "Libre (tras ellas)", "Para gastar este ciclo", "Al día", "Manda", "Tope bajado (cuenta en rojo al acabar el ciclo anterior)"],
         OPERATIVOS.map((k) => { const e = (n) => eur2(n); const p = G.presupuesto[k], c = G.cuentas[k], m = c.med; return [nomK[k], e(p.tope), m ? m.fecha : "—", m ? e(m.saldo) : "—", m ? e(m.gastado) : "—", m ? e(m.quedaTope) : "—", m ? e(m.pendientesCiclo) : "—", m ? e(m.libreCiclo) : "—", m ? e(m.puedeGastar) : "—", m && m.porDia != null ? e(m.porDia) : "—", m ? (m.manda === "caja" ? "la caja" : "el tope") : "—", p.anterior && p.anterior.reduccion ? e(p.anterior.reduccion) : "no"]; }));
       if (G.total.puedeGastar != null) L.push(`- Entre las tres (lo de la tarjeta de Hoy): ${eur2(G.total.puedeGastar)} para gastar hasta el ${G.ultimo}${G.total.porDia != null ? `, ${eur2(G.total.porDia)} al día` : ""}; ya descontados ${eur2(G.total.pendientes)} de recibos.`);
       OPERATIVOS.forEach((k) => { const p = G.presupuesto[k]; L.push(`- De dónde sale lo de ${nomK[k]}: ${p.lineas.map((l) => `${l.t} ${eur2(l.v)}`).join("; ") || "nada"}. Empezó el ciclo con ${eur2(p.inicio)}.`); });
       L.push("");
     });
-    seccion("Plan vigente (Anexo I de hoy)", () => {
+    seccion("Plan vigente (Reglas de hoy)", () => {
       const P = A.params;
       L.push(`- Nóminas: ${N.A} ${e(P.ingresos.miembroA)}, ${N.B} ${e(P.ingresos.miembroB)} (total ${e(A.ingresos)}).`);
       L.push(`- Gasto familiar: ${e(P.gastoFamiliar.total)} al mes. Dinero personal: ${e(A.dineroPersonal.total)} al mes.`);
@@ -3024,7 +3026,7 @@
       const pg = (l) => (l || []).map((x) => `mes ${x.mes}: ${e(x.importe)}`).join(", ") || "ninguna";
       L.push(`- Pagas extra: ${N.A} ${pg(pe.miembroA)}; ${N.B} ${pg(pe.miembroB)}.`);
       const eq = equivalenteMensual(d, ymDe(hoy));
-      L.push(`- Recibos domiciliados (media al mes): Común ${e(eq.comun)}, ${N.A} ${e(eq.personalA)}, ${N.B} ${e(eq.personalB)}.`);
+      L.push(`- Recibos (media al mes): Común ${e(eq.comun)}, ${N.A} ${e(eq.personalA)}, ${N.B} ${e(eq.personalB)}.`);
       // lo que enseña la tarjeta de recibos de Hoy: este mes, el siguiente y la media de un año (rojo si el siguiente pasa de la media)
       if ((d.domiciliaciones || []).length) {
         const ymH = ymDe(hoy), tot = (ym) => r2(recibosMes(d, ym).reduce((a, x) => a + x.importe, 0));
@@ -3032,26 +3034,26 @@
         const sig = tot(addMonths(ymH, 1));
         L.push(`- Recibos por mes natural: ${ymH} ${e(tot(ymH))}; mes siguiente (${addMonths(ymH, 1)}) ${e(sig)}; media de los 12 meses desde este ${e(media)}${sig > media + 0.5 ? " → el mes siguiente pasa de la media (en Hoy sale en rojo)" : ""}.`);
       }
-      L.push(`- Versiones del Anexo I: ${d.anexo.map((x) => `${x.vigenteDesde} (${(x.motivo || "").trim() || "sin motivo"})`).join("; ")}.`, "");
+      L.push(`- Versiones de las reglas: ${d.anexo.map((x) => `${x.vigenteDesde} (${(x.motivo || "").trim() || "sin motivo"})`).join("; ")}.`, "");
     });
     seccion("Ahorro mes a mes", () => {
       const serie = serieAhorro(d, A);
       const pas = serie.filter((m) => !m.proy), fut = serie.filter((m) => m.proy);
       const fila = (m) => [m.mes + (m.proy ? " (plan)" : ""), e(m.ingTotal), e(m.ahorrado), e(m.aPatrimonio), e(m.ah.ninos), e(m.gastado), Math.round(m.pct * 100) + " %", e(m.extraord), e(m.desvio)];
-      const cab = ["Mes", "Ingresos", "Ahorrado", "A patrimonio", "A niños", "Gastado", "% ahorro", "Extraordinarios desde fondos", "Sacado de ahorros"];
+      const cab = ["Mes", "Ingresos", "Ahorrado", "A patrimonio", "A niños", "Gastado", "% ahorro", "Gastos extra desde las huchas", "Sacado de ahorros"];
       if (pas.length) {
         const t = sumaAhorro(pas), t12 = sumaAhorro(pas.slice(-12));
-        L.push(`Real (entre mediciones): ${pas.length} meses. Total ahorrado ${e(t.ahorrado)}; media mensual de ahorro ${e(t.ahorrado / pas.length)}; ${Math.round(t.pct * 100)} % de lo ingresado. Últimos 12 meses (o los que haya): ahorrado ${e(t12.ahorrado)}, media ${e(t12.ahorrado / Math.max(1, t12.n))} al mes.`, "");
+        L.push(`Real (entre fotos de saldos): ${pas.length} meses. Total ahorrado ${e(t.ahorrado)}; media mensual de ahorro ${e(t.ahorrado / pas.length)}; ${Math.round(t.pct * 100)} % de lo ingresado. Últimos 12 meses (o los que haya): ahorrado ${e(t12.ahorrado)}, media ${e(t12.ahorrado / Math.max(1, t12.n))} al mes.`, "");
         tabla(cab, pas.map(fila));
-      } else L.push("Real: aún no hay dos mediciones seguidas, así que no hay ahorro real medido. La media de ahorro real todavía no se puede calcular; usa la del plan.", "");
+      } else L.push("Real: aún no hay dos fotos de saldos seguidas, así que no hay ahorro real medido. La media de ahorro real todavía no se puede calcular; usa la del plan.", "");
       if (fut.length) {
         const t = sumaAhorro(fut.slice(0, 12));
         L.push(`Previsto por el plan (próximos ${Math.min(12, fut.length)} meses): ahorro medio ${e(t.ahorrado / Math.max(1, t.n))} al mes (${Math.round(t.pct * 100)} % de los ingresos).`, "");
         tabla(cab, fut.slice(0, 12).map(fila));
       }
     });
-    seccion("Patrimonio: histórico y proyección", () => {
-      L.push("La proyección sigue el plan (aportaciones, pagas, metas y gastos previstos). En la columna «Plan» la bolsa cuenta solo lo aportado, sin ganar ni perder. Las columnas «bolsa mala / media / buena» suman al resto de fondos la horquilla de la bolsa (simulación con el perfil de inversión: 10 % peor, mitad, 10 % mejor).", "");
+    seccion("Patrimonio: histórico y previsión", () => {
+      L.push("La previsión sigue el plan (aportaciones, pagas, metas y gastos previstos). En la columna «Plan» la bolsa cuenta solo lo aportado, sin ganar ni perder. Las columnas «bolsa mala / media / buena» suman al resto de huchas el rango de la bolsa (cálculo con el perfil de inversión: 10 % peor, mitad, 10 % mejor).", "");
       const hist = seriePatrimonio(d, A).filter((p) => !p.proy);
       tabla(["Mes", "Patrimonio medido"], hist.map((p) => [p.mes, e(p.total)]));
       // proyección a 20 años con el mismo cálculo que la app (gastos previstos, ingresos previstos, metas y protección)
@@ -3060,11 +3062,11 @@
       const banda = bandaInversion(d, A, 400, pr);
       const bm = {}; (banda ? banda.meses : []).forEach((x) => (bm[x.mes] = x));
       const fila = (p) => { const tot = totalFondos(p.saldos), b = bm[p.mes]; const sin = tot - p.saldos.fondoInversion; return [p.mes, e(tot), b ? e(sin + b.malo) : "", b ? e(sin + b.medio) : "", b ? e(sin + b.bueno) : "", e(p.saldos.fondoEmergencia), e(p.saldos.fondoObjetivos), e(p.saldos.fondoInversion), nombreFase(p.fase)]; };
-      const cab = ["Mes", "Plan", "Con bolsa mala", "Con bolsa media", "Con bolsa buena", "Emergencia", "Objetivos", "Inversión (aportado)", "Fase"];
+      const cab = ["Mes", "Plan", "Con bolsa mala", "Con bolsa media", "Con bolsa buena", "Emergencia", "Objetivos", "Inversión (aportado)", "Etapa"];
       L.push(`Mes a mes (próximos ${Math.min(36, pr.length)} meses):`, "");
       tabla(cab, pr.slice(0, 36).map(fila));
       const anual = pr.filter((p, i) => i >= 36 && p.mes.endsWith("-12"));
-      if (anual.length) { L.push("Después, a diciembre de cada año (hasta 20 años vista; los cambios de sueldo futuros que no estén en el Anexo no se conocen):", ""); tabla(cab, anual.map(fila)); }
+      if (anual.length) { L.push("Después, a diciembre de cada año (hasta 20 años vista; los cambios de sueldo futuros que no estén en vuestras reglas no se conocen):", ""); tabla(cab, anual.map(fila)); }
       if (banda) L.push(`Perfil de la bolsa usado: ${banda.escenario.nombre || banda.escenario.perfil} (rentabilidad media ${banda.escenario.rentabilidad} % al año, volatilidad ${banda.escenario.volatilidad} %).`, "");
     });
     seccion("Metas", () => {
@@ -3072,7 +3074,7 @@
       const M = A.metas;
       L.push(`Objetivos hoy: ${e(M.saldoObjetivos)}; comprometido para metas ${e(M.comprometido)}; libre ${e(M.libre)}.`, "");
       tabla(["Meta", "Mes", "Importe", "Sale de Objetivos", "Sale de Inversión", "Falta", "¿Llega?", "Fecha realista si no llega", "Apartado hoy"],
-        M.instancias.map((it) => [it.meta.nombre + (it.meta.recurrente ? " (cada año)" : ""), it.mes, e(it.meta.importe), e(it.deObj), e(it.deInv), e(it.falta), it.llega ? "sí" : "no", it.fechaRealista || (it.llega ? "" : "más allá de la proyección"), e(it.apartadoObj + it.apartadoInv)]));
+        M.instancias.map((it) => [it.meta.nombre + (it.meta.recurrente ? " (cada año)" : ""), it.mes, e(it.meta.importe), e(it.deObj), e(it.deInv), e(it.falta), it.llega ? "sí" : "no", it.fechaRealista || (it.llega ? "" : "más allá de la previsión"), e(it.apartadoObj + it.apartadoInv)]));
       if (M.vencidas.length) L.push(`Metas vencidas sin marcar como pagadas: ${M.vencidas.map((v) => v.meta.nombre + " (" + v.mes + ")").join(", ")}.`, "");
       // bolsa: riesgo, impuestos al vender y protección de cada meta que usa Inversión
       Object.values(riesgoMetas(d, A)).forEach((r) => {
@@ -3094,15 +3096,15 @@
         L.push(`### ${n.nombre}`, `- Entidad ${n.entidad}; titular ${n.titular === "A" ? N.A : N.B}; empieza ${n.inicio}; horizonte ${n.horizonte} años (hasta ${r.fin}); aportación mensual actual ${e(r.mensual)}.`);
         L.push(`- Aportado hasta hoy: ${e(r.aportado.total)}${r.valor ? `; último valor apuntado ${e(r.valor.valor)} el ${r.valor.fecha} (resultado ${e(r.resultado)})` : "; aún sin valor apuntado"}.`, "");
         const h = horquillaNino(d, n, hoy, 400);
-        L.push(`Proyección a diciembre de cada año (perfil ${h.escenario.nombre || h.escenario.perfil}: ${h.escenario.rentabilidad} % medio, volatilidad ${h.escenario.volatilidad} %):`, "");
+        L.push(`Previsión a diciembre de cada año (perfil ${h.escenario.nombre || h.escenario.perfil}: ${h.escenario.rentabilidad} % medio, volatilidad ${h.escenario.volatilidad} %):`, "");
         tabla(["Mes", "Aportado", "Caso malo", "Caso normal", "Caso bueno"], h.meses.filter((x, i) => x.mes.endsWith("-12") || i === h.meses.length - 1).map((x) => [x.mes, e(x.aportado), e(x.malo), e(x.medio), e(x.bueno)]));
       });
     });
-    seccion("Plan frente a real (cada medición)", () => {
+    seccion("Plan frente a real (cada foto de saldos)", () => {
       const pts = (A.plan && A.plan.puntos) || [];
-      if (!pts.length) { L.push("Sin mediciones.", ""); return; }
+      if (!pts.length) { L.push("Sin fotos de saldos.", ""); return; }
       L.push("«Plan» es lo que se esperaba tener según el plan; «Real» lo medido (la bolsa cuenta por lo aportado); «Diferencia» = real − plan; «Mercado» = lo que la bolsa ha ganado o perdido.", "");
-      tabla(["Mes", "Fecha", "Plan", "Real", "Diferencia", "Valor con bolsa", "Mercado", "Gastos extraordinarios acumulados"], pts.map((p) => [p.mes, p.fecha, e(p.plan), e(p.real), e(p.dif), e(p.valor), e(p.mercado), e(p.sumaAcum)]));
+      tabla(["Mes", "Fecha", "Plan", "Real", "Diferencia", "Valor con bolsa", "Mercado", "Gastos extra acumulados"], pts.map((p) => [p.mes, p.fecha, e(p.plan), e(p.real), e(p.dif), e(p.valor), e(p.mercado), e(p.sumaAcum)]));
     });
     return L.join("\n");
   }

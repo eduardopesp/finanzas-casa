@@ -53,9 +53,24 @@
     reparto: '<path d="M12 21v-7.5"/><path d="M12 13.5 6 7.5M12 13.5l6-6"/><path d="M6 11.5v-4h4M18 11.5v-4h-4"/><circle cx="12" cy="4.5" r="1.6"/>',
     nomina: '<rect x="3" y="6.5" width="18" height="11" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v5M17.5 9.5v5"/>',
     euro: '<path d="M17.5 6.6A6.5 6.5 0 1 0 17.5 17.4"/><path d="M4.5 10.3h8.5M4.5 13.7h8.5"/>',
+    foto: '<path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.7l1.3-2h5l1.3 2h2.7A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z"/><circle cx="12" cy="12.8" r="3.2"/>',
+    ritmo: '<path d="M4.5 17.5a8.5 8.5 0 1 1 15 0"/><path d="m12 14.5 3.6-4.8"/><circle cx="12" cy="14.5" r="1.2"/>',
+    sale: '<path d="M7 17 17 7M9 7h8v8"/>',
+    entra: '<path d="M17 7 7 17M15 17H7V9"/>',
+    luego: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    reglas: '<rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+    recibo: '<path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5v-17Z"/><path d="M9 8h6M9 11.5h6"/>',
+    banco: '<path d="M4 9.5 12 4.5l8 5H4Z"/><path d="M6.5 12v5M12 12v5M17.5 12v5M4 20h16"/>',
+    idea: '<path d="M9 17.5c0-2-3-3.5-3-7a6 6 0 0 1 12 0c0 3.5-3 5-3 7H9Z"/><path d="M10 20.5h4"/>',
+    copia: '<rect x="4" y="4.5" width="16" height="5" rx="1.5"/><path d="M5.5 9.5v8.5a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5V9.5M10 13h4"/>',
+    nube: '<path d="M7 18.5a4.2 4.2 0 0 1-.4-8.4 5.6 5.6 0 0 1 10.8-1A4.7 4.7 0 0 1 17 18.5H7Z"/>',
+    campana: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15l1.5-2Z"/><path d="M10 21h4"/>',
+    mano: '<path d="M12 20.5S4 15.8 4 9.8A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 8 2.2c0 6-8 10.7-8 10.7Z"/>',
     ia: '<path d="M4.5 6.5A2.5 2.5 0 0 1 7 4h10a2.5 2.5 0 0 1 2.5 2.5v7A2.5 2.5 0 0 1 17 16h-6l-4.5 4v-4H7a2.5 2.5 0 0 1-2.5-2.5v-7Z"/><path d="M8.5 9.2h7M8.5 12.2h4.5"/>',
   };
   const ico = (n) => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[n] || ""}</svg>`;
+  /** Una opción de menú: icono, qué es, para qué sirve y flecha. `attrs`: data-act y lo que necesite */
+  const opcion = (icono, attrs, t, s) => `<button type="button" class="more-item" ${attrs}><span class="mi-ico">${ico(icono)}</span><span>${t}${s ? `<small>${s}</small>` : ""}</span>${ico("chev")}</button>`;
 
   const GR = {
     personales: { n: "Personales", c: "var(--f-personales)" },
@@ -231,17 +246,31 @@
       m = host === "light" || host === "dark" ? host : (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
     }
     root.setAttribute("data-sff", m);
+    root.setAttribute("data-estilo", estiloActual());
+    const barra = $('meta[name="theme-color"]');
+    if (barra) barra.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg").trim() || "#0b0e13");
   }
+  /** Estilos de la app (Ajustes › Aspecto). Los colores, la letra y las formas de cada uno están en styles.css */
+  const ESTILOS = [
+    ["menta", "Menta", "El de siempre: verde, tranquilo, títulos con letra de libro"],
+    ["papel", "Papel", "Un cuaderno de cuentas: crema, tinta azul y esquinas rectas"],
+    ["mar", "Mar", "Azul y redondeado, con títulos gruesos y sin bordes"],
+    ["barro", "Barro", "Cálido, en tonos teja y arena"],
+    ["nitido", "Nítido", "Letra más grande y el máximo contraste"],
+  ];
+  const estiloActual = () => (ESTILOS.some((e) => e[0] === S.ui.estilo) ? S.ui.estilo : "menta");
   const temaObs = new MutationObserver(() => { if (S.ui.tema === "sistema") aplicarTema(); });
   temaObs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+  // en «Automático», si el móvil pasa de claro a oscuro con la app abierta, cambia al momento
+  if (window.matchMedia) { const mq = matchMedia("(prefers-color-scheme: light)"); if (mq.addEventListener) mq.addEventListener("change", () => { if (S.ui.tema === "sistema") aplicarTema(); }); }
 
   /* ---------------- rutas ---------------- */
   const RUTAS = {
     resumen: { t: "Resumen", f: () => vResumen() },
     "este-mes": { t: "Este mes", f: () => vMes() },
-    registrar: { t: "Registrar saldos", f: () => vRegistrar() },
+    registrar: { t: "Foto de saldos", f: () => vRegistrar() },
     metas: { t: "Metas", f: () => vMetas() },
-    extraordinarios: { t: "Extraordinarios", f: () => vExtra() },
+    extraordinarios: { t: "Movimientos", f: () => vExtra() },
     patrimonio: { t: "Patrimonio", f: () => vPatrimonio() },
     ahorro: { t: "Ahorro", f: () => vAhorro() },
     ninos: { t: "Niños", f: () => vNinos() },
@@ -298,9 +327,8 @@
     $$(".tab[data-nav=mas]").forEach((b) => { const c = CORTO[S.ruta]; b.innerHTML = `<span class="ico-wrap">${ico(c ? c[0] : "mas")}</span>${c ? c[1] : "Más"}`; });
     const pills = [];
     if (S.modo === "ejemplo") pills.push(`<a class="pill accent" href="#datos" data-act="ir" data-r="datos"><span class="dot"></span>Ejemplo</a>`);
-    if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="guardar-cambios" title="Ver lo que has cambiado y guardarlo"><span class="dot"></span>Guardar cambios</button>`);
+    if (S.modo === "real" && S.sinCopiar) pills.push(`<button type="button" class="pill warn" data-act="guardar-cambios" title="Ver lo que has cambiado y guardarlo"><span class="dot"></span><span>Guardar<span class="pill-t"> cambios</span></span></button>`);
     { const sp = syPildora(); if (sp) pills.push(sp); }
-    pills.push(`<a class="pill pill-aj${grupoDe(S.ruta) === "ajustes" && S.ruta !== "asistente" ? " accent" : ""}" href="#ajustes" data-act="ir" data-r="ajustes" aria-label="Ajustes" title="Ajustes">${ico("configuracion")}</a>`);
     pills.unshift(`<button type="button" class="pill pill-guia" data-act="guia" aria-label="Guía de esta pantalla" title="Guía de esta pantalla">?</button>`);
     pills.unshift(`<a class="pill pill-ia${S.ruta === "asistente" ? " accent" : ""}" href="#asistente" data-act="ia-alternar" aria-label="${S.ruta === "asistente" ? "Cerrar el asistente y volver" : "Asistente"}" title="Asistente"${S.ruta === "asistente" ? ' aria-current="page"' : ""}>${ico("ia")}</a>`);
     $$("[data-pills]").forEach((el) => (el.innerHTML = pills.join("")));
@@ -321,12 +349,13 @@
     try { html = RUTAS[S.ruta].f(); if (S.volverAjustes && !/^aj-/.test(S.ruta) && S.ruta !== "ajustes") html = `<div class="nv-col aj-volver"><button type="button" class="btn small ghost" data-act="ir" data-r="ajustes">${ico("left")}Ajustes</button></div>` + html; }
     catch (e) { console.error(e); html = `<div class="card"><p class="err">Algo ha fallado al pintar esta pantalla: ${esc(e.message)}</p></div>`; }
     v.innerHTML = banners() + html;
+    verPestana();
     if (anim) { v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); }
     S.mounts.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
   }
   function banners() {
     const out = [];
-    if (S.modo === "ejemplo") { const ej = ejemploActual(); out.push(`<div class="banner">${ico("info")}<span>Ejemplo ficticio: <b>${esc(ej.nombre)}</b>${ej.etiqueta ? ` · ${esc(ej.etiqueta)}` : ""}. Tus datos no se tocan.</span><span class="sp"></span>${EJEMPLOS.length > 1 ? `<button class="btn small" data-act="ejemplo-elegir">Cambiar</button>` : ""}<button class="btn small" data-act="ejemplo-off">Volver a mis datos</button></div>`); }
+    if (S.modo === "ejemplo") { const ej = ejemploActual(); out.push(`<div class="banner">${ico("info")}<span>Estáis viendo un ejemplo: <b>${esc(ej.nombre)}</b>. Vuestros datos no se tocan.</span><span class="sp"></span>${EJEMPLOS.length > 1 ? `<button class="btn small" data-act="ejemplo-elegir">Cambiar</button>` : ""}<button class="btn small" data-act="ejemplo-off">Volver a mis datos</button></div>`); }
     if (S.ruta !== "asistente" && (enViaje() || (completa() && ["resumen", "patrimonio", "ahorro", "ahorros"].includes(S.ruta)))) out.push(barraTiempo());
     if (inicialMasNuevo()) { const f = new Date(GUARDADO_INICIAL); out.push(`<div class="banner">${ico("info")}<span>Dentro de la app hay un archivo más nuevo que lo guardado en este navegador (del ${esc(f.toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }))}). Júntalo para ver lo último; no se pierde nada de lo vuestro.</span><span class="sp"></span><button class="btn small primary" data-act="inicial-juntar">Juntar</button><button class="btn small" data-act="inicial-ignorar">Ahora no</button></div>`); }
     if (!S.almacen) out.push(`<div class="banner" style="background:color-mix(in srgb,var(--warn) 14%,transparent)">${ico("alert")}<span>Este navegador no guarda datos entre visitas. Copia tus datos antes de cerrar.</span></div>`);
@@ -353,7 +382,7 @@
     const i = ops.indexOf(actual);
     const futuro = viajeFuturo();
     const etq = (m) => (m === hoyMes ? `Hoy (${C.mesCorto(m)})` : `${C.mesLargo(m)}${m > hoyMes ? " · plan" : ""}`);
-    const estado = !S.viaje ? "" : futuro ? `<span class="tiempo-n">Futuro según el plan: lo no medido sale de la proyección y los gastos previstos se dan por hechos. Solo lectura.</span>` : `<span class="tiempo-n">Pasado: solo lo medido y guardado hasta el 20 de ${C.mesLargo(S.viaje)}. Solo lectura.</span>`;
+    const estado = !S.viaje ? "" : futuro ? `<span class="tiempo-n">Futuro según el plan: lo que aún no ha pasado sale de la previsión y los gastos previstos se dan por hechos. Solo lectura.</span>` : `<span class="tiempo-n">Pasado: solo lo medido y guardado hasta el 20 de ${C.mesLargo(S.viaje)}. Solo lectura.</span>`;
     return `<div class="tiempo ${S.viaje ? (futuro ? "futuro" : "pasado") : ""}" role="group" aria-label="Viajar en el tiempo">
       <div class="tiempo-fila"><button type="button" class="icon-btn" data-act="viaje-paso" data-d="-1" ${i > 0 ? "" : "disabled"} aria-label="Mes anterior">${ico("left")}</button>
       <label class="tiempo-sel"><span class="tiempo-l">${S.viaje ? (futuro ? "Viendo el futuro" : "Viendo el pasado") : "Ver como en"}</span><select class="input" data-viaje aria-label="Mes que quieres ver">${ops.map((m) => `<option value="${m === hoyMes ? "" : m}" ${m === actual ? "selected" : ""}>${etq(m)}</option>`).join("")}</select></label>
@@ -378,6 +407,17 @@
     if (a.ruta && a.ruta !== S.ruta && !conBtn) return `<a class="aviso ${a.nivel}" href="#${a.ruta}" data-act="ir" data-r="${a.ruta}" data-i="${i}">${inner}<span class="chev">${ico("chev")}</span></a>`;
     return `<div class="aviso ${a.nivel}">${inner}<span></span></div>`;
   }
+  /** El mismo aviso, plegado: el título siempre a la vista; al tocarlo, qué pasa y qué hacer */
+  function avisoPlegado(a, i) {
+    const icn = a.nivel === "accion" ? "arrow" : a.nivel === "atencion" ? "alert" : a.nivel === "ok" ? "check" : "info";
+    const ls = a.lineas || [];
+    const conBtn = (ls.some((l) => l.act) || (a.botones || []).length) && !enViaje();
+    const lin = ls.length ? `<ul class="lineas">${ls.map((l) => `<li><span>${esc(l.t)}</span><span>${esc(l.v)}${l.d != null && Math.round(l.d) !== 0 ? ` · ${deltaHTML(l.d)}` : ""}</span>${conBtn && l.act ? `<button type="button" class="btn small li-btn" data-act="${l.act}" data-ref="${esc(l.ref || "")}">${ico("check")}${esc(l.btn || "Hecho")}</button>` : ""}</li>`).join("")}</ul>` : "";
+    const bts = conBtn ? (a.botones || []).map((b) => `<button type="button" class="btn small${b.primary ? " primary" : ""}" data-act="${b.act}" data-ref="${esc(b.ref || "")}">${b.primary ? ico("check") : ""}${esc(b.t)}</button>`).join("") : "";
+    const irA = a.ruta && a.ruta !== S.ruta ? `<button type="button" class="btn small" data-act="ir" data-r="${a.ruta}">${AV_IR[a.ruta] || "Ver"}</button>` : "";
+    return `<details class="aviso avp ${a.nivel}" data-i="${i}"><summary><span class="ic">${ico(icn)}</span><span class="aviso-t">${esc(a.titulo)}</span>${ico("chev")}</summary><div class="avp-b"><p class="aviso-x">${esc(a.texto || "")}</p>${lin}${bts || irA ? `<div class="btn-row">${bts}${irA}</div>` : ""}</div></details>`;
+  }
+  const AV_IR = { "este-mes": "Ver las transferencias", metas: "Ver las metas", ahorro: "Ver el plan", configuracion: "Ir a nuestras reglas", registrar: "Hacer la foto de saldos", extraordinarios: "Ver los movimientos" };
   const nombreGrupo = (k) => GR[k].n;
   const MESES_L = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
   const MESES_C = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
@@ -409,16 +449,16 @@
     const act = S.modo === "ejemplo" ? ejemploActual().id : null;
     const filas = EJEMPLOS.map((x) => {
       const n = (x.datos.estados || []).length;
-      return `<div class="row ejemplo-row${x.id === act ? " actual" : ""}"><div><div class="row-t">${esc(x.nombre)} <span class="tag">${esc(x.etiqueta || "")}</span></div><div class="row-s">${esc(x.desc || "")} ${n} mediciones.</div></div>${x.id === act ? `<span class="tag ok-t">Viendo</span>` : `<button class="btn small" data-act="ejemplo-on" data-id="${esc(x.id)}">Ver</button>`}</div>`;
+      return `<div class="row ejemplo-row${x.id === act ? " actual" : ""}"><div><div class="row-t">${esc(x.nombre)} <span class="tag">${esc(x.etiqueta || "")}</span></div><div class="row-s">${esc(x.desc || "")} ${n} fotos de saldos.</div></div>${x.id === act ? `<span class="tag ok-t">Viendo</span>` : `<button class="btn small" data-act="ejemplo-on" data-id="${esc(x.id)}">Ver</button>`}</div>`;
     }).join("");
     return `<section class="card" id="sec-ejemplos">${cardHead("Familias de ejemplo", "Datos ficticios para ver la app con distintas historias. Cada uno se guarda aparte y no mezcla nada con vuestros datos.")}<div class="rows">${filas}</div></section>`;
   }
   function vVacio() {
     const sinAnexo = S.datos.anexo.length === 0;
-    return head("Empezar", sinAnexo ? "Primero, el Anexo I" : "Registra tu primera medición", "La app necesita vuestros ingresos y gastos (Anexo I) y una primera foto de los saldos. También puedes cargar una copia o ver el ejemplo.") +
+    return head("Empezar", sinAnexo ? "Primero, vuestras reglas" : "Haced la primera foto de saldos", "La app necesita vuestras reglas (sueldos y gastos) y una primera foto de los saldos. También puedes cargar una copia o ver el ejemplo.") +
       `<div class="card stack-l"><div class="rows">
-        <button class="row" data-act="${sinAnexo ? "anexo-nueva" : "ir"}" data-r="configuracion"><div><div class="row-t">1 · Configurar el Anexo I</div><div class="row-s">${sinAnexo ? "Nóminas, gasto familiar, objetivos" : "Hecho"}</div></div><span class="row-v">${ico("chev")}</span></button>
-        <button class="row" data-act="ir" data-r="registrar"><div><div class="row-t">2 · Registrar saldos</div><div class="row-s">Fondos y cuentas del día a día</div></div><span class="row-v">${ico("chev")}</span></button>
+        <button class="row" data-act="${sinAnexo ? "anexo-nueva" : "ir"}" data-r="configuracion"><div><div class="row-t">1 · Apuntar vuestras reglas</div><div class="row-s">${sinAnexo ? "Nóminas, gasto familiar, objetivos" : "Hecho"}</div></div><span class="row-v">${ico("chev")}</span></button>
+        <button class="row" data-act="ir" data-r="registrar"><div><div class="row-t">2 · Hacer la foto de saldos</div><div class="row-s">Huchas y cuentas del día a día</div></div><span class="row-v">${ico("chev")}</span></button>
         <button class="row" data-act="ir" data-r="datos"><div><div class="row-t">O carga una copia</div><div class="row-s">Pega o abre tu archivo .json</div></div><span class="row-v">${ico("chev")}</span></button>
       </div></div>${cardEjemplos()}`;
   }
@@ -434,23 +474,23 @@
     let titular;
     if (hito) titular = `${hito.nombre} en ${C.mesLargo(hito.mes)}`;
     else if (A.fase === F.FASE3) titular = `Todo cubierto: ${eur(A.capacidad)} al mes para objetivos e inversión`;
-    else titular = `Fase ${A.faseInfo.n}: ${A.faseInfo.nombre.toLowerCase()}`;
-    const lede = `Fase ${A.faseInfo.n} de 3: ${A.faseInfo.nombre.toLowerCase()}. Última medición el ${C.fechaLarga(ult.fecha)}.`;
+    else titular = `Etapa ${A.faseInfo.n}: ${A.faseInfo.nombre.toLowerCase()}`;
+    const lede = `Etapa ${A.faseInfo.n} de 3: ${A.faseInfo.nombre.toLowerCase()}. Última foto de saldos el ${C.fechaLarga(ult.fecha)}.`;
 
     // KPI patrimonio (con el efecto de la bolsa aparte)
     const posteriores = A.ini.posteriores;
     const restaPost = C.r2(A.patrimonioMedido - A.patrimonio);
     const inv = A.inversion;
-    let s1 = A.deltaPrevio != null ? `<b class="${A.deltaPrevio >= 0 ? "delta-pos" : "delta-neg"}">${eur(A.deltaPrevio, { signo: true })}</b> desde el ${C.fechaCorta(A.previo.fecha)}` : `En fondos, medido el ${C.fechaCorta(ult.fecha)}`;
-    if (posteriores.length && restaPost > 0) s1 += ` · −${eur(restaPost)} de gastos extraordinarios posteriores`;
+    let s1 = A.deltaPrevio != null ? `<b class="${A.deltaPrevio >= 0 ? "delta-pos" : "delta-neg"}">${eur(A.deltaPrevio, { signo: true })}</b> desde el ${C.fechaCorta(A.previo.fecha)}` : `En huchas, medido el ${C.fechaCorta(ult.fecha)}`;
+    if (posteriores.length && restaPost > 0) s1 += ` · −${eur(restaPost)} de gastos extra posteriores`;
     if (inv.conocido && Math.abs(inv.resultado) >= 1) s1 += `<br>De ello, <b>${eur(inv.resultado, { signo: true })}</b> por la bolsa`;
     s1 += `<br>Además, ${eur(A.operativasTotal)} en cuentas del día a día`;
-    const k1 = kpi("Patrimonio en fondos", eur(A.patrimonio), s1, "", "hero");
+    const k1 = kpi("Patrimonio en huchas", eur(A.patrimonio), s1, "", "hero");
     // KPI fase + próximo hito
     const fi = A.faseInfo;
-    const mismaFase = hito && ((fi.n === 1 && /^Fondos personales/.test(hito.nombre)) || (fi.n === 2 && /^Fondo de emergencia/.test(hito.nombre)));
+    const mismaFase = hito && ((fi.n === 1 && /^Colchones/.test(hito.nombre)) || (fi.n === 2 && /^Hucha de emergencia/.test(hito.nombre)));
     const hitoTxt = hito ? `<br>${mismaFase ? "Completa" : esc(hito.nombre)} en <b>${C.mesCorto(hito.mes)}</b> (${meses(hito.k)})` : A.fase === F.FASE3 ? "" : `<br>No se completa en ${A.horizonte} meses`;
-    const k2 = kpi("Fase actual", `Fase ${fi.n}<small>de 3</small>`, (fi.meta ? `${fi.nombre}: <b>${eur(fi.actual)}</b> de ${eur(fi.meta)}` : fi.nombre) + hitoTxt, meter(fi.progreso, "var(--accent)"));
+    const k2 = kpi("Etapa actual", `Etapa ${fi.n}<small>de 3</small>`, (fi.meta ? `${fi.nombre}: <b>${eur(fi.actual)}</b> de ${eur(fi.meta)}` : fi.nombre) + hitoTxt, meter(fi.progreso, "var(--accent)"));
     // KPI cobertura
     const k3 = kpi("Emergencia cubre", `${fmt1(A.cobertura)}<small>meses</small>`, `Objetivo ${A.coberturaObjetivo} meses · ${eur(A.objetivoEmergencia)}`, meter(A.coberturaObjetivo ? A.cobertura / A.coberturaObjetivo : 0, GR.emergencia.c));
     // KPI capacidad
@@ -459,7 +499,7 @@
     const pagasTxtKpi = A.pagasAnuales && A.pagasAnuales.total > 0 ? `<br>Más <b>${eur(A.pagasAnuales.total)}</b> al año en pagas extra` : "";
     const a12 = A.ahorro12;
     const realTxt = a12 && a12.n ? `<br>De verdad: <b>${pctEnt(a12.pct)}</b> de lo que entra (${a12.n === 1 ? "último mes" : `últimos ${a12.n} meses`})` : "";
-    const k4 = kpiLink("Capacidad de ahorro", `${eur(A.capacidad)}<small>/mes</small>`, (persMes > 0 ? `<b>${eur(persMes)}</b> a fondos personales y <b>${eur(A.capacidad - persMes)}</b> al resto` : `Nóminas ${eur(A.ingresos)} menos gasto y dinero personal`) + pagasTxtKpi + realTxt, `data-act="ir-ahorro"`);
+    const k4 = kpiLink("Capacidad de ahorro", `${eur(A.capacidad)}<small>/mes</small>`, (persMes > 0 ? `<b>${eur(persMes)}</b> a colchones y <b>${eur(A.capacidad - persMes)}</b> al resto` : `Nóminas ${eur(A.ingresos)} menos gasto y dinero personal`) + pagasTxtKpi + realTxt, `data-act="ir-ahorro"`);
     let kNin = "";
     if ((A.ninos || []).length) {
       const filaN = (r) => `<button type="button" class="kpi-fila" data-act="ir" data-r="ninos"><span class="kpi-fila-m">${esc(r.nino.nombre)}</span><span class="kpi-fila-v num">${eur(r.valor ? r.valor.valor : r.aportado.total)}</span><span class="kpi-fila-s">${r.valor ? `Vale · aportado ${eur(r.aportadoAlValor)}${r.resultado ? ` · <span class="${r.resultado >= 0 ? "delta-pos" : "delta-neg"}">${eur(r.resultado, { signo: true })}</span>` : ""}` : r.empezado ? "Aportado (aún sin valor apuntado)" : `Empieza en ${C.mesCorto(r.nino.inicio)}`}</span>${ico("chev")}</button>`;
@@ -472,12 +512,12 @@
     const cas = A.plan.cascada;
     let s5 = `Sin contar la bolsa, desde el ${p0 ? C.fechaCorta(p0.fecha) : "inicio"}`;
     if (cas) {
-      const factores = [["Gastos extraordinarios", -cas.gastos], ["Ingresos extra", cas.ingresos], ["Sobró del día a día", cas.barrido], ["Pendiente de mover", -cas.pendiente], ["Sacado de los ahorros", -(cas.desvios || 0)], ["Ahorro extra", cas.ahorroExtra || 0]].filter((x) => Math.abs(x[1]) >= 1).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+      const factores = [["Gastos extra", -cas.gastos], ["Ingresos extra", cas.ingresos], ["Sobró del día a día", cas.barrido], ["Pendiente de mover", -cas.pendiente], ["Sacado de los ahorros", -(cas.desvios || 0)], ["Ahorro extra", cas.ahorroExtra || 0]].filter((x) => Math.abs(x[1]) >= 1).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
       if (factores.length) s5 = `Sin contar la bolsa<br>${factores[0][0]}: <b>${eur(factores[0][1], { signo: true })}</b>`;
     }
     const k5 = pu
       ? kpiLink("Frente al plan", `<span class="${pu.dif >= 0 ? "delta-pos" : "delta-neg"}">${eur(pu.dif, { signo: true })}</span>`, s5, `data-act="ir-plan"`)
-      : kpi("Frente al plan", "—", "Con la segunda medición verás si vais en plan");
+      : kpi("Frente al plan", "—", "Con la segunda foto de saldos verás si vais según el plan");
     // KPI inversión: rentabilidad
     let kInv;
     // horquilla: para la primera meta que tira de Inversión; si no hay, al final de la proyección
@@ -492,7 +532,7 @@
       const cf = A.cambioFase && A.cambioFase.fase === F.FASE3 ? ` Empieza en ${C.mesCorto(A.cambioFase.mes)}.` : "";
       kInv = kpi("Inversión", "—", `Aún sin dinero invertido.${cf}`);
     } else if (!inv.conocido) {
-      kInv = kpiLink("Inversión", eur(inv.valor), `Apunta lo aportado al registrar para ver cómo va${horq()}`, `data-act="ir-banda"`);
+      kInv = kpiLink("Inversión", eur(inv.valor), `Apunta lo aportado en la foto de saldos para ver cómo va${horq()}`, `data-act="ir-banda"`);
     } else {
       const cls = inv.resultado > 0.5 ? "delta-pos" : inv.resultado < -0.5 ? "delta-neg" : "";
       kInv = kpiLink("Inversión rinde", `<span class="${cls}">${eur(inv.resultado, { signo: true })}</span><small class="${cls}">${pctTxt(inv.pct)}</small>`, `Vale <b>${eur(inv.valor)}</b> · aportado ${eur(inv.aportado)}${horq()}`, `data-act="ir-banda"`);
@@ -519,9 +559,9 @@
       kSob = `<div class="kpi kpi-dos kpi-sob"><div class="kpi-l">${sb.total >= 0 ? "Os sobró" : "Gastasteis de más"} · ${sb.meses > 1 ? `media de ${sb.meses} meses` : mesSb}</div>
         <div class="kpi-v num ${cls(sb.total)}">${eur(sb.total, { signo: true })}<small>${sb.meses > 1 ? "/mes" : ""}</small></div>
         ${C.OPERATIVOS.map(filaC).join("")}
-        ${sb.nomina && Math.abs(sb.nomina.total) + Math.abs(sb.nomina.A) >= 0.5 ? `<div class="kpi-s kpi-nom">Aparte, nóminas frente al Anexo: ${["A", "B"].filter((m) => Math.abs(sb.nomina[m]) >= 0.5).map((m) => `${esc(A.nombres[m])} <b class="${cls(sb.nomina[m])}">${eur(sb.nomina[m], { signo: true })}</b>`).join(" · ")}. No cuenta como ahorro ni gasto.</div>` : ""}
-        <div class="kpi-s">${media}Del ${C.fechaCorta(sb.desde)} al ${C.fechaCorta(sb.hasta)}, en ${BN.d}. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.</div></div>`;
-    } else kSob = kpi("El mes pasado", "—", `Con la próxima medición verás cuánto os sobró o gastasteis de más en cada cuenta de ${BN.d}.`, "", "kpi-dos");
+        ${sb.nomina && Math.abs(sb.nomina.total) + Math.abs(sb.nomina.A) >= 0.5 ? `<div class="kpi-s kpi-nom">Aparte, nóminas frente a vuestras reglas: ${["A", "B"].filter((m) => Math.abs(sb.nomina[m]) >= 0.5).map((m) => `${esc(A.nombres[m])} <b class="${cls(sb.nomina[m])}">${eur(sb.nomina[m], { signo: true })}</b>`).join(" · ")}. No cuenta como ahorro ni gasto.</div>` : ""}
+        <div class="kpi-s">${media}Del ${C.fechaCorta(sb.desde)} al ${C.fechaCorta(sb.hasta)}, en ${BN.d}. Sin ingresos extra, gastos extra ni recibos que no son mensuales.</div></div>`;
+    } else kSob = kpi("El mes pasado", "—", `Con la próxima foto de saldos verás cuánto os sobró o gastasteis de más en cada cuenta de ${BN.d}.`, "", "kpi-dos");
 
     // recibos del mes en curso y del siguiente, en la misma tarjeta
     const mesA = C.ymDe(A.hoy), mesB = C.addMonths(mesA, 1);
@@ -538,8 +578,8 @@
       return `<button type="button" class="kpi-fila" data-act="ir-recibos" data-mes="${ym}"><span class="kpi-fila-m">${C.mesLargo(ym).split(" de ")[0]}</span><span class="kpi-fila-v num ${alto ? "delta-neg" : ""}">${aprox ? "≈ " : ""}${eur(tot)}</span><span class="kpi-fila-s">${det}${extra}</span>${ico("chev")}</button>`;
     };
     const k7 = S.datos.domiciliaciones.length
-      ? `<div class="kpi kpi-dos"><div class="kpi-l">Recibos domiciliados</div>${filaRec(mesA, true)}${filaRec(mesB, false)}<div class="kpi-s">Media ${eur(media)}/mes. En rojo, si se pasa.</div></div>`
-      : kpiLink("Recibos domiciliados", "—", "Añade vuestras domiciliaciones", `data-act="ir-recibos" data-mes="${mesA}"`, "kpi-dos");
+      ? `<div class="kpi kpi-dos"><div class="kpi-l">Recibos</div>${filaRec(mesA, true)}${filaRec(mesB, false)}<div class="kpi-s">Media ${eur(media)}/mes. En rojo, si se pasa.</div></div>`
+      : kpiLink("Recibos", "—", "Añade vuestros recibos", `data-act="ir-recibos" data-mes="${mesA}"`, "kpi-dos");
     // Extraordinarios previstos: gastos, ingresos y metas de este mes y el siguiente, en la misma tarjeta
     let kAlerta = "";
     const P0 = A.params;
@@ -566,7 +606,7 @@
       };
       const hayGastoA = xA.some((x) => x.v < 0);
       const mensuales = C.r2((S.datos.ingresosPeriodicos || []).filter((t) => t.cadaMeses === 1 && C.expandirPeriodico(t, `${mesB}-01`, mesB).some((x) => x.mesReferencia === mesB || (x.fecha || "").startsWith(mesB))).reduce((a, t) => a + t.importe, 0));
-      kAlerta = `<div class="kpi kpi-dos alerta ${hayGastoA ? "" : "suave"}"><div class="kpi-l">Extraordinarios previstos</div>${filaX(xA, mesA)}${filaX(xB, mesB)}<div class="kpi-s">${S.viaje ? "Vista de solo lectura." : hayGastoA ? "Cuando paguéis lo de este mes, marcadlo como ocurrido (o la meta como pagada)." : "Gastos, metas e ingresos que ya cuenta el plan."}${mensuales > 0 ? ` No incluye ${eur2(mensuales)}/mes de ingresos mensuales: son fijos y ya van en la proyección.` : ""}</div></div>`;
+      kAlerta = `<div class="kpi kpi-dos alerta ${hayGastoA ? "" : "suave"}"><div class="kpi-l">Movimientos previstos</div>${filaX(xA, mesA)}${filaX(xB, mesB)}<div class="kpi-s">${S.viaje ? "Vista de solo lectura." : hayGastoA ? "Cuando paguéis lo de este mes, marcadlo como ocurrido (o la meta como pagada)." : "Gastos, metas e ingresos que ya cuenta el plan."}${mensuales > 0 ? ` No incluye ${eur2(mensuales)}/mes de ingresos mensuales: son fijos y ya van en la previsión.` : ""}</div></div>`;
     }
     const avisos = A.avisos;
     const top = avisos.slice(0, 3);
@@ -641,11 +681,11 @@
     const pts = todos.filter((p) => v.en(p.mes));
     const last = pts[pts.length - 1];
     const sims = S.datos.imprevistos.filter((i) => i.tipo === "simulado");
-    const tit = !last ? `${eur(A.patrimonio)} en fondos` : last.proy ? `Llegaréis a ${eur(last.total)} en ${C.mesLargo(last.mes)}` : last.mes === A.base ? `${eur(last.total)} en fondos hoy` : `En ${C.mesLargo(last.mes)} teníais ${eur(last.total)}`;
-    const sub = `Hoy ${eur(A.patrimonio)}. Histórico medido y proyección${sims.length ? `, con ${sims.length} ${plural(sims.length, "gasto extraordinario simulado", "gastos extraordinarios simulados")}` : ""}.`;
+    const tit = !last ? `${eur(A.patrimonio)} en huchas` : last.proy ? `Llegaréis a ${eur(last.total)} en ${C.mesLargo(last.mes)}` : last.mes === A.base ? `${eur(last.total)} en huchas hoy` : `En ${C.mesLargo(last.mes)} teníais ${eur(last.total)}`;
+    const sub = `Hoy ${eur(A.patrimonio)}. Lo que ha habido y la previsión${sims.length ? `, con ${sims.length} ${plural(sims.length, "gasto previsto", "gastos previstos")}` : ""}.`;
     S.mounts.push(() => grafica(id, (fig, svg, W, H) => dibujarPatrimonio(fig, svg, W, H, pts)));
-    const leg = C.GRUPOS.map((k) => ({ n: GR[k].n, c: GR[k].c })).concat(sims.length ? [{ n: "Gasto extraordinario simulado", c: "var(--ink)", cls: "tri" }] : []);
-    return `<section class="card">${cardHead(esc(tit), sub)}${controlPeriodo(v)}<div class="fig ${tall ? "tall" : ""}" id="${id}" aria-label="Patrimonio por fondo, histórico y proyección"></div>${legend(leg)}
+    const leg = C.GRUPOS.map((k) => ({ n: GR[k].n, c: GR[k].c })).concat(sims.length ? [{ n: "Gasto previsto", c: "var(--ink)", cls: "tri" }] : []);
+    return `<section class="card">${cardHead(esc(tit), sub)}${controlPeriodo(v)}<div class="fig ${tall ? "tall" : ""}" id="${id}" aria-label="Patrimonio por hucha, histórico y previsión"></div>${legend(leg)}
       ${fold("Ver los datos", tablaPatrimonio(pts))}</section>`;
   }
   function tablaPatrimonio(pts) {
@@ -662,25 +702,25 @@
     const fp = P.fondosPersonales;
     const cuando = (fn) => { if (fn(s)) return "ya"; const p = A.proy.find((x) => fn(x.saldos)); return p ? p.mes : null; };
     const filas = [
-      { n: `Fondo personal de ${N.A}`, v: s.fondoPersonalMiembroA, m: fp.objetivoMiembroA, c: GR.personales.c, cu: cuando((x) => x.fondoPersonalMiembroA >= fp.objetivoMiembroA) },
-      { n: `Fondo personal de ${N.B}`, v: s.fondoPersonalMiembroB, m: fp.objetivoMiembroB, c: GR.personales.c, cu: cuando((x) => x.fondoPersonalMiembroB >= fp.objetivoMiembroB) },
-      { n: "Fondo de emergencia", v: s.fondoEmergencia, m: A.objetivoEmergencia, c: GR.emergencia.c, cu: A.hitos.emergencia ? (A.hitos.emergencia.ya ? "ya" : A.hitos.emergencia.mes) : null },
+      { n: `Colchón de ${N.A}`, v: s.fondoPersonalMiembroA, m: fp.objetivoMiembroA, c: GR.personales.c, cu: cuando((x) => x.fondoPersonalMiembroA >= fp.objetivoMiembroA) },
+      { n: `Colchón de ${N.B}`, v: s.fondoPersonalMiembroB, m: fp.objetivoMiembroB, c: GR.personales.c, cu: cuando((x) => x.fondoPersonalMiembroB >= fp.objetivoMiembroB) },
+      { n: "Hucha de emergencia", v: s.fondoEmergencia, m: A.objetivoEmergencia, c: GR.emergencia.c, cu: A.hitos.emergencia ? (A.hitos.emergencia.ya ? "ya" : A.hitos.emergencia.mes) : null },
     ].filter((f) => f.m > 0);
     const he = A.hitos.emergencia;
     let tit = "Metas";
-    if (he && he.ya) tit = "Fondo de emergencia completo";
+    if (he && he.ya) tit = "Hucha de emergencia llena";
     else if (he) tit = `Emergencia completa en ${C.mesLargo(he.mes)}`;
     else tit = `La emergencia no se completa en ${A.horizonte} meses`;
     let sub = "Al ritmo que marca el plan.";
-    if (A.retrasoEmergencia > 0) sub = `Los gastos extraordinarios simulados la retrasan ${meses(A.retrasoEmergencia)}.`;
-    else if (A.retrasoSinAlcanzar) sub = "Sin los gastos extraordinarios simulados sí se completaría.";
+    if (A.retrasoEmergencia > 0) sub = `Los gastos previstos la retrasan ${meses(A.retrasoEmergencia)}.`;
+    else if (A.retrasoSinAlcanzar) sub = "Sin los gastos previstos sí se llenaría.";
     const html = filas.map((f) => {
       const falta = Math.max(0, f.m - f.v);
       const cuandoTxt = f.cu === "ya" ? "Completo" : f.cu ? `Completo en ${C.mesCorto(f.cu)}` : `No se completa en ${A.horizonte} meses`;
       const tip = `${f.n}|${eur(f.v)} de ${eur(f.m)} (${Math.round((f.v / f.m) * 100)} %)|${falta > 0 ? `Faltan ${eur(falta)}` : "Objetivo cumplido"}|${cuandoTxt}`;
       return `<div class="meta-row" data-tip="${esc(tip)}" tabindex="0"><div class="meta-top"><span class="meta-n"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.n)}</span><span class="meta-v">${eur(f.v)} / ${eur(f.m)}</span></div>${meter(f.v / f.m, f.c)}<div class="meta-f">${cuandoTxt}</div></div>`;
     }).join("");
-    return `<section class="card">${cardHead(esc(tit), sub)}<div class="metas">${html || `<div class="empty">Configura los objetivos en el Anexo I.</div>`}</div></section>`;
+    return `<section class="card">${cardHead(esc(tit), sub)}<div class="metas">${html || `<div class="empty">Apuntad cuánto debe tener cada hucha en Nuestras reglas.</div>`}</div></section>`;
   }
 
   /** Día en que salen las órdenes de cada uno: 2 si todo pasa por la Común, 3 si no */
@@ -732,18 +772,18 @@
         const mv = ord ? ord.mapaVista : {};
         const ri = ord ? ord.reparto : null;
         return [
-          { k: 2, d: "2", f: `${CM}-02`, t: "Órdenes a la Común", s: (ord ? `${N.A} pasa ${eur(mv["A.comun"] || 0)} y ${N.B} ${eur(mv["B.comun"] || 0)} a la ${BN.d} Común` : `Cada uno, desde su cuenta personal de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
-          { k: 3, d: "3", f: `${CM}-03`, t: "De la Común a los fondos", s: ord ? `${eur(mv["C.revolut"] || 0)} a ${BN.c} · ${eur(mv["C.trObjetivos"] || 0)} a ${BN.m} Objetivos · ${eur(mv["C.trInversion"] || 0)} a ${BN.m} Inversión` : `Una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión)`, clave: 1 },
-          { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ri ? `${eur(ri.revolut.personalA + ri.revolut.personalB)} a fondos personales · ${eur(ri.revolut.emergencia)} a emergencia` : "Mover lo recibido a cada fondo", clave: 1 },
+          { k: 2, d: "2", f: `${CM}-02`, t: "Transferencias a la Común", s: (ord ? `${N.A} pasa ${eur(mv["A.comun"] || 0)} y ${N.B} ${eur(mv["B.comun"] || 0)} a la ${BN.d} Común` : `Cada uno, desde su cuenta personal de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
+          { k: 3, d: "3", f: `${CM}-03`, t: "De la Común a las huchas", s: ord ? `${eur(mv["C.revolut"] || 0)} a ${BN.c} · ${eur(mv["C.trObjetivos"] || 0)} a ${BN.m} Objetivos · ${eur(mv["C.trInversion"] || 0)} a ${BN.m} Inversión` : `Una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión)`, clave: 1 },
+          { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ri ? `${eur(ri.revolut.personalA + ri.revolut.personalB)} a colchones · ${eur(ri.revolut.emergencia)} a emergencia` : "Repartir lo recibido en cada hucha", clave: 1 },
         ];
       })() : [
-        { k: 3, d: "3", f: `${CM}-03`, t: "Órdenes permanentes", s: (ord ? `Salen ${eur(ord.totalA)} de ${N.A} y ${eur(ord.totalB)} de ${N.B}` : `Desde las cuentas personales de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
-        { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ap ? `${eur(ap.aportacionPersonalA + ap.aportacionPersonalB)} a fondos personales · ${eur(ap.fondoEmergencia.total)} a emergencia` : "Mover lo recibido a cada fondo", clave: 1 },
+        { k: 3, d: "3", f: `${CM}-03`, t: "Transferencias automáticas", s: (ord ? `Salen ${eur(ord.totalA)} de ${N.A} y ${eur(ord.totalB)} de ${N.B}` : `Desde las cuentas personales de ${BN.d}`) + (restoPagas ? `. Además, mueve ${eur(restoPagas)} de la paga extra` : ""), v: ord && cmp.hayConf && nCamb ? `${nCamb} ${plural(nCamb, "cambia", "cambian")}` : "", clave: 1 },
+        { k: 4, d: "4", f: `${CM}-04`, t: `Reparto en ${BN.c}`, s: ap ? `${eur(ap.aportacionPersonalA + ap.aportacionPersonalB)} a colchones · ${eur(ap.fondoEmergencia.total)} a emergencia` : "Repartir lo recibido en cada hucha", clave: 1 },
       ]),
-      { k: 5, d: "5", f: `${CM}-05`, t: "Registrar saldos", s: registrado ? "Ya registrado" : "Fondos y cuentas del día a día", ruta: "registrar", clave: 1, hecho: registrado },
+      { k: 5, d: "5", f: `${CM}-05`, t: "Hacer la foto de saldos", s: registrado ? "Ya registrado" : "Huchas y cuentas del día a día", ruta: "registrar", clave: 1, hecho: registrado },
     ];
     C.recibosMes(S.datos, CM).forEach((x) => {
-      items.push({ k: x.dia + 0.1, d: String(x.dia), f: `${CM}-${String(x.dia).padStart(2, "0")}`, t: x.concepto, s: `${x.cadaMeses > 1 ? periodoTxt(x) : "Domiciliación"} · ${C.nombreOperativa(x.cuenta, P)}`, v: impDom(x) });
+      items.push({ k: x.dia + 0.1, d: String(x.dia), f: `${CM}-${String(x.dia).padStart(2, "0")}`, t: x.concepto, s: `${x.cadaMeses > 1 ? periodoTxt(x) : "Recibo mensual"} · ${C.nombreOperativa(x.cuenta, P)}`, v: impDom(x) });
     });
     items.sort((a, b) => a.k - b.k);
     items.forEach((it) => {
@@ -764,7 +804,7 @@
       const fechaTxt = sig.k === 0 ? `el ${+d} de ${mesN(`${y}-${m}`)} o el 1 de ${mesN(CM)}` : `el ${+d} de ${mesN(`${y}-${m}`)}`;
       titular = `Lo siguiente: ${sig.k === 0 ? "la nómina" : sig.t.toLowerCase()}, ${fechaTxt}`;
     }
-    const lede = cmp.hayConf && nCamb ? `Antes del día ${diaOrd()}, cambia ${nCamb} ${plural(nCamb, "orden", "órdenes")} en ${BN.d}.` : `Ciclo de ${C.mesLargo(CM)}. Hoy es ${C.fechaLarga(hoy)}.`;
+    const lede = cmp.hayConf && nCamb ? `Antes del día ${diaOrd()}, cambia ${nCamb} ${plural(nCamb, "transferencia", "transferencias")} en ${BN.d}.` : `Ciclo de ${C.mesLargo(CM)}. Hoy es ${C.fechaLarga(hoy)}.`;
 
     const tl = `<ol class="tl">${items.map((it) => `<li class="${it.hecho ? "hecho" : ""} ${it.hoy ? "hoy" : ""} ${it.clave ? "clave" : ""}"><div class="tl-d">${it.d}${it.d2 ? `<small>${it.d2}</small>` : ""}</div><div><div class="tl-t">${esc(it.t)}</div><div class="tl-s">${esc(it.s)}</div></div><div class="tl-v">${it.ruta && !it.hecho ? `<a class="btn small" href="#${it.ruta}" data-act="ir" data-r="${it.ruta}">Ir</a>` : esc(it.v || "")}</div></li>`).join("")}</ol>`;
     // domiciliaciones pendientes del mes en curso (si el calendario muestra el próximo)
@@ -774,7 +814,7 @@
       const aprox = rest.some((x) => x.importeTipo === "aproximado");
       if (rest.length) pendHoy = fold(`Quedan ${aprox ? "≈ " : ""}${eur2(rest.reduce((a, x) => a + x.importe, 0))} en recibos este mes`, `<div class="rows">${rest.map((x) => `<div class="row"><div><div class="row-t">${esc(x.concepto)}</div><div class="row-s">Día ${x.dia} · ${C.nombreOperativa(x.cuenta, P)}</div></div><div class="row-v">${impDom(x)}</div></div>`).join("")}</div>`);
     }
-    const calCard = `<section class="card">${cardHead(`Calendario de ${C.mesLargo(CM)}`, `Nómina, órdenes, ${BN.c}, registro y recibos`)}${tl}${pendHoy}</section>`;
+    const calCard = `<section class="card">${cardHead(`Calendario de ${C.mesLargo(CM)}`, `Nómina, transferencias, ${BN.c}, foto de saldos y recibos`)}${tl}${pendHoy}</section>`;
     return head("Este mes", esc(titular), lede) + cardCierre() + `<div class="grid-2 mes-lay">${calCard}<div class="stack-l">${cardOrdenes()}${cardRevolut()}</div></div>`;
   }
 
@@ -785,8 +825,8 @@
     const mesTxt = C.mesLargo(A.cicloOrdenes).split(" de ")[0];
     const nC = cmp.cambios.length;
     const dO = diaOrd();
-    const tit = cmp.hayConf ? (nC ? `Cambia ${nC} ${plural(nC, "orden", "órdenes")} antes del ${dO} de ${mesTxt}` : `Tus órdenes ya sirven para el ${dO} de ${mesTxt}`) : `Órdenes para el ${dO} de ${mesTxt}`;
-    const sub = A.ordenesProyectadas ? "Calculadas con la proyección: falta registrar saldos." : A.ordenesComun ? `Día 2: cada uno a la Común. Día 3: la Común a ${BN.c} y a ${BN.m} Objetivos e Inversión. Día 4: reparto dentro de ${BN.c}.` : cmp.hayConf ? `Transferencias periódicas de ${BN.d}: lo que tenéis puesto frente a lo que toca.` : `Las transferencias periódicas que salen de vuestras cuentas de ${BN.d} el día 3. Marca cuáles tenéis puestas para que la app compare cada mes.`;
+    const tit = cmp.hayConf ? (nC ? `Cambia ${nC} ${plural(nC, "transferencia", "transferencias")} antes del ${dO} de ${mesTxt}` : `Tus transferencias ya sirven para el ${dO} de ${mesTxt}`) : `Transferencias para el ${dO} de ${mesTxt}`;
+    const sub = A.ordenesProyectadas ? "Calculadas con la previsión: falta la foto de saldos." : A.ordenesComun ? `Día 2: cada uno a la Común. Día 3: la Común a ${BN.c} y a ${BN.m} Objetivos e Inversión. Día 4: reparto dentro de ${BN.c}.` : cmp.hayConf ? `Transferencias automáticas de ${BN.d}: lo que tenéis puesto frente a lo que toca.` : `Las transferencias automáticas que salen de vuestras cuentas de ${BN.d} el día 3. Marca cuáles tenéis puestas para que la app compare cada mes.`;
     const P = A.params;
     const grupo = (m) => {
       const fs = cmp.filas.filter((f) => f.miembro === m);
@@ -802,7 +842,7 @@
       const dom = m === "A" ? A.ordenes.aportaciones.gasto.domiciliadoA : A.ordenes.aportaciones.gasto.domiciliadoB;
       return `<div class="ord-g"><div class="ord-h"><b>${esc(N[m])}</b><span class="muted num">${eur(tot)} en total</span></div>
         ${fs.map((f) => `<div class="ord ${f.cambia ? "cambia" : ""}"><div><div class="ord-d">${esc(f.nombre)}</div><div class="ord-m">${f.corto}${f.cambia ? ` · ${deltaHTML(f.toca - f.configurada)}` : cmp.hayConf ? " · bien" : ""}</div></div><div class="ord-v">${f.cambia ? `<s>${eur(f.configurada)}</s>` : ""}${eur(f.toca)}</div></div>`).join("")}
-        <p class="note">${A.ordenes.ayuda && A.ordenes.ayuda[m] ? `Su nómina no llega para su dinero personal${dom ? " y sus recibos" : ""}: recibe ${eur(A.ordenes.ayuda[m])} de ${esc(N[m === "A" ? "B" : "A"])} el día ${dO}. ` : ""}${A.ordenesComun ? (() => { const mp = A.ordenes.mapa; const g = mp[`${m}.comun`] || 0; const fo = C.r2(["revolutPersonal", "revolutComun", "trObjetivos", "trInversion"].reduce((a, k) => a + (mp[`${m}.${k}`] || 0), 0)); return `Día 2, a la Común: ${eur(g)} de gasto familiar + ${eur(fo)} para los fondos. `; })() : ""}Quedan en su cuenta ${eur(queda)} de dinero personal${dom ? ` y ${eur(dom)} para recibos domiciliados` : ""}.</p></div>`;
+        <p class="note">${A.ordenes.ayuda && A.ordenes.ayuda[m] ? `Su nómina no llega para su dinero personal${dom ? " y sus recibos" : ""}: recibe ${eur(A.ordenes.ayuda[m])} de ${esc(N[m === "A" ? "B" : "A"])} el día ${dO}. ` : ""}${A.ordenesComun ? (() => { const mp = A.ordenes.mapa; const g = mp[`${m}.comun`] || 0; const fo = C.r2(["revolutPersonal", "revolutComun", "trObjetivos", "trInversion"].reduce((a, k) => a + (mp[`${m}.${k}`] || 0), 0)); return `Día 2, a la Común: ${eur(g)} de gasto familiar + ${eur(fo)} para las huchas. `; })() : ""}Quedan en su cuenta ${eur(queda)} de dinero personal${dom ? ` y ${eur(dom)} para recibos` : ""}.</p></div>`;
     };
     void P;
     const btn = !cmp.hayConf || nC ? `<button class="btn ${cmp.hayConf ? "" : "primary"} block" data-act="ord-marcar">${ico("check")}Ya las he puesto así en ${BN.d}</button>` : "";
@@ -818,9 +858,9 @@
       porDest.length = 0;
       [[`${BN.d} Común (gasto familiar)`, C.r2((mapa["A.comun"] || 0) + (mapa["B.comun"] || 0))], [`${BN.c} Personal (cada uno el suyo)`, ri.revolut.personalA + ri.revolut.personalB], [`${BN.c} Común (emergencia)`, ri.revolut.emergencia], [`${BN.m} Objetivos`, ri.tradeRepublic.objetivos], [`${BN.m} Inversión`, ri.tradeRepublic.inversion]].forEach(([n, v]) => { if (v > 0) porDest.push({ n, v: C.r2(v) }); });
     }
-    const totales = `<div class="callout" style="margin-top:14px"><b>${A.ordenesComun ? "Al final, lo que llega a cada sitio" : "Total que llega a cada cuenta"}</b><ul class="lineas">${porDest.concat(ayudas).map((x) => `<li><span>${esc(x.n)}</span><span>${eur(x.v)}</span></li>`).join("")}<li class="tot"><span>Total de las órdenes</span><span>${eur(totalGen)}</span></li></ul><span class="note">${esc(N.A)} ${eur(A.ordenes.totalA)} + ${esc(N.B)} ${eur(A.ordenes.totalB)}.</span></div>`;
+    const totales = `<div class="callout" style="margin-top:14px"><b>${A.ordenesComun ? "Al final, lo que llega a cada sitio" : "Total que llega a cada cuenta"}</b><ul class="lineas">${porDest.concat(ayudas).map((x) => `<li><span>${esc(x.n)}</span><span>${eur(x.v)}</span></li>`).join("")}<li class="tot"><span>Total de las transferencias</span><span>${eur(totalGen)}</span></li></ul><span class="note">${esc(N.A)} ${eur(A.ordenes.totalA)} + ${esc(N.B)} ${eur(A.ordenes.totalB)}.</span></div>`;
     const mp = A.ordenes.metasProtegidas || [];
-    const protNota = mp.length ? `<div class="callout accent" style="margin-top:14px"><b>Protección de ${mp.length === 1 ? "la meta" : "metas"}:</b> ${eur(A.ordenes.proteccion)} van a Objetivos en vez de a Inversión (${mp.map((x) => `«${esc(x.nombre)}», hasta ${C.mesCorto(x.hasta)}`).join("; ")}). Así no entra en bolsa dinero que necesitaréis pronto. El Anexo no cambia.</div>` : "";
+    const protNota = mp.length ? `<div class="callout accent" style="margin-top:14px"><b>Protección de ${mp.length === 1 ? "la meta" : "metas"}:</b> ${eur(A.ordenes.proteccion)} van a Objetivos en vez de a Inversión (${mp.map((x) => `«${esc(x.nombre)}», hasta ${C.mesCorto(x.hasta)}`).join("; ")}). Así no entra en bolsa dinero que necesitaréis pronto. Vuestras reglas no cambian.</div>` : "";
     return `<section class="card">${cardHead(esc(tit), sub)}${grupo("A")}${grupo("B")}${A.ordenesComun ? grupo("C") : ""}${A.ordenesComun ? "" : totales}${protNota}${pagas}${btn ? `<div style="margin-top:14px">${btn}</div>` : ""}</section>`;
   }
 
@@ -829,27 +869,27 @@
     const N = A.nombres;
     const ap = A.ordenes.aportaciones;
     const filas = [];
-    if (ap.aportacionPersonalA) filas.push({ t: `${BN.c} Personal ${N.A}`, s: "Al fondo personal", v: ap.aportacionPersonalA, c: GR.personales.c });
-    if (ap.aportacionPersonalB) filas.push({ t: `${BN.c} Personal ${N.B}`, s: "Al fondo personal", v: ap.aportacionPersonalB, c: GR.personales.c });
-    if (ap.fondoEmergencia.total) filas.push({ t: `${BN.c} Común`, s: `Al fondo de emergencia (${N.A} ${eur(ap.fondoEmergencia.a)} + ${N.B} ${eur(ap.fondoEmergencia.b)})`, v: ap.fondoEmergencia.total, c: GR.emergencia.c });
+    if (ap.aportacionPersonalA) filas.push({ t: `${BN.c} Personal ${N.A}`, s: "Al colchón", v: ap.aportacionPersonalA, c: GR.personales.c });
+    if (ap.aportacionPersonalB) filas.push({ t: `${BN.c} Personal ${N.B}`, s: "Al colchón", v: ap.aportacionPersonalB, c: GR.personales.c });
+    if (ap.fondoEmergencia.total) filas.push({ t: `${BN.c} Común`, s: `A la hucha de emergencia (${N.A} ${eur(ap.fondoEmergencia.a)} + ${N.B} ${eur(ap.fondoEmergencia.b)})`, v: ap.fondoEmergencia.total, c: GR.emergencia.c });
     const pagaEm = (A.pagasCiclo || []).reduce((a, x) => a + (x.aFondos.fondoEmergencia || 0), 0);
-    if (pagaEm) filas.push({ t: `${BN.c} Común · paga extra`, s: "Al fondo de emergencia (llega en una transferencia aparte)", v: pagaEm, c: GR.emergencia.c });
+    if (pagaEm) filas.push({ t: `${BN.c} Común · paga extra`, s: "A la hucha de emergencia (llega en una transferencia aparte)", v: pagaEm, c: GR.emergencia.c });
     const ex = A.excedentes;
     const tocaExc = ex.total > 0 && A.cicloOrdenes === C.addMonths(A.base, 1);
     const tot = filas.reduce((a, f) => a + f.v, 0);
     const mesTxt = C.mesLargo(A.cicloOrdenes).split(" de ")[0];
     const dondeR = A.ordenesComun ? `${BN.c} y ${BN.m}` : `${BN.c}`;
     const tit = filas.length ? `Día 4: reparte ${eur(tot)} en ${dondeR}` : `Día 4: nada que repartir en ${dondeR}`;
-    const body = filas.length ? `<div class="rows">${filas.map((f) => `<div class="row"><div><div class="row-t" style="display:flex;gap:8px;align-items:center"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.t)}</div><div class="row-s">${esc(f.s)}</div></div><div class="row-v">${eur(f.v)}</div></div>`).join("")}</div>` : `<p class="note">En esta fase no hay aportaciones a ${BN.c}.</p>`;
-    const exc = tocaExc ? `<div class="callout accent" style="margin-top:12px"><b>Mueve también el excedente: ${eur(ex.total)}</b><br>${ex.filas.filter((f) => f.excedente > 0).map((f) => `${esc(C.nombreOperativa(f.clave, A.params))}: ${eur(f.excedente)}`).join(" · ")} → ${esc(ex.destino.nombre)}</div>` : "";
+    const body = filas.length ? `<div class="rows">${filas.map((f) => `<div class="row"><div><div class="row-t" style="display:flex;gap:8px;align-items:center"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.t)}</div><div class="row-s">${esc(f.s)}</div></div><div class="row-v">${eur(f.v)}</div></div>`).join("")}</div>` : `<p class="note">En esta etapa no hay aportaciones a ${BN.c}.</p>`;
+    const exc = tocaExc ? `<div class="callout accent" style="margin-top:12px"><b>Mueve también lo que sobra: ${eur(ex.total)}</b><br>${ex.filas.filter((f) => f.excedente > 0).map((f) => `${esc(C.nombreOperativa(f.clave, A.params))}: ${eur(f.excedente)}`).join(" · ")} → ${esc(ex.destino.nombre)}</div>` : "";
     // movimientos puntuales: dinero extra por mover, ventas por metas protegidas y exceso de Objetivos
     const NF = C.nombresFondo(A.params);
     const punt = [];
     (A.porMover || []).forEach((x) => { const dest = x.aFondos ? Object.keys(x.aFondos).map((f) => NF[f]).join(" y ") : ex.destino.nombre; punt.push(`<li><span>${esc(x.concepto)}: de ${esc(C.nombreOperativa(x.cuenta, A.params))} a ${esc(dest)}</span><span>${eur2(x.importe)}</span></li>`); });
     Object.values(A.proteccion || {}).forEach((x) => { if (x.activa && x.venta > 0 && x.ventasPlan[A.cicloOrdenes] && !(S.datos.metas.find((m) => m.id === x.metaId).proteccion.ventas || {})[A.cicloOrdenes]) punt.push(`<li><span>Meta «${esc(x.nombre)}»: vender de Inversión y pasar a Objetivos</span><span>${eur(x.venta)}</span></li>`); });
     if (A.metas && A.metas.exceso > 0) punt.push(`<li><span>Objetivos pasa del techo: a Inversión</span><span>${eur(A.metas.exceso)}</span></li>`);
-    const puntual = punt.length ? `<div class="callout" style="margin-top:12px"><b>Movimientos puntuales</b><span class="note" style="display:block">A mano, aparte de las órdenes. El dinero extra no cuenta como ahorro del mes.</span><ul class="lineas">${punt.join("")}</ul></div>` : "";
-    return `<section class="card">${cardHead(tit, `Ciclo de ${mesTxt}. ${A.ordenesComun ? "El dinero llega de la Común el día 3." : "El dinero llega con las órdenes del día 3."}`)}${body}${exc}${puntual}</section>`;
+    const puntual = punt.length ? `<div class="callout" style="margin-top:12px"><b>Movimientos puntuales</b><span class="note" style="display:block">A mano, aparte de las automáticas. El dinero extra no cuenta como ahorro del mes.</span><ul class="lineas">${punt.join("")}</ul></div>` : "";
+    return `<section class="card">${cardHead(tit, `Ciclo de ${mesTxt}. ${A.ordenesComun ? "El dinero llega de la Común el día 3." : "El dinero llega con las transferencias del día 3."}`)}${body}${exc}${puntual}</section>`;
   }
 
   /* ================= REGISTRAR ================= */
@@ -857,9 +897,9 @@
     const A = P.familia.nombreMiembroA, B = P.familia.nombreMiembroB;
     return {
       fondos: [
-        { k: "fondoPersonalMiembroA", n: `Fondo personal de ${A}`, c: GR.personales.c },
-        { k: "fondoPersonalMiembroB", n: `Fondo personal de ${B}`, c: GR.personales.c },
-        { k: "fondoEmergencia", n: "Fondo de emergencia", c: GR.emergencia.c },
+        { k: "fondoPersonalMiembroA", n: `Colchón de ${A}`, c: GR.personales.c },
+        { k: "fondoPersonalMiembroB", n: `Colchón de ${B}`, c: GR.personales.c },
+        { k: "fondoEmergencia", n: "Hucha de emergencia", c: GR.emergencia.c },
         { k: "fondoObjetivos", n: "Objetivos", c: GR.objetivos.c },
         { k: "fondoInversion", n: "Inversión", c: GR.inversion.c },
       ],
@@ -875,10 +915,10 @@
     const ultimas = S.datos.estados.slice(-5).reverse().map(filaMedicion).join("");
     // en el ordenador, las últimas mediciones van a la derecha del formulario
     const rp = S.regRes ? null : repasoPeriodo(espRegistro());
-    const repasoPC = rp ? `<section class="card repaso-pc">${cardHead("Apuntado en el periodo", rp.resumen)}${rp.cuerpo}</section>` : "";
-    const asidePC = S.datos.estados.length ? `<aside class="reg-aside">${repasoPC}<section class="card">${cardHead("Últimas mediciones", `${S.datos.estados.length} en total. Toca una para verla o corregirla.`)}<div class="rows">${ultimas}</div><div class="btn-row" style="margin-top:12px"><button type="button" class="btn small" data-act="ir" data-r="datos">Ver el historial</button></div></section></aside>` : "";
-    return head("Foto de saldos · día 5", res ? "Medición guardada" : "Apunta los saldos de hoy", res ? "" : lede) + `<div class="reg-lay"><div class="reg-main">${res}` +
-      (res ? `<section class="card"><details class="fold card-fold" style="border:0;margin:0"><summary>${ico("chev")}Corregir o registrar otra medición</summary><div class="fold-b"><p class="note">${lede}</p>${formHTML}</div></details></section>` : `<section class="card">${formHTML}</section>`) + `</div>${asidePC}</div>`;
+    const repasoPC = rp ? `<section class="card repaso-pc">${cardHead("Apuntado desde la última foto", rp.resumen)}${rp.cuerpo}</section>` : "";
+    const asidePC = S.datos.estados.length ? `<aside class="reg-aside">${repasoPC}<section class="card">${cardHead("Últimas fotos de saldos", `${S.datos.estados.length} en total. Toca una para verla o corregirla.`)}<div class="rows">${ultimas}</div><div class="btn-row" style="margin-top:12px"><button type="button" class="btn small" data-act="ir" data-r="datos">Ver el historial</button></div></section></aside>` : "";
+    return head("Foto de saldos · día 5", res ? "Foto de saldos guardada" : "Apuntad los saldos de hoy", res ? "" : lede) + `<div class="reg-lay"><div class="reg-main">${res}` +
+      (res ? `<section class="card"><details class="fold card-fold" style="border:0;margin:0"><summary>${ico("chev")}Corregir o hacer otra foto</summary><div class="fold-b"><p class="note">${lede}</p>${formHTML}</div></details></section>` : `<section class="card">${formHTML}</section>`) + `</div>${asidePC}</div>`;
   }
   function formRegistro() {
     if (!S.reg) S.reg = { fecha: hoyVista(), v: {}, nota: "", noMovidos: null };
@@ -896,28 +936,28 @@
     };
     let lede;
     if (esp) {
-      lede = `Junto a cada campo, lo esperado desde la medición del ${C.fechaCorta(esp.prev.fecha)}`;
+      lede = `Junto a cada campo, lo esperado desde la foto de saldos del ${C.fechaCorta(esp.prev.fecha)}`;
       const partes = [];
       if (esp.ciclos) partes.push(`${esp.ciclos} ${plural(esp.ciclos, "ciclo", "ciclos")} de aportaciones`);
-      if (esp.reales.length) partes.push(`${esp.reales.length} ${plural(esp.reales.length, "gasto extraordinario", "gastos extraordinarios")}`);
+      if (esp.reales.length) partes.push(`${esp.reales.length} ${plural(esp.reales.length, "gasto extra", "gastos extra")}`);
       if ((esp.transferencias || []).length) partes.push(`${esp.transferencias.length} ${plural(esp.transferencias.length, "transferencia", "transferencias")}`);
-      if (esp.excMovido) partes.push(`${eur(esp.excMovido)} de excedente movido`);
+      if (esp.excMovido) partes.push(`${eur(esp.excMovido)} de lo que sobraba, ya movido`);
       lede += partes.length ? `, con ${partes.join(", ")}.` : ".";
-    } else lede = "Es la primera medición: todavía no hay saldo esperado.";
+    } else lede = "Es la primera foto de saldos: todavía no hay saldo esperado.";
     const res = S.regRes ? resultadoRegistro() : "";
     const formHTML = `<form data-form="reg" novalidate>
         <div class="form-grid two" style="margin-bottom:6px">
           <div class="field"><label for="reg-fecha">Fecha</label><input id="reg-fecha" class="input" type="date" data-reg-fecha value="${esc(R.fecha)}" required></div>
           <div class="field"><label for="reg-nota">Nota (opcional)</label><input id="reg-nota" class="input" data-reg-nota value="${esc(R.nota)}" placeholder="Ej.: después de la nómina"></div>
         </div>
-        ${misma ? `<p class="note warn">Ya hay una medición el ${C.fechaLarga(R.fecha)}: se sustituirá.</p>` : ""}
+        ${misma ? `<p class="note warn">Ya hay una foto de saldos el ${C.fechaLarga(R.fecha)}: se sustituirá.</p>` : ""}
         ${seccionExtraRegistro(esp, P)}
-        <div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Fondos</h3>${F.fondos.map((f) => fila(f, "s")).join("")}${fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a")}</div>
+        <div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Huchas</h3>${F.fondos.map((f) => fila(f, "s")).join("")}${fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a")}</div>
         ${seccionNominas(P)}
         <div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Cuentas del día a día</h3>${F.oper.map((f) => fila(f, "o")).join("")}</div>
         ${seccionNinosRegistro(R)}
         <p class="err hidden" data-reg-err></p>
-        <div class="btn-row" style="margin-top:16px">${esp ? `<button type="button" class="btn" data-act="reg-rellenar">Rellenar vacíos con lo esperado</button>` : ""}<button type="submit" class="btn primary">${ico("check")}Guardar medición</button></div>
+        <div class="btn-row" style="margin-top:16px">${esp ? `<button type="button" class="btn" data-act="reg-rellenar">Rellenar vacíos con lo esperado</button>` : ""}<button type="submit" class="btn primary">${ico("check")}Guardar foto</button></div>
       </form>`;
     return { formHTML, lede, res };
   }
@@ -955,14 +995,14 @@
     const esp = C.nominaEsperada(S.datos, R.fecha);
     if (R.nom == null) R.nom = { A: fmtIn(esp.A), B: fmtIn(esp.B) };
     const N = { A: P.familia.nombreMiembroA, B: P.familia.nombreMiembroB };
-    const fila = (m) => `<div class="reg-row reg-sub"><div class="reg-n"><span class="dot-c" style="--c:var(--ink-3)"></span>Nómina de ${esc(N[m])}<small>Anexo: ${eur2(esp[m])}${esp["paga" + m] ? ` (con paga extra de ${eur(esp["paga" + m])})` : ""}</small></div><div class="reg-e"><span class="dif" data-nom-dif="${m}">${difNomTxt(m, esp)}</span></div><input class="input num-in" inputmode="decimal" autocomplete="off" data-reg-nom="${m}" value="${esc(R.nom[m])}" aria-label="Nómina de ${esc(N[m])}"></div>`;
-    return `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 2px">Nóminas recibidas</h3><p class="note" style="margin:0 0 4px">Informativo. Si la gestoría cambia el IRPF, apunta lo que llegó: la diferencia no contará como ahorro ni como gasto. Las órdenes no cambian.</p>${fila("A")}${fila("B")}</div>`;
+    const fila = (m) => `<div class="reg-row reg-sub"><div class="reg-n"><span class="dot-c" style="--c:var(--ink-3)"></span>Nómina de ${esc(N[m])}<small>Según vuestras reglas: ${eur2(esp[m])}${esp["paga" + m] ? ` (con paga extra de ${eur(esp["paga" + m])})` : ""}</small></div><div class="reg-e"><span class="dif" data-nom-dif="${m}">${difNomTxt(m, esp)}</span></div><input class="input num-in" inputmode="decimal" autocomplete="off" data-reg-nom="${m}" value="${esc(R.nom[m])}" aria-label="Nómina de ${esc(N[m])}"></div>`;
+    return `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 2px">Nóminas recibidas</h3><p class="note" style="margin:0 0 4px">Informativo. Si la gestoría cambia el IRPF, apunta lo que llegó: la diferencia no contará como ahorro ni como gasto. Las transferencias no cambian.</p>${fila("A")}${fila("B")}</div>`;
   }
   function difNomTxt(m, esp) {
     const v = S.reg.nom[m];
     if (v == null || String(v).trim() === "") return "";
     const d = C.r2(C.num(v) - esp[m]);
-    return Math.abs(d) < 0.5 ? "Como el Anexo" : `${eur2(d).replace(/^(?!−)/, "+")} frente al Anexo`;
+    return Math.abs(d) < 0.5 ? "Como vuestras reglas" : `${eur2(d).replace(/^(?!−)/, "+")} frente a vuestras reglas`;
   }
   /* ----- reparto de una paga extra al registrar ----- */
   function abrirRepartoPaga(ref) {
@@ -972,7 +1012,7 @@
     S.pagaRep = { ref, total: x.total, cuenta: x.cuenta, propuesta: x.propuesta, reparto: x.reparto.map((l) => ({ destino: l.destino, importe: fmtIn(l.importe) })) };
     abrirSheet({
       titulo: `Reparto de la ${x.concepto.toLowerCase()}`,
-      cuerpo: `<p class="note">Llegaron ${eur2(x.total)} a ${esc(C.nombreOperativa(x.cuenta, S.A.params))}. Lo que va a fondos cuenta según el plan; lo que se queda en ${BN.d} no cuenta como ahorro del día a día.</p><div class="card" style="padding:6px 14px;background:var(--card-2)"><div data-pr-rep></div></div><p class="note" data-pr-nota></p>`,
+      cuerpo: `<p class="note">Llegaron ${eur2(x.total)} a ${esc(C.nombreOperativa(x.cuenta, S.A.params))}. Lo que va a huchas cuenta según el plan; lo que se queda en ${BN.d} no cuenta como ahorro del día a día.</p><div class="card" style="padding:6px 14px;background:var(--card-2)"><div data-pr-rep></div></div><p class="note" data-pr-nota></p>`,
       pie: `<button class="btn primary" data-act="paga-guardar">Guardar</button>`,
       onClose: () => (S.pagaRep = null),
     });
@@ -985,8 +1025,8 @@
     const P = S.A.params;
     const usadas = X.reparto.map((l) => l.destino);
     const libres = C.DESTINOS_ING.filter((k) => !usadas.includes(k));
-    box.innerHTML = X.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-pr-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="pr-del" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("") +
-      (libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-pr-add aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "");
+    box.innerHTML = X.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Hucha" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-pr-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="pr-del" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("") +
+      (libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-pr-add aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Huchas">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "");
     notaRepPaga();
   }
   function notaRepPaga() {
@@ -1025,7 +1065,7 @@
     const grupo = (t, lista, tipo, prevs) => `<div class="rep-g"><div class="rep-h"><b>${t}</b></div>${lista.length || prevs.length ? `<ul class="rep-l">${lista.map((x) => fila(x, tipo)).join("")}${prevs.map((x) => fila(x, tipo)).join("")}</ul>` : `<p class="note" style="margin:2px 0 6px">Ninguno apuntado.</p>`}</div>`;
     const resumen = `${gastos.length} ${plural(gastos.length, "gasto", "gastos")}${gastos.length ? ` · −${eur2(tG)}` : ""} · ${ingresos.length} ${plural(ingresos.length, "ingreso", "ingresos")}${ingresos.length ? ` · +${eur2(tI)}` : ""}`;
     const cuerpo = `<p class="note" style="margin:0 0 8px">Del ${C.fechaCorta(desde)} al ${C.fechaCorta(hasta)}. Si un saldo no cuadra, mirad si falta alguno. Toca uno para corregirlo.</p>
-      ${grupo("Gastos extraordinarios", gastos, "g", gPrev)}${grupo("Ingresos extra", ingresos, "i", iPrev)}
+      ${grupo("Gastos extra", gastos, "g", gPrev)}${grupo("Ingresos extra", ingresos, "i", iPrev)}
       ${gPrev.length || iPrev.length ? `<p class="note" style="margin:4px 0 0">«Previsto»: estaba previsto para este mes y aún no se ha marcado como ocurrido.</p>` : ""}`;
     return { resumen, cuerpo, n: gastos.length + ingresos.length + gPrev.length + iPrev.length };
   }
@@ -1046,9 +1086,9 @@
       return `<div class="x-row"><div><div class="row-t">${esc(x.concepto)} <span class="num muted">${eur2(x.importe)}</span></div><div class="row-s">${esc(sub)} → ${esc(dest)}</div></div><div class="seg" role="group" aria-label="${esc(x.concepto)}"><button type="button" data-act="reg-mov" data-ref="${esc(x.ref)}" data-v="1" aria-pressed="${mov}">Movido</button><button type="button" data-act="reg-mov" data-ref="${esc(x.ref)}" data-v="0" aria-pressed="${!mov}">Pendiente</button></div></div>`;
     };
     return `<div class="reg-sec reg-extra"><h3 class="h3" style="margin:14px 0 2px">Dinero extra del periodo</h3>
-      <p class="note" style="margin:0 0 6px">${extras.length ? "No cuenta como ahorro del día a día. Indica si ya está en su destino y lo esperado se ajusta." : "¿Ha entrado dinero que no es nómina o habéis tenido un gasto extraordinario? Apuntadlo antes para que no se confunda con el ahorro del día a día."}</p>
+      <p class="note" style="margin:0 0 6px">${extras.length ? "No cuenta como ahorro del día a día. Indica si ya está en su destino y lo esperado se ajusta." : "¿Ha entrado dinero que no es nómina o habéis tenido un gasto extra? Apuntadlo antes para que no se confunda con el ahorro del día a día."}</p>
       ${extras.map(filaX).join("")}
-      <button type="button" class="btn small ghost" data-act="reg-extra" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir extraordinario</button>
+      <button type="button" class="btn small ghost" data-act="reg-extra" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir un movimiento</button>
       ${(() => { const r = S.ruta === "registrar" ? null : repasoPeriodo(esp); return r ? `<details class="fold repaso repaso-movil"><summary>${ico("chev")}<span>Repasar lo apuntado<small>${esc(r.resumen)}</small></span></summary><div class="fold-b">${r.cuerpo}</div></details>` : ""; })()}</div>`;
   }
   /* ================= CIERRE DE MES GUIADO ================= */
@@ -1091,8 +1131,8 @@
     const mover = [];
     if (esUlt && !pasado) {
       const ex = A.excedentes;
-      ex.filas.filter((f) => f.excedente > 0).forEach((f) => mover.push({ id: `exc:${f.clave}`, t: `Excedente de ${C.nombreOperativa(f.clave, P)}`, s: `A ${ex.destino.nombre}`, v: f.excedente, hecho: !!pr.hechos[`exc:${f.clave}`], act: "cierre-check", undo: "cierre-check" }));
-      (A.porMover || []).forEach((x) => mover.push({ id: x.ref, t: x.concepto, s: `De ${C.nombreOperativa(x.cuenta, P)} a los fondos`, v: x.importe, hecho: false, act: "cierre-mover" }));
+      ex.filas.filter((f) => f.excedente > 0).forEach((f) => mover.push({ id: `exc:${f.clave}`, t: `Lo que sobra de ${C.nombreOperativa(f.clave, P)}`, s: `A ${ex.destino.nombre}`, v: f.excedente, hecho: !!pr.hechos[`exc:${f.clave}`], act: "cierre-check", undo: "cierre-check" }));
+      (A.porMover || []).forEach((x) => mover.push({ id: x.ref, t: x.concepto, s: `De ${C.nombreOperativa(x.cuenta, P)} a las huchas`, v: x.importe, hecho: false, act: "cierre-mover" }));
       Object.keys(pr.movidos).forEach((ref) => { if (!(A.porMover || []).some((x) => x.ref === ref)) { const x = pr.movidos[ref]; mover.push({ id: ref, t: x.t, s: x.s, v: x.v, hecho: true, undo: "cierre-desmover" }); } });
     }
     // 3. órdenes del día 3
@@ -1113,7 +1153,7 @@
       pasos: pasado ? [{ id: "saldos", t: "Saldos", hecho: !!est }, cerrar] : [
         { id: "saldos", t: "Saldos", hecho: !!est },
         { id: "mover", t: "Mover dinero", hecho: !!est && mover.every((x) => x.hecho), vacio: !!est && !mover.length },
-        { id: "ordenes", t: "Órdenes", hecho: !!est && !ordenesPend },
+        { id: "ordenes", t: "Transferencias", hecho: !!est && !ordenesPend },
         { id: "metas", t: "Metas y gastos", hecho: !!est && !metas.length, vacio: !metas.length },
         cerrar,
       ],
@@ -1131,7 +1171,7 @@
     if (X.est && X.est.cierre) return `<p class="note cierre-ok">${ico("check")}${capital(nombre)} cerrado el ${C.fechaCorta(X.est.cierre)}.</p>${lineaPend}`;
     if (!X.est && C.diaDe(hoyVista()) < 5 && mes === C.ymDe(hoyVista())) return lineaPend;
     const hechos = X.pasos.filter((p) => p.hecho).length;
-    return `<section class="card cierre-card"><div class="cierre-c"><div><p class="kicker">Día 5</p><h2 class="h2">Cierre de ${esc(nombre)}</h2><p class="sub">${X.est ? `Saldos apuntados. ${hechos} de ${X.pasos.length} pasos hechos.` : "Saldos → mover dinero → órdenes → metas → cerrar. En unos minutos."}</p>
+    return `<section class="card cierre-card"><div class="cierre-c"><div><p class="kicker">Día 5</p><h2 class="h2">Cierre de ${esc(nombre)}</h2><p class="sub">${X.est ? `Saldos apuntados. ${hechos} de ${X.pasos.length} pasos hechos.` : "Saldos → mover dinero → transferencias → metas → cerrar. En unos minutos."}</p>
       <div class="cierre-pr" role="img" aria-label="${hechos} de ${X.pasos.length} pasos">${X.pasos.map((p) => `<i class="${p.hecho ? "on" : ""}"></i>`).join("")}</div></div>
       <button type="button" class="btn primary" data-act="cierre-mes" data-m="">${hechos ? "Seguir" : "Empezar"}${ico("chev")}</button></div>${lineaPend}</section>`;
   }
@@ -1157,14 +1197,14 @@
     let cuerpo = "";
     if (p.id === "saldos") {
       if (X.est && !pr.corregir) {
-        cuerpo = `<div class="cierre-nada">${ico("check")}<div><b>Medición del ${C.fechaLarga(X.est.fecha)} guardada</b><p class="note">${eur(C.totalFondos(X.est.saldos))} en fondos. Si algo no cuadra, puedes corregirla.</p></div></div>
-          <div class="btn-row"><button type="button" class="btn" data-act="est-editar" data-id="${esc(X.est.id)}">Corregir la medición</button></div>`;
+        cuerpo = `<div class="cierre-nada">${ico("check")}<div><b>Foto de saldos del ${C.fechaLarga(X.est.fecha)} guardada</b><p class="note">${eur(C.totalFondos(X.est.saldos))} en huchas. Si algo no cuadra, puedes corregirla.</p></div></div>
+          <div class="btn-row"><button type="button" class="btn" data-act="est-editar" data-id="${esc(X.est.id)}">Corregir la foto</button></div>`;
       } else {
         const { formHTML, lede } = formRegistro();
         cuerpo = `<p class="note">${esc(lede)} Revisa la nómina real y el dinero extra, y apunta lo que marca cada cuenta.</p>${formHTML}`;
       }
     } else if (p.id === "mover") {
-      cuerpo = !X.mover.length ? nada("No hay excedentes ni dinero extra por mover.")
+      cuerpo = !X.mover.length ? nada("No sobra dinero ni hay dinero extra por mover.")
         : `<p class="note">Movedlo a mano y marcad cada cosa al hacerla. Si os equivocáis, «Deshacer» la vuelve a dejar pendiente.</p><ul class="cierre-l">${X.mover.map((x) => `<li class="${x.hecho ? "hecho" : ""}"><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div><span class="num">${eur2(x.v)}</span>${x.hecho ? `<span class="tag ok-t">${ico("check")}Hecho</span><button type="button" class="btn small" data-act="${x.undo}" data-ref="${esc(x.id)}">Deshacer</button>` : `<button type="button" class="btn small" data-act="${x.act}" data-ref="${esc(x.id)}" data-t="${esc(x.t)}" data-s="${esc(x.s)}" data-v="${x.v}">${ico("check")}Hecho</button>`}</li>`).join("")}</ul>`;
       cuerpo += bloqueTransfCierre(X);
     } else if (p.id === "ordenes") {
@@ -1174,9 +1214,9 @@
       const mp = A.ordenes.metasProtegidas || [];
       const pagas = (A.pagasCiclo || []).length ? `<p class="note">Además, el día 3 llega la paga extra: ${A.pagasCiclo.map((x) => `${esc(N[x.miembro])} mueve ${eur(x.resto)}`).join(" y ")} (una transferencia puntual).</p>` : "";
       cuerpo = X.ordenesPend
-        ? `<p class="note">Para el ${diaOrd()} de ${esc(mesO)}. ${cmp.hayConf ? `Cambian ${cmp.cambios.length} ${plural(cmp.cambios.length, "orden", "órdenes")}:` : "Aún no tenéis apuntadas vuestras órdenes. Las que tocan:"}</p><ul class="cierre-l">${filas}</ul>${mp.length ? `<p class="note">Incluye ${eur(A.ordenes.proteccion)} a Objetivos en vez de a Inversión por la protección de ${mp.map((x) => `«${esc(x.nombre)}»`).join(" y ")}.</p>` : ""}${pagas}
+        ? `<p class="note">Para el ${diaOrd()} de ${esc(mesO)}. ${cmp.hayConf ? `Cambian ${cmp.cambios.length} ${plural(cmp.cambios.length, "transferencia", "transferencias")}:` : "Aún no tenéis apuntadas vuestras transferencias. Las que tocan:"}</p><ul class="cierre-l">${filas}</ul>${mp.length ? `<p class="note">Incluye ${eur(A.ordenes.proteccion)} a Objetivos en vez de a Inversión por la protección de ${mp.map((x) => `«${esc(x.nombre)}»`).join(" y ")}.</p>` : ""}${pagas}
           <div class="btn-row"><button type="button" class="btn primary" data-act="ord-marcar">${ico("check")}${cmp.hayConf ? "Ya las he cambiado" : "Ya las he puesto así"}</button><button type="button" class="btn" data-act="ir" data-r="este-mes">Ver Este mes</button></div>`
-        : nada(`Vuestras órdenes ya sirven para el ${diaOrd()} de ${mesO}.`) + pagas;
+        : nada(`Vuestras transferencias ya sirven para el ${diaOrd()} de ${mesO}.`) + pagas;
     } else if (p.id === "metas") {
       cuerpo = !X.metas.length ? nada("Ni ventas, ni metas que pagar, ni gastos previstos este mes.")
         : `<ul class="cierre-l">${X.metas.map((x) => `<li><div><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>${x.btn}</li>`).join("")}</ul>`;
@@ -1187,16 +1227,16 @@
       const pend = X.pasos.slice(0, -1).filter((q) => !q.hecho);
       const cerrado = X.est && X.est.cierre;
       const sig = mesesSinCerrar().filter((m) => m !== mes)[0] || (mes !== act ? act : null);
-      cuerpo = `<div class="mini-kpis"><div><span class="lbl">${!sob ? "Lo que sobró" : sob.total >= 0 ? "Os sobró" : "Gastasteis de más"}</span><b class="num ${sob ? (sob.total >= 0 ? "delta-pos" : "delta-neg") : ""}">${sob ? eur(Math.abs(sob.total)) : "—"}</b><small>${sob ? `En ${BN.d}, ${esc(nombre)}` : "Con dos mediciones seguidas"}</small></div><div><span class="lbl">Frente al plan</span><b class="num ${pu ? (pu.dif >= 0 ? "delta-pos" : "delta-neg") : ""}">${pu ? eur(pu.dif, { signo: true }) : "—"}</b><small>Sin contar la bolsa</small></div></div>
+      cuerpo = `<div class="mini-kpis"><div><span class="lbl">${!sob ? "Lo que sobró" : sob.total >= 0 ? "Os sobró" : "Gastasteis de más"}</span><b class="num ${sob ? (sob.total >= 0 ? "delta-pos" : "delta-neg") : ""}">${sob ? eur(Math.abs(sob.total)) : "—"}</b><small>${sob ? `En ${BN.d}, ${esc(nombre)}` : "Con dos fotos de saldos seguidas"}</small></div><div><span class="lbl">Frente al plan</span><b class="num ${pu ? (pu.dif >= 0 ? "delta-pos" : "delta-neg") : ""}">${pu ? eur(pu.dif, { signo: true }) : "—"}</b><small>Sin contar la bolsa</small></div></div>
         ${pend.length ? `<p class="note warn">Quedan pasos sin terminar: ${pend.map((q) => q.t.toLowerCase()).join(", ")}. Podéis cerrar igualmente.</p>` : ""}
         <div class="btn-row" style="margin-top:12px">${cerrado ? `<span class="tag ok-t">${ico("check")}${nombre[0].toUpperCase() + nombre.slice(1)} cerrado</span>` : `<button type="button" class="btn primary" data-act="cierre-cerrar">${ico("check")}Cerrar ${esc(nombre)}</button>`}${S.modo === "real" ? `<button type="button" class="btn" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}Guardar copia</button>` : ""}</div>
-        ${X.pasado ? `<p class="note">Es un mes ya pasado: lo que quedara por mover, las órdenes y las metas salen en el cierre de ${esc(nombreMes(act))}.</p>` : ""}
+        ${X.pasado ? `<p class="note">Es un mes ya pasado: lo que quedara por mover, las transferencias y las metas salen en el cierre de ${esc(nombreMes(act))}.</p>` : ""}
         ${cerrado && sig ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn primary" data-act="cierre-mes" data-m="${sig === act ? "" : sig}">Ir al cierre de ${esc(nombreMes(sig))}${ico("chev")}</button></div>` : ""}
         ${S.modo === "real" ? `<p class="note">${syActivo() ? "Pulsad «Guardar cambios» (arriba) para que el cierre llegue al otro móvil. Una vez al mes, guardad también la copia en iCloud: es vuestra copia de seguridad." : "Guardad la copia en iCloud al terminar: es el archivo con todo."}</p>` : ""}`;
     }
-    const nav = `<ol class="cierre-pasos" style="grid-template-columns:repeat(${X.pasos.length}, minmax(0, 1fr))">${X.pasos.map((q, i) => `<li><button type="button" class="${i === paso ? "act" : ""} ${q.hecho ? "hecho" : ""}" data-act="cierre-paso" data-i="${i}" ${!X.est && i > 0 ? "disabled" : ""}><span>${q.hecho ? ico("check") : i + 1}</span>${esc(q.t)}</button></li>`).join("")}</ol>`;
+    const nav = `<ol class="cierre-pasos" style="grid-template-columns:repeat(${X.pasos.length}, minmax(0, 1fr))">${X.pasos.map((q, i) => `<li><button type="button" class="${i === paso ? "act" : ""} ${q.hecho ? "hecho" : ""}" data-act="cierre-paso" data-i="${i}" ${!X.est && i > 0 ? "disabled" : ""}><span>${q.hecho ? ico("check") : i + 1}</span>${esc(q.t).replace("Transferencias", "Transfe&shy;rencias")}</button></li>`).join("")}</ol>`;
     const pie = `<div class="btn-row cierre-pie">${paso > 0 ? `<button type="button" class="btn" data-act="cierre-paso" data-i="${paso - 1}">${ico("left")}Anterior</button>` : ""}<span style="flex:1"></span>${paso < X.pasos.length - 1 ? `<button type="button" class="btn ${p.hecho || p.vacio ? "primary" : ""}" data-act="cierre-paso" data-i="${paso + 1}" ${!X.est ? "disabled" : ""}>${p.hecho || p.vacio ? "Siguiente" : "Saltar este paso"}</button>` : `<button type="button" class="btn" data-act="ir" data-r="resumen">Volver al Resumen</button>`}</div>`;
-    return head(`Cierre de mes · paso ${paso + 1} de ${X.pasos.length}`, `Cierre de ${esc(nombre)}${mes.slice(0, 4) !== act.slice(0, 4) ? ` de ${mes.slice(0, 4)}` : ""}`, X.pasado ? "Mes ya pasado: solo hace falta su medición para cerrarlo." : "") + selMes + nav + `<section class="card cierre-paso">${cardHead(esc(`${paso + 1}. ${p.t}`), "")}${cuerpo}${pie}</section>`;
+    return head(`Cierre de mes · paso ${paso + 1} de ${X.pasos.length}`, `Cierre de ${esc(nombre)}${mes.slice(0, 4) !== act.slice(0, 4) ? ` de ${mes.slice(0, 4)}` : ""}`, X.pasado ? "Mes ya pasado: solo hace falta su foto de saldos para cerrarlo." : "") + selMes + nav + `<section class="card cierre-paso">${cardHead(esc(`${paso + 1}. ${p.t}`), "")}${cuerpo}${pie}</section>`;
   }
   function irPasoCierre(i) {
     const mes = mesCierre();
@@ -1210,7 +1250,7 @@
   /* ---------- importes raros al registrar: errores al teclear y saltos grandes ---------- */
   const NOMBRE_CAMPO = (k) => {
     const P = S.A.params;
-    const m = { fondoPersonalMiembroA: `Fondo personal de ${P.familia.nombreMiembroA}`, fondoPersonalMiembroB: `Fondo personal de ${P.familia.nombreMiembroB}`, fondoEmergencia: "Fondo de emergencia", fondoObjetivos: "Objetivos", fondoInversion: "Inversión", inversionAportado: "Inversión: lo aportado" };
+    const m = { fondoPersonalMiembroA: `Colchón de ${P.familia.nombreMiembroA}`, fondoPersonalMiembroB: `Colchón de ${P.familia.nombreMiembroB}`, fondoEmergencia: "Hucha de emergencia", fondoObjetivos: "Objetivos", fondoInversion: "Inversión", inversionAportado: "Inversión: lo aportado" };
     return m[k] || C.nombreOperativa(k, P);
   };
   const ENTRA_INGRESO = (k) => ["comun", "personalA", "personalB", "fondoEmergencia", "fondoObjetivos", "fondoPersonalMiembroA", "fondoPersonalMiembroB"].includes(k);
@@ -1258,7 +1298,7 @@
       ceroMenos: `¿Falta un cero? Has puesto ${eur2(a.v)} y se esperaban unos ${eur2(a.e)}.`,
       coma: `¿Querías escribir ${eur2(a.v * 1000)}? Para los miles no hace falta coma: escribe ${Math.round(a.v * 1000)}.`,
       cifras: `¿Dos cifras cambiadas de orden? Has puesto ${eur2(a.v)} y se esperaban ${eur2(a.e)}.`,
-      salto: `${n}: ${eur2(a.v)}, se esperaban ${eur2(a.e)} (${eur2(a.d).replace(/^(?!−)/, "+")}). ¿Seguro?${a.inv ? " La bolsa lo mueve, pero más de un 8 % en un mes es raro." : a.d < 0 && CUENTA_GASTO[k] ? " Si pagasteis algo desde aquí, apuntadlo como gasto extraordinario." : a.d > 0 && ENTRA_INGRESO(k) ? " Si os ha llegado dinero que no es nómina, apuntadlo como ingreso extra." : ""}`,
+      salto: `${n}: ${eur2(a.v)}, se esperaban ${eur2(a.e)} (${eur2(a.d).replace(/^(?!−)/, "+")}). ¿Seguro?${a.inv ? " La bolsa lo mueve, pero más de un 8 % en un mes es raro." : a.d < 0 && CUENTA_GASTO[k] ? " Si pagasteis algo desde aquí, apuntadlo como gasto extra." : a.d > 0 && ENTRA_INGRESO(k) ? " Si os ha llegado dinero que no es nómina, apuntadlo como ingreso extra." : ""}`,
     }[a.tipo];
     const gasto = a.tipo === "salto" && a.d < 0 && !a.inv && CUENTA_GASTO[k] ? `<button type="button" class="btn small" data-act="reg-gasto" data-k="${k}" data-v="${-a.d}">Apuntar gasto</button>`
       : a.tipo === "salto" && a.d > 0 && !a.inv && ENTRA_INGRESO(k) ? `<button type="button" class="btn small" data-act="reg-ingreso" data-k="${k}" data-v="${a.d}">Apuntar ingreso</button>` : "";
@@ -1347,7 +1387,7 @@
     S.datos.estados = S.datos.estados.filter((e) => e.fecha !== R.fecha).concat([nuevaEst]);
     S.datos.estados.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn));
     S.datos.guardadoEn = C.nowISO();
-    S.descCambio = `Medición del ${C.fechaCorta(est.fecha)}`;
+    S.descCambio = `Foto de saldos del ${C.fechaCorta(est.fecha)}`;
     persistir();
     recalcular();
     S.regRes = { id: est.id, fecha: est.fecha, esUltima: S.A.ini && S.A.ini.ultimo.id === est.id };
@@ -1364,9 +1404,9 @@
     const lista = A.avisos.filter((a) => claves.includes(a.clave) || /^Faltan /.test(a.titulo) || (!a.clave && a.nivel !== "info"));
     let ordenesSinConf = "";
     if (!A.comparacion.hayConf) {
-      ordenesSinConf = `<div class="aviso accion"><span class="ic">${ico("arrow")}</span><div><div class="aviso-t">Órdenes para el ${diaOrd()} de ${C.mesLargo(A.cicloOrdenes).split(" de ")[0]}</div><div class="aviso-x">Aún no has apuntado las que tienes puestas. Estas son las que tocan:</div><ul class="lineas">${A.comparacion.filas.map((f) => `<li><span>${esc(A.nombres[f.miembro])} → ${esc(f.nombre)}</span><span>${eur(f.toca)}</span></li>`).join("")}</ul></div><span></span></div>`;
+      ordenesSinConf = `<div class="aviso accion"><span class="ic">${ico("arrow")}</span><div><div class="aviso-t">Transferencias para el ${diaOrd()} de ${C.mesLargo(A.cicloOrdenes).split(" de ")[0]}</div><div class="aviso-x">Aún no has apuntado las que tienes puestas. Estas son las que tocan:</div><ul class="lineas">${A.comparacion.filas.map((f) => `<li><span>${esc(A.nombres[f.miembro])} → ${esc(f.nombre)}</span><span>${eur(f.toca)}</span></li>`).join("")}</ul></div><span></span></div>`;
     }
-    const nota = r.esUltima ? "" : `<p class="note">Esta medición no es la más reciente: los avisos se calculan con la del ${C.fechaLarga(A.ini.ultimo.fecha)}.</p>`;
+    const nota = r.esUltima ? "" : `<p class="note">Esta foto de saldos no es la más reciente: los avisos se calculan con la del ${C.fechaLarga(A.ini.ultimo.fecha)}.</p>`;
     return `<section class="card" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--accent) 40%,transparent)">${cardHead(`Guardado el ${C.fechaLarga(r.fecha)}`, lista.length || ordenesSinConf ? "Esto es lo que hay que hacer ahora:" : "Todo cuadra con lo previsto.", `<button class="icon-btn" data-act="reg-cerrar-res" aria-label="Cerrar">${ico("close")}</button>`)}${nota}<div class="avisos">${ordenesSinConf}${lista.map(avisoHTML).join("")}</div><div class="btn-row" style="margin-top:12px">${!A.comparacion.hayConf ? `<button class="btn" data-act="ord-marcar">${ico("check")}Ya las he puesto así en ${BN.d}</button>` : ""}${S.modo === "real" ? `<button class="btn primary" data-act="${puedeDescargar() ? "descargar" : "copiar"}">${ico(puedeDescargar() ? "download" : "copy")}${puedeDescargar() ? "Descargar copia" : "Copiar contenido"}</button>` : ""}</div></section>`;
   }
 
@@ -1389,14 +1429,14 @@
     const totO = C.r2(C.OPERATIVOS.reduce((a, k) => a + e.operativos[k], 0));
     const guardada = e.guardadoEn ? ` Guardada el ${new Date(e.guardadoEn).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}.` : "";
     abrirSheet({
-      titulo: `Medición del ${C.fechaLarga(e.fecha)}`,
+      titulo: `Foto de saldos del ${C.fechaLarga(e.fecha)}`,
       cuerpo: `${e.nota ? `<p class="callout">${esc(e.nota)}</p>` : ""}
-        <div><h3 class="h3">Fondos · ${eur2(C.totalFondos(e.saldos))}</h3><div class="rows">${F.fondos.map((f) => fila(f, "s")).join("")}${e.inversionAportado != null ? fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a") + `<div class="row"><div><div class="row-t">Efecto de la bolsa</div><div class="row-s">Valor menos lo aportado</div></div><div class="row-v">${eur2(C.r2(e.saldos.fondoInversion - e.inversionAportado)).replace(/^(?!−)/, "+")}</div></div>` : ""}</div></div>
+        <div><h3 class="h3">Huchas · ${eur2(C.totalFondos(e.saldos))}</h3><div class="rows">${F.fondos.map((f) => fila(f, "s")).join("")}${e.inversionAportado != null ? fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a") + `<div class="row"><div><div class="row-t">Efecto de la bolsa</div><div class="row-s">Valor menos lo aportado</div></div><div class="row-v">${eur2(C.r2(e.saldos.fondoInversion - e.inversionAportado)).replace(/^(?!−)/, "+")}</div></div>` : ""}</div></div>
         <div><h3 class="h3">Cuentas del día a día · ${eur2(totO)}</h3><div class="rows">${F.oper.map((f) => fila(f, "o")).join("")}</div></div>
-        ${e.nominas ? `<div><h3 class="h3">Nóminas recibidas</h3><div class="rows">${["A", "B"].map((m) => { const dn = C.difNomina(S.datos, e); return `<div class="row"><div><div class="row-t">${esc(P.familia["nombreMiembro" + m])}</div><div class="row-s">Anexo ${eur2(dn.esperada[m])}${Math.abs(dn[m]) >= 0.5 ? ` · <span class="ch-t">${eur2(dn[m]).replace(/^(?!−)/, "+")}</span>` : ""}</div></div><div class="row-v">${eur2(e.nominas[m] != null ? e.nominas[m] : dn.esperada[m])}</div></div>`; }).join("")}</div></div>` : ""}
+        ${e.nominas ? `<div><h3 class="h3">Nóminas recibidas</h3><div class="rows">${["A", "B"].map((m) => { const dn = C.difNomina(S.datos, e); return `<div class="row"><div><div class="row-t">${esc(P.familia["nombreMiembro" + m])}</div><div class="row-s">Reglas ${eur2(dn.esperada[m])}${Math.abs(dn[m]) >= 0.5 ? ` · <span class="ch-t">${eur2(dn[m]).replace(/^(?!−)/, "+")}</span>` : ""}</div></div><div class="row-v">${eur2(e.nominas[m] != null ? e.nominas[m] : dn.esperada[m])}</div></div>`; }).join("")}</div></div>` : ""}
         ${e.ninos && Object.keys(e.ninos).length ? `<div><h3 class="h3">Cuentas de los niños</h3><div class="rows">${Object.keys(e.ninos).map((id) => { const n = (S.datos.ninos || []).find((x) => x.id === id); return `<div class="row"><div><div class="row-t" style="display:flex;gap:8px;align-items:center"><span class="dot-c" style="--c:var(--f-ninos)"></span>${esc(n ? n.nombre : "Cuenta borrada")}</div>${n ? `<div class="row-s">Aportado hasta entonces ${eur2(C.aportadoNino(S.datos, n, e.fecha).total)}</div>` : ""}</div><div class="row-v">${eur2(e.ninos[id])}</div></div>`; }).join("")}</div></div>` : ""}
         ${(e.pendientesDeMover || []).length ? `<div><h3 class="h3">Dinero extra pendiente de mover</h3><div class="rows">${e.pendientesDeMover.map((x) => `<div class="row"><div><div class="row-t">${esc(x.concepto)}</div><div class="row-s">${esc(C.nombreOperativa(x.cuenta, P))}</div></div><div class="row-v">${eur2(x.importe)}</div></div>`).join("")}</div></div>` : ""}
-        <p class="note">${esp ? `Lo esperado se calcula desde la medición del ${C.fechaCorta(esp.prev.fecha)}${esp.reales.length ? `, descontando ${esp.reales.map((i) => esc(i.descripcion)).join(", ")}` : ""}.` : "Primera medición: no hay saldo esperado."}${guardada}</p>`,
+        <p class="note">${esp ? `Lo esperado se calcula desde la foto de saldos del ${C.fechaCorta(esp.prev.fecha)}${esp.reales.length ? `, descontando ${esp.reales.map((i) => esc(i.descripcion)).join(", ")}` : ""}.` : "Primera foto de saldos: no hay saldo esperado."}${guardada}</p>`,
       pie: `<button class="btn danger" data-act="est-borrar" data-id="${esc(e.id)}" data-2step="Borrar de verdad">Borrar</button><span style="flex:1"></span><button class="btn primary" data-act="est-editar" data-id="${esc(e.id)}">Editar</button>`,
     });
   }
@@ -1419,11 +1459,11 @@
       return `<div class="reg-row ${g === "a" ? "reg-sub" : ""}"><div class="reg-n"><span class="dot-c" style="--c:${f.c}"></span>${esc(f.n)}${g === "a" ? "<small>Opcional</small>" : ""}</div><div class="reg-e">${ev != null ? `Esperado ${eur2(ev)}` : ""}</div><input class="input num-in" inputmode="decimal" autocomplete="off" data-est="${f.k}" value="${esc(X.v[f.k])}" aria-label="${esc(f.n)}"></div>`;
     };
     abrirSheet({
-      titulo: "Corregir medición",
+      titulo: "Corregir foto",
       cuerpo: `<div class="form-grid two"><div class="field"><label for="est-f">Fecha</label><input id="est-f" class="input" type="date" data-est-fecha value="${esc(X.fecha)}"></div><div class="field"><label for="est-n">Nota</label><input id="est-n" class="input" data-est-nota value="${esc(X.nota)}" maxlength="120"></div></div>
-        <div><h3 class="h3" style="margin-bottom:2px">Fondos</h3>${F.fondos.map((f) => fila(f, "s")).join("")}${fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a")}</div>
+        <div><h3 class="h3" style="margin-bottom:2px">Huchas</h3>${F.fondos.map((f) => fila(f, "s")).join("")}${fila({ k: "inversionAportado", n: "Inversión: lo aportado", c: GR.inversion.c }, "a")}</div>
         <div><h3 class="h3" style="margin-bottom:2px">Cuentas del día a día</h3>${F.oper.map((f) => fila(f, "o")).join("")}</div>
-        <div><h3 class="h3" style="margin-bottom:2px">Nóminas recibidas</h3>${["A", "B"].map((m) => `<div class="reg-row reg-sub"><div class="reg-n">Nómina de ${esc(P.familia["nombreMiembro" + m])}<small>Anexo: ${eur2(espN[m])}</small></div><div class="reg-e"></div><input class="input num-in" inputmode="decimal" autocomplete="off" data-est-nom="${m}" value="${esc(X.nom[m])}" aria-label="Nómina de ${esc(P.familia["nombreMiembro" + m])}"></div>`).join("")}</div>
+        <div><h3 class="h3" style="margin-bottom:2px">Nóminas recibidas</h3>${["A", "B"].map((m) => `<div class="reg-row reg-sub"><div class="reg-n">Nómina de ${esc(P.familia["nombreMiembro" + m])}<small>Según vuestras reglas: ${eur2(espN[m])}</small></div><div class="reg-e"></div><input class="input num-in" inputmode="decimal" autocomplete="off" data-est-nom="${m}" value="${esc(X.nom[m])}" aria-label="Nómina de ${esc(P.familia["nombreMiembro" + m])}"></div>`).join("")}</div>
         ${(S.datos.ninos || []).length ? `<div><h3 class="h3" style="margin-bottom:2px">Cuentas de los niños</h3>${S.datos.ninos.map((n) => `<div class="reg-row reg-sub"><div class="reg-n"><span class="dot-c" style="--c:var(--f-ninos)"></span>${esc(n.nombre)}<small>Opcional · lo que vale</small></div><div class="reg-e">Aportado ${eur2(C.aportadoNino(S.datos, n, X.fecha).total)}</div><input class="input num-in" inputmode="decimal" autocomplete="off" data-est-nino="${esc(n.id)}" value="${esc(X.ninos[n.id])}" aria-label="Cuenta de ${esc(n.nombre)}"></div>`).join("")}</div>` : ""}`,
       pie: `<span class="err" data-est-err style="flex:1 1 160px"></span><button class="btn" data-act="est-ver" data-id="${esc(id)}">Cancelar</button><button class="btn primary" data-act="est-guardar">Guardar cambios</button>`,
       onClose: () => (S.estEdit = null),
@@ -1436,7 +1476,7 @@
     const vacios = Object.keys(X.v).filter((k) => k !== "inversionAportado" && String(X.v[k] == null ? "" : X.v[k]).trim() === "");
     if (!X.fecha) { err.textContent = "Falta la fecha."; return; }
     if (vacios.length) { err.textContent = `Faltan ${vacios.length} ${plural(vacios.length, "saldo", "saldos")}.`; return; }
-    if (S.datos.estados.some((e) => e.fecha === X.fecha && e.id !== X.id)) { err.textContent = "Ya hay otra medición ese día."; return; }
+    if (S.datos.estados.some((e) => e.fecha === X.fecha && e.id !== X.id)) { err.textContent = "Ya hay otra foto ese día."; return; }
     const saldos = {}, operativos = {};
     C.FONDOS.forEach((k) => (saldos[k] = C.r2(C.num(X.v[k]))));
     C.OPERATIVOS.forEach((k) => (operativos[k] = C.r2(C.num(X.v[k]))));
@@ -1460,7 +1500,7 @@
         if (Object.keys(nin).length) d.estados[i].ninos = nin; else delete d.estados[i].ninos;
       }
       d.estados.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn));
-    }, "Medición corregida");
+    }, "Foto de saldos corregida");
   }
 
   /* ================= IMPREVISTOS ================= */
@@ -1505,28 +1545,28 @@
     const ys = Array.from(anios).sort();
     const iy = ys.indexOf(anio);
     const nav = `<div class="seg" role="group" aria-label="Año"><button data-act="anio" data-y="${ys[iy - 1] || ""}" ${iy > 0 ? "" : "disabled"} aria-label="Año anterior">${ico("left")}</button><button aria-pressed="true">${anio}</button><button data-act="anio" data-y="${ys[iy + 1] || ""}" ${iy < ys.length - 1 ? "" : "disabled"} aria-label="Año siguiente" style="transform:scaleX(-1)">${ico("left")}</button></div>`;
-    const titular = `${eur2(tReal)} en gastos extraordinarios en ${anio}`;
-    const lede = `${reales.length} ${plural(reales.length, "ocurrido", "ocurridos")}${sims.length ? ` y ${sims.length} ${plural(sims.length, "simulado", "simulados")} (${eur2(tSim)})` : ""}.`;
+    const titular = `${eur2(tReal)} en gastos extra en ${anio}`;
+    const lede = `${reales.length} ${plural(reales.length, "ocurrido", "ocurridos")}${sims.length ? ` y ${sims.length} ${plural(sims.length, "previsto", "previstos")} (${eur2(tSim)})` : ""}.`;
     // impacto
     const totSims = todos.filter((i) => i.tipo === "simulado");
     let impacto = "";
     if (!A.vacio && totSims.length) {
       const he = A.hitos.emergencia, hs = A.hitosSin.emergencia;
       let t;
-      if (he && he.ya) t = "El fondo de emergencia ya está completo";
-      else if (A.retrasoSinAlcanzar) t = `Con los simulados, la emergencia no se completa en ${A.horizonte} meses`;
-      else if (A.retrasoEmergencia > 0) t = `Los simulados retrasan ${meses(A.retrasoEmergencia)} el fondo de emergencia completo`;
-      else t = "Los simulados no retrasan el fondo de emergencia completo";
-      const s = hs && he && !he.ya ? `Sin ellos: ${C.mesLargo(hs.mes)}. Con ellos: ${C.mesLargo(he.mes)}.` : "Solo afectan a la proyección.";
+      if (he && he.ya) t = "La hucha de emergencia ya está llena";
+      else if (A.retrasoSinAlcanzar) t = `Con los gastos previstos, la hucha de emergencia no se llena en ${A.horizonte} meses`;
+      else if (A.retrasoEmergencia > 0) t = `Los gastos previstos retrasan ${meses(A.retrasoEmergencia)} el día en que se llena la hucha de emergencia`;
+      else t = "Los gastos previstos no retrasan la hucha de emergencia";
+      const s = hs && he && !he.ya ? `Sin ellos: ${C.mesLargo(hs.mes)}. Con ellos: ${C.mesLargo(he.mes)}.` : "Solo afectan a la previsión.";
       impacto = `<div class="callout ${A.retrasoEmergencia > 0 || A.retrasoSinAlcanzar ? "warn" : "accent"}"><b>${t}.</b> ${s}</div>`;
     }
-    const post = !A.vacio && A.ini.posteriores.length ? `<p class="note">${A.ini.posteriores.length} ${plural(A.ini.posteriores.length, "ocurrido después", "ocurridos después")} de la medición del ${C.fechaCorta(A.ini.ultimo.fecha)}: ya ${plural(A.ini.posteriores.length, "resta", "restan")} ${eur2(A.ini.posteriores.reduce((a, i) => a + i.importe, 0))} al punto de partida de la proyección.</p>` : "";
+    const post = !A.vacio && A.ini.posteriores.length ? `<p class="note">${A.ini.posteriores.length} ${plural(A.ini.posteriores.length, "ocurrido después", "ocurridos después")} de la foto de saldos del ${C.fechaCorta(A.ini.ultimo.fecha)}: ya ${plural(A.ini.posteriores.length, "resta", "restan")} ${eur2(A.ini.posteriores.reduce((a, i) => a + i.importe, 0))} al punto de partida de la previsión.</p>` : "";
     const fImp0 = filtro("imp");
     if (fImp0.mes && +fImp0.mes.slice(0, 4) !== anio) fImp0.mes = "";
     const selImp = fImp0.mes ? serie.findIndex((m) => m.mes === fImp0.mes) : -1;
     S.mounts.push(() => grafica("g-imp", (fig, svg, W, H) => dibujarImprevistos(fig, svg, W, H, serie, selImp, (i) => { const m = serie[i].mes; const f = filtro("imp"); f.mes = f.mes === m ? "" : m; guardarUI(); const y = window.scrollY; render(); window.scrollTo(0, y); })));
     const keys = ["personales", "emergencia", "objetivos", "inversion", "comun"];
-    const chart = delAnio.length ? `<div class="fig short" id="g-imp" aria-label="Gastos extraordinarios por mes y cuenta de origen"></div>${legend(keys.map((k) => ({ n: GR[k].n, c: GR[k].c })).concat(sims.length ? [{ n: "Simulado", c: "var(--ink-3)", cls: "hatch" }] : []))}` : `<div class="empty"><div class="h3">Sin gastos extraordinarios en ${anio}</div>Añade uno ocurrido o simula uno futuro.</div>`;
+    const chart = delAnio.length ? `<div class="fig short" id="g-imp" aria-label="Gastos extra por mes y cuenta de origen"></div>${legend(keys.map((k) => ({ n: GR[k].n, c: GR[k].c })).concat(sims.length ? [{ n: "Previsto", c: "var(--ink-3)", cls: "hatch" }] : []))}` : `<div class="empty"><div class="h3">Sin gastos extra en ${anio}</div>Añade uno ocurrido o simula uno futuro.</div>`;
     const F = filtro("imp");
     const grupoCuenta = (c) => (c === "personalA" || c === "personalB" ? "personales" : c);
     if (F.mes && +F.mes.slice(0, 4) !== anio) F.mes = "";
@@ -1544,15 +1584,15 @@
     const filtrosImp = todos.length ? cajaFiltros("imp", [
       [F.mes ? "Mes" : "Año", F.mes ? `<button type="button" class="chip chip-f" data-act="f-set" data-f="imp.mes" data-v="" aria-pressed="true">${esc(capital(C.mesLargo(F.mes)))} ✕</button>` : fChip("imp", "anio", "nav", String(anio)) + fChip("imp", "anio", "todos", "Todos")],
       ["Pagado desde", ["personales", "comun", "emergencia", "objetivos", "inversion"].map((c) => fChip("imp", "cuentas", c, GR[c].n, true)).join("")],
-      ["Estado", fChip("imp", "estados", "real", "Ocurrido", true) + fChip("imp", "estados", "simulado", "Simulado", true)],
+      ["Estado", fChip("imp", "estados", "real", "Ocurrido", true) + fChip("imp", "estados", "simulado", "Previsto", true)],
       ["Meta", fChip("imp", "meta", "todos", "Todos") + fChip("imp", "meta", "si", "Pago de meta") + fChip("imp", "meta", "no", "Sin meta")],
       ["Importe", fImporte("imp")],
     ], actImp, filtrados.length, filtrados.reduce((a, i) => a + i.importe, 0)) : "";
     const ordenados = filtrados.slice().sort((a, b) => claveOrdenImp(b, base).localeCompare(claveOrdenImp(a, base)));
-    const lista = ordenados.length ? `<div class="rows">${ordenados.map((i) => filaImp(i, base)).join("")}</div>` : todos.length ? `<div class="empty">Ninguno con estos filtros.</div>` : `<div class="empty">Todavía no hay gastos extraordinarios.</div>`;
-    return head("Extraordinarios", esc(titular), lede) + (tabs || "") +
-      `<div class="fab-row" style="margin:0 0 16px"><button class="btn primary" data-act="imp-nuevo">${ico("plus")}Añadir gasto extraordinario</button>${nav}</div>
-      <div class="grid-2 lay-aside-izq"><section class="card">${cardHead(`Por mes y cuenta de origen`, `Total del año: ${eur2(tReal)} ocurridos${tSim ? ` + ${eur2(tSim)} simulados` : ""}. Toca un mes para ver solo sus gastos; tócalo otra vez para verlos todos.`)}${chart}${impacto ? `<div style="margin-top:14px">${impacto}</div>` : ""}${post}</section>
+    const lista = ordenados.length ? `<div class="rows">${ordenados.map((i) => filaImp(i, base)).join("")}</div>` : todos.length ? `<div class="empty">Ninguno con estos filtros.</div>` : `<div class="empty">Todavía no hay gastos extra.</div>`;
+    return head("Movimientos", esc(titular), lede) + (tabs || "") +
+      `<div class="fab-row" style="margin:0 0 16px"><button class="btn primary" data-act="imp-nuevo">${ico("plus")}Añadir gasto extra</button>${nav}</div>
+      <div class="grid-2 lay-aside-izq"><section class="card">${cardHead(`Por mes y cuenta de origen`, `Total del año: ${eur2(tReal)} ocurridos${tSim ? ` + ${eur2(tSim)} previstos` : ""}. Toca un mes para ver solo sus gastos; tócalo otra vez para verlos todos.`)}${chart}${impacto ? `<div style="margin-top:14px">${impacto}</div>` : ""}${post}</section>
       <section class="card">${cardHead(F.mes ? `Los de ${C.mesLargo(F.mes)}` : F.anio === "nav" ? `Los de ${anio}, por fecha` : "Todos, por fecha", `${todos.length} en total. Toca uno para editarlo.`)}${filtrosImp}${lista}</section></div>`;
   }
   function claveOrdenImp(i, base) { return i.tipo === "real" ? i.fecha : C.mesObjetivo(i, base) + "-15"; }
@@ -1561,7 +1601,7 @@
     const cuando = i.tipo === "real" ? C.fechaLarga(i.fecha) : `${C.mesCorto(C.mesObjetivo(i, base))} · dentro de ${meses(Math.max(0, C.diffMonths(base, C.mesObjetivo(i, base))))}`;
     const tg = i.metaId ? "Pago de una meta" : C.TIPOS_GASTO[i.tipoGasto] ? C.TIPOS_GASTO[i.tipoGasto].nombre : "";
     const org = i.origen.map((o) => `<span class="tag"><span class="sw" style="--c:${COLOR_CUENTA[o.cuenta]}"></span>${esc(C.nombreCuenta(o.cuenta, P))} ${eur2(o.importe)}</span>`).join("");
-    return `<button class="row" data-act="imp-edit" data-id="${esc(i.id)}"><div><div class="row-t">${esc(i.descripcion)}</div><div class="row-s">${cuando} · ${tg}</div><div class="origen">${org}</div></div><div style="display:grid;justify-items:end;gap:6px"><span class="row-v">${eur2(i.importe)}</span><span class="tag ${i.tipo === "simulado" || i.proyectado ? "sim" : ""}">${i.proyectado ? "Según el plan" : i.tipo === "simulado" ? "Simulado" : "Ocurrido"}</span></div></button>`;
+    return `<button class="row" data-act="imp-edit" data-id="${esc(i.id)}"><div><div class="row-t">${esc(i.descripcion)}</div><div class="row-s">${cuando} · ${tg}</div><div class="origen">${org}</div></div><div style="display:grid;justify-items:end;gap:6px"><span class="row-v">${eur2(i.importe)}</span><span class="tag ${i.tipo === "simulado" || i.proyectado ? "sim" : ""}">${i.proyectado ? "Según el plan" : i.tipo === "simulado" ? "Previsto" : "Ocurrido"}</span></div></button>`;
   }
 
   /* ----- hoja de imprevisto ----- */
@@ -1582,7 +1622,7 @@
       S.imp = { id: C.genId("imp"), nuevo: true, tipo: "real", fecha: A.hoy, mes: 3, descripcion: "", importe: "", tipoGasto: "familiarPequeno", persona: "A", origen: [], insuf: false, metaId: null, metaClave: null };
       if (pre) Object.assign(S.imp, pre);
     }
-    abrirSheet({ titulo: S.imp.metaId && S.imp.nuevo ? "Pagar meta" : ex ? "Editar gasto extraordinario" : "Nuevo gasto extraordinario", cuerpo: htmlImp(), pie: pieImp(), onClose: () => (S.imp = null) });
+    abrirSheet({ titulo: S.imp.metaId && S.imp.nuevo ? "Pagar meta" : ex ? "Editar gasto extra" : "Nuevo gasto extra", cuerpo: htmlImp(), pie: pieImp(), onClose: () => (S.imp = null) });
     if (pre) proponer();
     pintarOrigen();
   }
@@ -1593,8 +1633,8 @@
     const tgs = Object.keys(C.TIPOS_GASTO).map((k) => `<button type="button" class="chip" data-act="imp-tg" data-v="${k}" aria-pressed="${I.tipoGasto === k}">${C.TIPOS_GASTO[k].nombre}<small>${C.TIPOS_GASTO[k].ayuda}</small></button>`).join("");
     const meta = I.metaId ? S.datos.metas.find((m) => m.id === I.metaId) : null;
     const notaMeta = I.metaId ? `<p class="callout accent">${ico("metas")} Pago de la meta <b>${esc(meta ? meta.nombre : "borrada")}</b>${I.metaMes ? ` de ${C.mesLargo(I.metaMes)}` : ""}. Sale primero de Objetivos${meta && meta.usaInversion ? " y después de Inversión" : ""}; ajusta el importe real.</p>` : "";
-    return `${notaMeta}<div class="seg block ${I.metaId ? "hidden" : ""}" role="group" aria-label="Tipo"><button type="button" data-act="imp-tipo" data-v="real" aria-pressed="${I.tipo === "real"}">Ocurrido</button><button type="button" data-act="imp-tipo" data-v="simulado" aria-pressed="${I.tipo === "simulado"}">Simulado (futuro)</button></div>
-      ${I.vencido ? `<p class="note warn">Este simulado ya debería haber pasado. Márcalo como ocurrido o muévelo.</p>` : ""}
+    return `${notaMeta}<div class="seg block ${I.metaId ? "hidden" : ""}" role="group" aria-label="Tipo"><button type="button" data-act="imp-tipo" data-v="real" aria-pressed="${I.tipo === "real"}">Ocurrido</button><button type="button" data-act="imp-tipo" data-v="simulado" aria-pressed="${I.tipo === "simulado"}">Previsto (futuro)</button></div>
+      ${I.vencido ? `<p class="note warn">Este previsto ya debería haber pasado. Márcalo como ocurrido o muévelo.</p>` : ""}
       <div class="form-grid two">
         <div class="field ${I.tipo === "real" ? "" : "hidden"}" data-imp-wrap="fecha"><label for="imp-fecha">Fecha</label><input id="imp-fecha" class="input" type="date" data-imp="fecha" value="${esc(I.fecha)}"></div>
         <div class="field ${I.tipo === "simulado" ? "" : "hidden"}" data-imp-wrap="mes"><label for="imp-mes">Dentro de</label><div style="display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px"><button type="button" class="icon-btn" data-act="imp-mes" data-d="-1" aria-label="Un mes menos">${ico("minus")}</button><input id="imp-mes" class="input num-in" style="text-align:center" inputmode="numeric" data-imp="mes" value="${I.mes}"><button type="button" class="icon-btn" data-act="imp-mes" data-d="1" aria-label="Un mes más">${ico("plus")}</button></div><span class="note" data-imp-mesl>${meses(I.mes)} · ${C.mesLargo(C.addMonths(base, I.mes))}</span></div>
@@ -1671,7 +1711,7 @@
       if (obj.tipoGasto !== "individual") delete prev.persona;
       const full = C.normImprevisto(Object.assign(prev, obj));
       if (i >= 0) d.imprevistos[i] = full; else d.imprevistos.push(full);
-    }, I.metaId && nuevo ? "Meta marcada como pagada" : nuevo ? "Gasto extraordinario añadido" : "Gasto extraordinario actualizado");
+    }, I.metaId && nuevo ? "Meta marcada como pagada" : nuevo ? "Gasto extra añadido" : "Gasto extra actualizado");
   }
 
   /* ================= EXTRAORDINARIOS ================= */
@@ -1693,7 +1733,7 @@
     const tPrev = C.r2(previstos.reduce((a, i) => a + i.importe, 0));
     const titular = todos.length || pers.length ? `${eur2(tAnio)} de ingresos extra en ${anio}` : "Apunta el dinero que no es nómina";
     const lede = "Devoluciones, ventas, regalos o bonus. Apuntados no se confunden con lo que os sobra del día a día. La app propone a qué cuentas va cada uno según el plan y vosotros lo ajustáis.";
-    const destino = A.vacio ? "los fondos" : A.excedentes.destino.nombre;
+    const destino = A.vacio ? "las huchas" : A.excedentes.destino.nombre;
     const pm = A.porMover || [];
     const callout = pm.length
       ? `<div class="callout warn" style="margin-bottom:14px"><b>Pendiente de mover: ${eur2(A.porMoverTotal)}</b> a ${esc(destino)}. Cuando lo hagáis, confirmadlo aquí.<ul class="lineas">${pm.map((x) => `<li><span>${esc(x.concepto)} · de ${esc(C.nombreOperativa(x.cuenta, A.params))}</span><span>${eur2(x.importe)}</span>${enViaje() ? "" : `<button type="button" class="btn small li-btn" data-act="mov-hecho" data-ref="${esc(x.ref)}">${ico("check")}Ya está movido</button>`}</li>`).join("")}</ul></div>`
@@ -1726,7 +1766,7 @@
       tip: (c) => ({ cab: C.mesLargo(c.mes), filas: c.items.length ? c.items.map((x) => ({ n: `${x.concepto}${x.tipo === "previsto" ? " (previsto)" : ""}`, v: `+${C.eur2(x.importe)}`, c: "var(--good)" })) : [{ n: "Sin ingresos extra", v: "", c: "var(--line-2)" }], total: c.items.length ? ["Total", C.eur2(c.items.reduce((a, x) => a + x.importe, 0))] : null, notas: [] }),
     })));
     const tIngY = C.r2(serieIng.reduce((a, m) => a + m.items.filter((x) => x.tipo !== "previsto").reduce((b, x) => b + x.importe, 0), 0));
-    const cardGrafIng = todos.length ? `<section class="card">${cardHead(`Por mes en ${yI}`, `${eur2(tIngY)} ocurridos. Toca un mes para ver solo sus ingresos; tócalo otra vez para verlos todos.`)}${hayIngY ? `<div class="fig short" id="g-ing" aria-label="Ingresos extra por mes y destino"></div>${legend([["personales", "Cuentas y fondos personales"], ["emergencia", GR.emergencia.n], ["objetivos", GR.objetivos.n], ["inversion", GR.inversion.n], ["comun", GR.comun.n]].map(([k, n]) => ({ n, c: GR[k].c })).concat([{ n: "Previsto", c: "var(--ink-3)", cls: "hatch" }]))}` : `<div class="empty">Sin ingresos extra en ${yI}.</div>`}</section>` : "";
+    const cardGrafIng = todos.length ? `<section class="card">${cardHead(`Por mes en ${yI}`, `${eur2(tIngY)} ocurridos. Toca un mes para ver solo sus ingresos; tócalo otra vez para verlos todos.`)}${hayIngY ? `<div class="fig short" id="g-ing" aria-label="Ingresos extra por mes y destino"></div>${legend([["personales", "Cuentas y colchones"], ["emergencia", GR.emergencia.n], ["objetivos", GR.objetivos.n], ["inversion", GR.inversion.n], ["comun", GR.comun.n]].map(([k, n]) => ({ n, c: GR[k].c })).concat([{ n: "Previsto", c: "var(--ink-3)", cls: "hatch" }]))}` : `<div class="empty">Sin ingresos extra en ${yI}.</div>`}</section>` : "";
     const actIng = (FI.mes ? 1 : 0) + (FI.anio !== "todos" && !FI.mes ? 1 : 0) + (FI.estados.length ? 1 : 0) + (FI.min !== "" || FI.max !== "" ? 1 : 0);
     const filtrosIng = todos.length ? cajaFiltros("ing", [
       [FI.mes ? "Mes" : "Año", FI.mes ? `<button type="button" class="chip chip-f" data-act="f-set" data-f="ing.mes" data-v="" aria-pressed="true">${esc(capital(C.mesLargo(FI.mes)))} ✕</button>` : fChip("ing", "anio", "todos", "Todos") + aniosIng.map((y) => fChip("ing", "anio", String(y), String(y))).join("")],
@@ -1742,13 +1782,13 @@
       const ft = textoFechas(t);
       return `<button class="row" data-act="ing-edit" data-id="${esc(t.id)}"><div><div class="row-t">${esc(t.concepto)}</div><div class="row-s">${esc(PERIODO_TXT[t.cadaMeses])} · día ${t.dia} · ${esc(C.nombreOperativa(t.cuenta, P0))}${t.desde ? ` · desde ${C.mesCorto(t.desde)}` : ""}${t.hasta ? ` · hasta ${C.mesCorto(t.hasta)}` : ""}</div><div class="row-s">→ ${esc(dest)}${cobros ? ` · ${cobros} ${plural(cobros, "cobro", "cobros")} hasta hoy` : ""}</div></div><div style="display:grid;justify-items:end;gap:6px"><span class="row-v delta-pos">+${eur2(t.importe)}</span><span class="tag ${ft.startsWith("terminó") ? "" : "ok-t"}">${ft.startsWith("terminó") ? "Terminado" : t.cadaMeses === 1 ? "Mensual" : "Periódico"}</span></div></button>`;
     };
-    const cardPer = pers.length ? `<section class="card">${cardHead("Periódicos", "Ayudas, alquileres que cobráis… Cuentan en la proyección y en el ahorro real cada vez que llegan.")}<div class="rows">${pers.map(filaPer).join("")}</div></section>` : "";
-    const resumen = `<div class="mini-kpis"><div><span class="lbl">Ocurridos en ${anio}</span><b class="num">${eur2(tAnio)}</b><small>${delAnio.length} ${plural(delAnio.length, "ingreso", "ingresos")}</small></div><div><span class="lbl">Previstos</span><b class="num">${eur2(tPrev)}</b><small>${previstos.length ? "Ya cuentan en la proyección" : "Ninguno"}</small></div></div>`;
-    return head("Extraordinarios", esc(titular), lede) + tabs +
+    const cardPer = pers.length ? `<section class="card">${cardHead("Periódicos", "Ayudas, alquileres que cobráis… Cuentan en la previsión y en el ahorro real cada vez que llegan.")}<div class="rows">${pers.map(filaPer).join("")}</div></section>` : "";
+    const resumen = `<div class="mini-kpis"><div><span class="lbl">Ocurridos en ${anio}</span><b class="num">${eur2(tAnio)}</b><small>${delAnio.length} ${plural(delAnio.length, "ingreso", "ingresos")}</small></div><div><span class="lbl">Previstos</span><b class="num">${eur2(tPrev)}</b><small>${previstos.length ? "Ya cuentan en la previsión" : "Ninguno"}</small></div></div>`;
+    return head("Movimientos", esc(titular), lede) + tabs +
       `<div class="fab-row" style="margin:0 0 16px"><button class="btn primary" data-act="ing-nuevo">${ico("plus")}Añadir ingreso extra</button></div>${callout}
       <div class="grid-2 lay-aside"><div class="stack-m">${cardPer}${cardGrafIng}<section class="card">${cardHead(FI.mes ? `Puntuales de ${C.mesLargo(FI.mes)}` : "Puntuales, por fecha", `${todos.length} en total. Toca uno para editarlo.`)}${filtrosIng}${lista}</section></div>
       <section class="card">${cardHead("Cómo cuentan", "Para que el plan y el ahorro real cuadren")}${resumen}
-        <ul class="puntos"><li><b>A fondos</b>: la propuesta sigue el plan (ahora, ${esc(destino)}). Hay que moverlo y confirmarlo. No suma como ahorro del día a día.</li><li><b>A cuentas de ${BN.d}</b>: dinero para gastar. No va a los fondos ni cuenta como ahorro.</li><li><b>Mejora o como nómina</b>: decide si os pone por encima del plan.</li><li><b>Periódicos</b>: una ayuda o un cobro fijo que no es nómina. Cada cobro cuenta como un ingreso, con sus fechas de inicio y fin.</li><li><b>Previstos</b>: la proyección los suma el mes siguiente. Cuando lleguen, márcalos como ocurridos.</li></ul></section></div>`;
+        <ul class="puntos"><li><b>A huchas</b>: la propuesta sigue el plan (ahora, ${esc(destino)}). Hay que moverlo y confirmarlo. No suma como ahorro del día a día.</li><li><b>A cuentas de ${BN.d}</b>: dinero para gastar. No va a las huchas ni cuenta como ahorro.</li><li><b>Mejora o como nómina</b>: decide si os pone por encima del plan.</li><li><b>Periódicos</b>: una ayuda o un cobro fijo que no es nómina. Cada cobro cuenta como un ingreso, con sus fechas de inicio y fin.</li><li><b>Previstos</b>: la previsión los suma el mes siguiente. Cuando lleguen, márcalos como ocurridos.</li></ul></section></div>`;
   }
   function claveOrdenIng(i, base) { return i.tipo === "real" ? i.fecha : C.mesIngreso(i, base) + "-15"; }
   function filaIng(i, base) {
@@ -1758,8 +1798,8 @@
     const cuando = i.tipo === "real" ? C.fechaLarga(i.fecha) : `${C.mesCorto(mesP)} · dentro de ${meses(Math.max(0, C.diffMonths(C.ymDe(S.A.hoy), mesP)))}`;
     const pt = C.partesIngreso(i, null);
     const P0 = S.A.params;
-    const lineas = i.reparto && i.reparto.length ? i.reparto.map((l) => `${nombreDestIng(l.destino, P0).split(" · ")[0]} ${eur2(l.importe)}`).join(" · ") : i.destino === "personal" ? "Se queda en la cuenta" : "A los fondos según la fase";
-    const dest = `→ ${lineas}${pt.enFondos > 0 || pt.automatico ? (i.tipo === "previsto" ? " · ya en la proyección" : ` · ${i.mejora !== false ? "cuenta como mejora" : "como nómina"}`) : ""}`;
+    const lineas = i.reparto && i.reparto.length ? i.reparto.map((l) => `${nombreDestIng(l.destino, P0).split(" · ")[0]} ${eur2(l.importe)}`).join(" · ") : i.destino === "personal" ? "Se queda en la cuenta" : "A las huchas según la etapa";
+    const dest = `→ ${lineas}${pt.enFondos > 0 || pt.automatico ? (i.tipo === "previsto" ? " · ya en la previsión" : ` · ${i.mejora !== false ? "cuenta como mejora" : "como nómina"}`) : ""}`;
     const tag = i.tipo === "previsto" ? `<span class="tag sim">Previsto</span>` : pend ? `<span class="tag warn-t">Por mover</span>` : `<span class="tag">Ocurrido</span>`;
     return `<button class="row" data-act="ing-edit" data-id="${esc(i.id)}"><div><div class="row-t">${esc(i.concepto)}</div><div class="row-s">${cuando} · ${esc(C.nombreOperativa(i.cuenta, P))}</div><div class="row-s">${dest}</div></div><div style="display:grid;justify-items:end;gap:6px"><span class="row-v delta-pos">+${eur2(i.importe)}</span>${tag}</div></button>`;
   }
@@ -1793,7 +1833,7 @@
     const I = S.ing;
     const A = S.A;
     const P = A.params;
-    const destino = A.vacio ? "los fondos" : A.excedentes.destino.nombre;
+    const destino = A.vacio ? "las huchas" : A.excedentes.destino.nombre;
     const seg = (act, v, t) => `<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${I[act.split("-")[1]] === v}">${t}</button>`;
     const mesL = C.mesLargo(C.addMonths(C.ymDe(A.hoy), Math.max(1, Math.round(C.num(I.mes)) || 1)));
     const perHTML = I.tipo === "periodico" ? `<div class="form-grid two"><div class="field"><label for="ing-cada">Cada cuánto</label><select id="ing-cada" class="input" data-ing="cadaMeses">${C.PERIODOS.map((n) => `<option value="${n}" ${Number(I.cadaMeses) === n ? "selected" : ""}>${PERIODO_TXT[n]}</option>`).join("")}</select></div>
@@ -1832,8 +1872,8 @@
     const P = S.A.params;
     const usadas = I.reparto.map((l) => l.destino);
     const libres = C.DESTINOS_ING.filter((k) => !usadas.includes(k));
-    const filas = I.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Fondo: hay que moverlo" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-ing-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="ing-rdel" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("");
-    const add = libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-ing-radd aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Fondos">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "";
+    const filas = I.reparto.map((l, i) => `<div class="org-row"><span class="dot-c" style="--c:${DEST_ING_COLOR[l.destino]}"></span><div><div class="org-n">${esc(nombreDestIng(l.destino, P))}</div><div class="org-d">${esFondoIng(l.destino) ? "Hucha: hay que moverlo" : `Se queda en ${BN.d}`}</div></div><input class="input num-in" inputmode="decimal" data-ing-rl="${i}" value="${esc(l.importe)}" aria-label="Importe a ${esc(nombreDestIng(l.destino, P))}"><button type="button" class="x-btn" data-act="ing-rdel" data-i="${i}" aria-label="Quitar">${ico("close")}</button></div>`).join("");
+    const add = libres.length ? `<div style="padding:8px 0 6px"><select class="input" data-ing-radd aria-label="Añadir destino"><option value="">+ Añadir otro destino</option><optgroup label="Huchas">${libres.filter(esFondoIng).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup><optgroup label="Cuentas de ${BN.d}">${libres.filter((k) => !esFondoIng(k)).map((k) => `<option value="${k}">${esc(nombreDestIng(k, P))}</option>`).join("")}</optgroup></select></div>` : "";
     box.innerHTML = (filas || `<p class="note" style="padding:10px 0">Escribe el importe: la app propone el reparto del plan.</p>`) + add;
     actualizarIngUI();
   }
@@ -1888,7 +1928,7 @@
         if (p) p.movidoEl = C.hoyISO();
       }
       if (x.ingresoId || ref.startsWith("ing:")) ponerMovido(d, ref, true);
-    }, `${x.concepto}: movido a los fondos`);
+    }, `${x.concepto}: pasado a las huchas`);
   }
   function ponerProteccion(id, estado) {
     if (bloqueadoPorViaje()) return;
@@ -1897,7 +1937,7 @@
       if (!m) return;
       m.proteccion = Object.assign({}, m.proteccion || {}, { estado, decididoEn: C.hoyISO() });
       if (!m.proteccion.ventas) m.proteccion.ventas = {};
-    }, estado === "activa" ? "Protección aplicada: revisad las órdenes de Este mes" : "Sin proteger. Podéis cambiarlo en la meta");
+    }, estado === "activa" ? "Protección aplicada: revisad las transferencias de Este mes" : "Sin proteger. Podéis cambiarlo en la meta");
   }
   function guardarIng() {
     const I = S.ing;
@@ -1963,7 +2003,7 @@
     else if (!M.conFecha) titular = "Metas al día";
     else if (M.aTiempo === M.conFecha) titular = M.conFecha === 1 ? "Vuestra meta llega a tiempo" : `Las ${M.conFecha} metas llegan a tiempo`;
     else titular = `${M.aTiempo} de ${M.conFecha} metas llegan a tiempo`;
-    const lede = "De unas vacaciones a la entrada de una casa. Se pagan desde Objetivos y, si lo permitís, también desde Inversión. La proyección ya las descuenta.";
+    const lede = "De unas vacaciones a la entrada de una casa. Se pagan desde Objetivos y, si lo permitís, también desde Inversión. La previsión ya las descuenta.";
     const plant = Object.keys(PLANTILLAS).map((k) => `<button type="button" class="chip" data-act="meta-nueva" data-p="${k}">${PLANTILLAS[k].t}<small>${PLANTILLAS[k].s}</small></button>`).join("");
     // filtros: año, estado, de dónde sale, si se repite e importe
     const FM = filtro("met");
@@ -2002,7 +2042,7 @@
       if (x.reserva > 0) partes.push(`Ya hay ${eur(x.reserva)} apartados en Objetivos.`);
       if (x.cubierta) partes.push("Ya no necesita dinero de Inversión.");
       else {
-        if (!x.empezada) partes.push(`Empieza en ${C.mesLargo(x.inicio)} (ventana de ${anios(x.ventana)}).`);
+        if (!x.empezada) partes.push(`Empieza en ${C.mesLargo(x.inicio)} (${anios(x.ventana)} antes).`);
         if (x.totalRedirige > 0) partes.push(`Hasta ${C.mesCorto(x.mes)} pasarán a Objetivos ${eur(x.totalRedirige)} de lo que iba a Inversión${x.totalPaga > 0 ? ` (${eur(x.totalPaga)} de las pagas extra)` : ""}.`);
         if (x.venta > 0) partes.push(`Para el resto, vended unos ${eur(x.venta)} al mes de Inversión desde ${C.mesCorto(x.ventaDesde)}.`);
         const imps = (x.impuestosVentas || []).filter((y) => y.impuesto > 0.5);
@@ -2011,7 +2051,7 @@
       return `<div class="meta-est ok">${ico("check")}<span><b>Protegida de la bolsa.</b> ${partes.join(" ")}</span></div><div class="btn-row" style="margin-top:-4px">${btn("prot-quitar", "Quitar protección", false, ' data-2step="Quitar de verdad"')}</div>`;
     }
     if (!x || !x.ventana) return "";
-    const regla = `Ventana de ${anios(x.ventana)}: ${esc(x.ventana.motivo)}.`;
+    const regla = `Conviene empezar ${anios(x.ventana)} antes: ${esc(x.ventana.motivo)}.`;
     if (p && p.estado === "no") return `<div class="meta-est warn">${ico("info")}<span><b>Sin proteger:</b> hasta ${C.mesCorto(x.mes)} depende de la bolsa. ${regla}</span></div><div class="btn-row" style="margin-top:-4px">${btn("prot-aplicar", "Proteger", true)}</div>`;
     if (x.empezada) return `<div class="meta-est info">${ico("arrow")}<span><b>Propuesta: protegerla ya.</b> ${regla} Lo que el plan manda a Inversión${x.totalPaga > 0 ? ", también de las pagas extra," : ""} iría a Objetivos${x.totalRedirige > 0 ? ` (${eur(x.totalRedirige)} hasta ${C.mesCorto(x.mes)})` : ""}${x.venta > 0 ? ` y faltarían ${eur(x.falta)} por vender poco a poco desde ${C.mesCorto(x.ventaDesde)}` : ""}.</span></div><div class="btn-row" style="margin-top:-4px">${btn("prot-aplicar", "Aplicar", true)}${btn("prot-no", "Ahora no")}</div>`;
     return `<div class="meta-est info">${ico("info")}<span><b>Protección:</b> empezará en ${C.mesLargo(x.inicio)}. ${regla}</span></div>`;
@@ -2192,7 +2232,7 @@
       const antes = new Set(S.A.metas.porMeta.filter((x) => x.proxima && !x.proxima.llega).map((x) => x.meta.id));
       const rompe = A2.metas.porMeta.filter((x) => x.meta.id !== m.id && x.proxima && !x.proxima.llega && !antes.has(x.meta.id)).map((x) => `«${esc(x.meta.nombre)}»`);
       const aviso = rompe.length ? `<br><span class="note warn">Ojo: con esta, ${rompe.join(" y ")} ${rompe.length > 1 ? "dejan" : "deja"} de llegar a tiempo.</span>` : "";
-      if (!it) { el.className = "callout"; el.innerHTML = `Queda fuera del horizonte de la proyección. ${posible}${usar}${dep}`; return; }
+      if (!it) { el.className = "callout"; el.innerHTML = `Queda más allá de lo que alcanza la previsión. ${posible}${usar}${dep}`; return; }
       if (it.llega) { el.className = "callout accent"; el.innerHTML = `<b>Llega a tiempo.</b> En ${C.mesLargo(it.mes)} habrá ${eur(it.deObj)} en Objetivos${it.deInv > 0 ? ` y ${eur(it.deInv)} en Inversión` : ""} para ella.${!m.recurrente && fp && fp.mes && fp.mes < m.fecha ? ` Podríais adelantarla: ${posible}${usar}` : ""}${m.recurrente ? "" : dep}${aviso}`; }
       else { el.className = "callout warn"; el.innerHTML = `<b>Faltarían ${eur(it.falta)}.</b> Para mantener la fecha, ${it.meses > 0 ? `aportad ${eur(it.cuotaExtra)}/mes más` : "hay que cubrirlo"}. Si no tocáis el importe: ${posible}${usar}${dep}${aviso}`; }
     }, 180);
@@ -2221,11 +2261,11 @@
     if (A.vacio) return vVacio();
     const pts = puntosPatrimonio("todo");
     const last = pts[pts.length - 1];
-    const titular = last && last.proy ? `${eur(last.total)} en ${C.mesLargo(last.mes)} si seguís el plan` : `${eur(A.patrimonio)} en fondos`;
-    return head("Patrimonio", esc(titular), `Desde ${eur(A.patrimonio)} hoy. La proyección usa el Anexo vigente cada mes y los gastos extraordinarios simulados. Las cuentas de los niños van aparte.`) +
+    const titular = last && last.proy ? `${eur(last.total)} en ${C.mesLargo(last.mes)} si seguís el plan` : `${eur(A.patrimonio)} en huchas`;
+    return head("Patrimonio", esc(titular), `Desde ${eur(A.patrimonio)} hoy. La previsión usa las reglas en vigor cada mes y los gastos previstos. Las cuentas de los niños van aparte.`) +
       `<div class="stack-l">${lineaIngresosPatrimonio()}${cardPatrimonio("g-pat2", "todo", true)}
       ${cardBanda()}
-      <section class="card">${cardHead("Proyección mes a mes", "Fase, aportación y saldo de cada fondo")}${fold("Ver tabla", tablaProyeccion("todo"))}</section></div>`;
+      <section class="card">${cardHead("Previsión mes a mes", "Etapa, aportación y saldo de cada hucha")}${fold("Ver tabla", tablaProyeccion("todo"))}</section></div>`;
   }
   /** «De lo que ha entrado este año, X € (Y %) han ido a patrimonio» */
   function lineaIngresosPatrimonio() {
@@ -2235,7 +2275,7 @@
     if (!t || !t.n) {
       const fut = C.sumaAhorro((A.ahorro || []).filter((m) => m.proy).slice(0, 12));
       if (!fut.n) return "";
-      return `<button type="button" class="callout accent linea-ing" data-act="ir-ahorro"><span>Según el plan, de los <b>${eur(fut.ingTotal)}</b> que entrarán en los próximos 12 meses, <b>${eur(fut.aPatrimonio)}</b> (${pctEnt(fut.pctPatrimonio)}) irán a patrimonio.${fut.ninos > 0 ? ` Además, ${eur(fut.ninos)} a las cuentas de los niños.` : ""} Con dos mediciones verás lo real.</span><span class="linea-go">Ahorro${ico("chev")}</span></button>`;
+      return `<button type="button" class="callout accent linea-ing" data-act="ir-ahorro"><span>Según el plan, de los <b>${eur(fut.ingTotal)}</b> que entrarán en los próximos 12 meses, <b>${eur(fut.aPatrimonio)}</b> (${pctEnt(fut.pctPatrimonio)}) irán a patrimonio.${fut.ninos > 0 ? ` Además, ${eur(fut.ninos)} a las cuentas de los niños.` : ""} Con dos fotos de saldos verás lo real.</span><span class="linea-go">Ahorro${ico("chev")}</span></button>`;
     }
     const cuando = enAnio ? `en ${t.anio}` : t.n === 1 ? "el último mes" : `en los últimos ${t.n} meses`;
     return `<button type="button" class="callout accent linea-ing" data-act="ir-ahorro"><span>De los <b>${eur(t.ingTotal)}</b> que han entrado ${cuando}, <b>${eur(t.aPatrimonio)}</b> (${pctEnt(t.pctPatrimonio)}) han ido a patrimonio.${t.ninos > 0 ? ` Además, ${eur(t.ninos)} a las cuentas de los niños.` : ""}</span><span class="linea-go">Ahorro${ico("chev")}</span></button>`;
@@ -2248,7 +2288,7 @@
     const t = A.ahorro12;
     const fut = C.sumaAhorro((A.ahorro || []).filter((m) => m.proy).slice(0, 12));
     const titular = t && t.n ? `Ahorráis el ${pctEnt(t.pct)} de lo que entra` : `Según el plan, ahorraréis el ${pctEnt(fut.pct)} de lo que entra`;
-    const lede = t && t.n ? `${t.n === 1 ? "El último mes" : `Los últimos ${t.n} meses`}: ${eur(t.ahorrado)} de ${eur(t.ingTotal)}. Cuenta lo que va a los fondos y a las cuentas de los niños.` : "Aún no hay dos mediciones: de momento, lo que marca el plan. Cuenta lo que va a los fondos y a las cuentas de los niños.";
+    const lede = t && t.n ? `${t.n === 1 ? "El último mes" : `Los últimos ${t.n} meses`}: ${eur(t.ahorrado)} de ${eur(t.ingTotal)}. Cuenta lo que va a las huchas y a las cuentas de los niños.` : "Aún no hay dos fotos de saldos: de momento, lo que marca el plan. Cuenta lo que va a las huchas y a las cuentas de los niños.";
     return head("Ahorro", esc(titular), lede) +
       `<div class="stack-l">${cardIngresosAhorro()}
       <div class="grid-2">${cardPlan()}${cardSobrante()}</div>
@@ -2274,7 +2314,7 @@
   function cardIngresosAhorro() {
     const A = S.A;
     const serie = A.ahorro || [];
-    if (!serie.length) return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", "Lo que entra, lo que se ahorra y lo que se gasta")}<div class="empty">Configura el Anexo y registra una medición para ver lo que entra y lo que ahorráis.</div></section>`;
+    if (!serie.length) return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", "Lo que entra, lo que se ahorra y lo que se gasta")}<div class="empty">Apuntad vuestras reglas y una foto de saldos para ver lo que entra y lo que ahorráis.</div></section>`;
     const N = A.nombres;
     const U = S.ui.ah || {};
     const vista = U.vista === "anios" ? "anios" : "meses";
@@ -2308,19 +2348,19 @@
     const desdeHasta = vista === "meses"
       ? `<div class="ah-rango"><label><span class="lbl">Desde</span><input type="month" class="input" data-ah-rango="desde" min="${mesesTodos[0]}" max="${mesesTodos[mesesTodos.length - 1]}" value="${rango ? rango.desde : v.desde}"></label><label><span class="lbl">Hasta</span><input type="month" class="input" data-ah-rango="hasta" min="${mesesTodos[0]}" max="${mesesTodos[mesesTodos.length - 1]}" value="${rango ? rango.hasta : v.hasta}"></label>${rango ? `<button type="button" class="btn small ghost" data-act="ah-rango-quitar">Quitar</button>` : ""}</div>`
       : `<div class="ah-rango"><label><span class="lbl">Desde</span>${selAnio("aDesde", rango.desde)}</label><label><span class="lbl">Hasta</span>${selAnio("aHasta", rango.hasta)}</label></div>`;
-    const nota = nPrev === tot.ms.length ? "todo previsto según el Anexo" : nPrev ? `${nPrev} ${plural(nPrev, "mes previsto", "meses previstos")} según el Anexo` : "todo real";
+    const nota = nPrev === tot.ms.length ? "todo previsto según vuestras reglas" : nPrev ? `${nPrev} ${plural(nPrev, "mes previsto", "meses previstos")} según vuestras reglas` : "todo real";
     const mk = (l, val, sub, cls) => `<div><span class="lbl">${l}</span><b class="num ${cls || ""}">${val}</b><small>${sub}</small></div>`;
-    const kpis = `<div class="mini-kpis ah-kpis">${mk("Ingresos", eur(tot.ing), quien === "fam" ? `Nóminas, pagas${tot.t.extra > 0 ? " e ingresos extra" : " y extras"}` : "Nómina y pagas")}${mk(quien === "fam" ? "A patrimonio" : "Aporta al ahorro", eur(tot.fondos), tot.ninos > 0 ? `Y ${eur(tot.ninos)} a los niños` : "A los fondos")}${mk("Capacidad de ahorro", pctEnt(tot.pct), `${eur(tot.ahorrado)} ahorrados`, "delta-pos")}${quien === "fam" ? mk("Gastos extraordinarios", tot.extraord > 0 ? `−${eur(tot.extraord)}` : "0 €", tot.desvio > 0 ? `Y −${eur(tot.desvio)} sacados de los ahorros` : "Pagados desde los fondos", tot.extraord > 0 ? "delta-neg" : "") : mk("Gastado", eur(tot.gastado), "Lo que no va al ahorro")}</div>`;
+    const kpis = `<div class="mini-kpis ah-kpis">${mk("Ingresos", eur(tot.ing), quien === "fam" ? `Nóminas, pagas${tot.t.extra > 0 ? " e ingresos extra" : " y extras"}` : "Nómina y pagas")}${mk(quien === "fam" ? "A patrimonio" : "Aporta al ahorro", eur(tot.fondos), tot.ninos > 0 ? `Y ${eur(tot.ninos)} a los niños` : "A las huchas")}${mk("Capacidad de ahorro", pctEnt(tot.pct), `${eur(tot.ahorrado)} ahorrados`, "delta-pos")}${quien === "fam" ? mk("Gastos extra", tot.extraord > 0 ? `−${eur(tot.extraord)}` : "0 €", tot.desvio > 0 ? `Y −${eur(tot.desvio)} sacados de los ahorros` : "Pagado desde las huchas", tot.extraord > 0 ? "delta-neg" : "") : mk("Gastado", eur(tot.gastado), "Lo que no va al ahorro")}</div>`;
     const ctrls = `<div class="ah-ctrl"><div class="seg seg-per" role="group" aria-label="Vista"><button type="button" data-act="ah-vista" data-v="meses" aria-pressed="${vista === "meses"}">Mes a mes</button><button type="button" data-act="ah-vista" data-v="anios" aria-pressed="${vista === "anios"}">Por años</button></div><div class="seg seg-per" role="group" aria-label="De quién"><button type="button" data-act="ah-quien" data-v="fam" aria-pressed="${quien === "fam"}">Familia</button><button type="button" data-act="ah-quien" data-v="A" aria-pressed="${quien === "A"}">${esc(N.A)}</button><button type="button" data-act="ah-quien" data-v="B" aria-pressed="${quien === "B"}">${esc(N.B)}</button></div></div>`;
     S.mounts.push(() => grafica("g-ah", (fig, svg, W, H) => dibujarAhorro(fig, svg, W, H, barras, quien, vista)));
     S.mounts.push(() => grafica("g-ahp", (fig, svg, W, H) => dibujarPctAhorro(fig, svg, W, H, barras, vista)));
     const hayNinos = barras.some((b) => b.ninos > 0), hayExt = barras.some((b) => b.extraord > 0), hayDesv = barras.some((b) => b.desvio > 0);
-    const leg = [{ n: quien === "fam" ? "Ahorrado a los fondos" : "Su parte del ahorro", c: "var(--accent)" }].concat(hayNinos ? [{ n: "A los niños", c: "var(--f-ninos)" }] : []).concat([{ n: "Gastado del día a día", c: "var(--f-comun)" }]).concat(hayExt ? [{ n: "Gastos extraordinarios", c: "var(--f-emergencia)" }] : []).concat(hayDesv ? [{ n: "Sacado de los ahorros", c: "var(--warn)" }] : []).concat(barras.some((b) => b.proy || b.mixto) ? [{ n: "Previsto (más claro)", c: "color-mix(in srgb, var(--accent) 40%, transparent)" }] : []);
+    const leg = [{ n: quien === "fam" ? "Ahorrado a las huchas" : "Su parte del ahorro", c: "var(--accent)" }].concat(hayNinos ? [{ n: "A los niños", c: "var(--f-ninos)" }] : []).concat([{ n: "Gastado del día a día", c: "var(--f-comun)" }]).concat(hayExt ? [{ n: "Gastos extra", c: "var(--f-emergencia)" }] : []).concat(hayDesv ? [{ n: "Sacado de los ahorros", c: "var(--warn)" }] : []).concat(barras.some((b) => b.proy || b.mixto) ? [{ n: "Previsto (más claro)", c: "color-mix(in srgb, var(--accent) 40%, transparent)" }] : []);
     const filas = barras.map((b) => `<tr><td>${vista === "meses" ? C.mesCorto(b.etq) : b.etq}${b.proy ? " · previsto" : b.mixto ? " · en parte previsto" : ""}</td><td class="n">${eur(b.ing)}</td><td class="n">${eur(b.fondos)}</td><td class="n">${eur(b.ninos)}</td><td class="n">${eur(b.gastado)}</td>${quien === "fam" ? `<td class="n">${b.extraord ? "−" + eur(b.extraord) : "—"}</td>` : ""}<td class="n"><b>${pctEnt(b.pct)}</b></td></tr>`).join("");
-    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>${vista === "meses" ? "Mes" : "Año"}</th><th class="n">Ingresos</th><th class="n">A fondos</th><th class="n">Niños</th><th class="n">Gastado</th>${quien === "fam" ? `<th class="n">Extraord.</th>` : ""}<th class="n">% ahorro</th></tr></thead><tbody>${filas}</tbody></table></div>`;
-    const sub = `${periodo} · ${nota}. ${quien === "fam" ? "Cada barra es lo que entra: lo ahorrado abajo y lo gastado del día a día encima. Los gastos extraordinarios van por debajo de cero." : `Lo que ingresa ${esc(N[quien])} y su parte del ahorro. Los gastos extraordinarios y los ingresos extra solo se ven en Familia.`}`;
-    return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", sub)}${ctrls}${kpis}${vista === "meses" && !rango ? controlPeriodo(v) : ""}${desdeHasta}<div class="fig tall" id="g-ah" aria-label="Ingresos de cada periodo: ahorrado, gastado y gastos extraordinarios"></div>${legend(leg)}
-      <h3 class="h3" style="margin:16px 0 2px">Capacidad de ahorro</h3><p class="sub">Qué parte de lo que entra se ahorra${quien === "fam" ? ", fondos y niños juntos" : ""}.</p><div class="fig short" id="g-ahp" aria-label="Porcentaje de ahorro de cada periodo"></div>
+    const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>${vista === "meses" ? "Mes" : "Año"}</th><th class="n">Ingresos</th><th class="n">A huchas</th><th class="n">Niños</th><th class="n">Gastado</th>${quien === "fam" ? `<th class="n">Extraord.</th>` : ""}<th class="n">% ahorro</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+    const sub = `${periodo} · ${nota}. ${quien === "fam" ? "Cada barra es lo que entra: lo ahorrado abajo y lo gastado del día a día encima. Los gastos extra van por debajo de cero." : `Lo que ingresa ${esc(N[quien])} y su parte del ahorro. Los gastos extra y los ingresos extra solo se ven en Familia.`}`;
+    return `<section class="card" id="sec-ahorro">${cardHead("Ingresos y ahorro", sub)}${ctrls}${kpis}${vista === "meses" && !rango ? controlPeriodo(v) : ""}${desdeHasta}<div class="fig tall" id="g-ah" aria-label="Ingresos de cada periodo: ahorrado, gastado y gastos extra"></div>${legend(leg)}
+      <h3 class="h3" style="margin:16px 0 2px">Capacidad de ahorro</h3><p class="sub">Qué parte de lo que entra se ahorra${quien === "fam" ? ", huchas y niños juntos" : ""}.</p><div class="fig short" id="g-ahp" aria-label="Porcentaje de ahorro de cada periodo"></div>
       ${fold("Ver los datos", tabla)}</section>`;
   }
   function dibujarAhorro(fig, svg, W, H, cats, quien, vista) {
@@ -2380,10 +2420,10 @@
         if (i < 0) { band.innerHTML = ""; t.classList.remove("on"); return; }
         const c = cats[i];
         band.innerHTML = `<rect x="${xOf(i) - slot / 2 + 1}" y="${m.t}" width="${slot - 2}" height="${ih}" rx="6" style="fill:var(--card-2);fill-opacity:.6"/>`;
-        const filas = [{ n: quien === "fam" ? "Ahorrado a los fondos" : "Su parte del ahorro", v: eur(c.fondos), c: "var(--accent)" }];
+        const filas = [{ n: quien === "fam" ? "Ahorrado a las huchas" : "Su parte del ahorro", v: eur(c.fondos), c: "var(--accent)" }];
         if (c.ninos > 0) filas.push({ n: "A los niños", v: eur(c.ninos), c: "var(--f-ninos)" });
         filas.push({ n: "Gastado del día a día", v: eur(c.gastado), c: "var(--f-comun)" });
-        if (c.extraord > 0) filas.push({ n: "Gastos extraordinarios", v: "−" + eur(c.extraord), c: "var(--f-emergencia)" });
+        if (c.extraord > 0) filas.push({ n: "Gastos extra", v: "−" + eur(c.extraord), c: "var(--f-emergencia)" });
         if (c.desvio > 0) filas.push({ n: "Sacado de los ahorros", v: "−" + eur(c.desvio), c: "var(--warn)" });
         const notas = [];
         const tt = c.t;
@@ -2393,12 +2433,12 @@
           notas.push(`Al ahorro: ${esc(N.A)} ${eur(tt.ahA)} · ${esc(N.B)} ${eur(tt.ahB)}${C.r2(c.fondos + c.ninos - tt.ahA - tt.ahB) > 0.5 ? ` · extra ${eur(C.r2(c.fondos + c.ninos - tt.ahA - tt.ahB))}` : ""}`);
           if (vista === "meses") {
             const mm = c.ms[0];
-            mm.gastos.slice(0, 3).forEach((g) => notas.push(`Gasto: ${g.descripcion || "extraordinario"} (${eur2(g.importe || 0)})`));
+            mm.gastos.slice(0, 3).forEach((g) => notas.push(`Gasto: ${g.descripcion || "gasto extra"} (${eur2(g.importe || 0)})`));
             mm.desvios.slice(0, 2).forEach((d) => notas.push(`Sacado: ${d.concepto || "de " + C.nombreCuentaT(d.origen, S.A.params, S.datos)} (${eur2(d.importe)})`));
             if (mm.nominaReal) notas.push("Con la nómina real apuntada");
           }
         }
-        if (c.proy) notas.push("Previsto según el Anexo"); else if (c.mixto) notas.push("En parte previsto");
+        if (c.proy) notas.push("Previsto según vuestras reglas"); else if (c.mixto) notas.push("En parte previsto");
         llenarTip(t, `${vista === "meses" ? C.mesLargo(c.etq) : c.etq} · entran ${eur(c.ing)}`, filas, ["Capacidad de ahorro", pctEnt(c.pct)], notas);
         ponerTip(fig, t, xOf(i), y);
       },
@@ -2435,7 +2475,7 @@
         if (i < 0) { hov.innerHTML = ""; t.classList.remove("on"); return; }
         const c = cats[i];
         hov.innerHTML = `<circle cx="${xOf(i)}" cy="${yOf(c.pct)}" r="5" style="fill:var(--accent);stroke:var(--card)" stroke-width="2"/>`;
-        llenarTip(t, vista === "meses" ? C.mesLargo(c.etq) : c.etq, [{ n: "Ahorrado", v: eur(c.ahorrado), c: "var(--accent)" }, { n: "De lo que entra", v: eur(c.ing), c: "var(--f-comun)" }], ["Capacidad de ahorro", pctEnt(c.pct)], c.proy ? ["Previsto según el Anexo"] : []);
+        llenarTip(t, vista === "meses" ? C.mesLargo(c.etq) : c.etq, [{ n: "Ahorrado", v: eur(c.ahorrado), c: "var(--accent)" }, { n: "De lo que entra", v: eur(c.ing), c: "var(--f-comun)" }], ["Capacidad de ahorro", pctEnt(c.pct)], c.proy ? ["Previsto según vuestras reglas"] : []);
         ponerTip(fig, t, xOf(i), y);
       },
     };
@@ -2447,11 +2487,11 @@
     const A = S.A;
     const lista = A.ninos || C.resumenNinos(S.datos, hoyVista());
     const explica = `<section class="card">${cardHead("Cómo funcionan", "Aparte del patrimonio de la familia")}<ul class="puntos">
-        <li><b>Cada mes</b>, una transferencia desde la Cuenta común a la cuenta de cada niño, el mismo día que las demás órdenes. Lo esperado al registrar ya la descuenta.</li>
-        <li><b>Sale del gasto familiar</b>: subid el gasto familiar del Anexo lo mismo que aportáis a los niños. Así cada uno pone su parte según su sueldo. Si sube la aportación y el Anexo no, la app os avisa.</li>
+        <li><b>Cada mes</b>, una transferencia desde la Cuenta común a la cuenta de cada niño, el mismo día que las demás transferencias. Lo esperado en la foto de saldos ya la descuenta.</li>
+        <li><b>Sale del gasto familiar</b>: subid el gasto familiar de vuestras reglas lo mismo que aportáis a los niños. Así cada uno pone su parte según su sueldo. Si sube la aportación y vuestras reglas no, la app os avisa.</li>
         <li><b>El día 5</b> solo hay que apuntar lo que vale cada cuenta. Lo aportado lo calcula la app, con su historial de importes y las aportaciones extra.</li>
         <li><b>No cuenta</b> en vuestro patrimonio ni en el plan frente a real. En Ahorro sí cuenta como ahorro.</li>
-        <li><b>La horquilla</b> no es una previsión: simula muchos caminos posibles de la bolsa y muestra uno malo, uno normal y uno bueno. Cada mes se recalcula desde lo que vale de verdad.</li></ul></section>`;
+        <li><b>El rango</b> no es una previsión: calcula muchos caminos posibles de la bolsa y muestra uno malo, uno normal y uno bueno. Cada mes se recalcula desde lo que vale de verdad.</li></ul></section>`;
     if (!lista.length) {
       return head("Niños", "Cuentas de inversión para los niños", "Un fondo a nombre de cada niño, aparte del patrimonio de la familia. Cada mes, una transferencia desde la Cuenta común.") +
         `<div class="stack-l"><section class="card"><div class="empty"><div class="h3">Todavía no hay cuentas</div>Añade una por niño. Por defecto, 30 € al mes durante 20 años, en ${BN.m}.</div><div class="btn-row" style="justify-content:center;margin-top:12px"><button class="btn primary" data-act="nino-nuevo" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir niño</button></div></section>${explica}</div>`;
@@ -2473,8 +2513,8 @@
     const e = h.escenario;
     const cls = (v) => (v > 0.5 ? "delta-pos" : v < -0.5 ? "delta-neg" : "");
     const mk = (l, val, sub, c) => `<div><span class="lbl">${l}</span><b class="num ${c || ""}">${val}</b><small>${sub}</small></div>`;
-    const kpis = `<div class="mini-kpis">${mk("Aportado", eur(r.aportado.total), r.aportado.extras + r.aportado.transferencias > 0 ? `${eur(r.aportado.mensual)} mensual · ${eur(C.r2(r.aportado.extras + r.aportado.transferencias))} extra` : r.empezado ? `Desde ${C.mesCorto(n.inicio)}` : `Empieza en ${C.mesCorto(n.inicio)}`)}${mk("Vale", r.valor ? eur(r.valor.valor) : "—", r.valor ? `El ${C.fechaCorta(r.valor.fecha)}${r.resultado != null ? ` · <span class="${cls(r.resultado)}">${eur(r.resultado, { signo: true })}${r.aportadoAlValor > 0 ? ` (${pctTxt(r.resultado / r.aportadoAlValor)})` : ""}</span>` : ""}` : "Apúntalo al registrar el día 5")}${fin ? mk(`En ${C.mesCorto(fin.mes)}`, `${C.compacto(fin.malo)}–${C.compacto(fin.bueno)} €`, `Normal ${eur(fin.medio)} · aportado ${eur(fin.aportado)}`) : ""}</div>`;
-    if (h.meses.length) S.mounts.push(() => grafica(id, (fig, svg, W, H) => dibujarBanda(fig, svg, W, H, { mes0: h.mes0, inicio: h.inicio, meses: h.meses.map((x) => Object.assign({ plan: x.aportado }, x)) }, { color: "var(--f-ninos)", aportado: "Lo aportado", hoy: r.valor ? "Hoy: lo que vale según la última medición." : "Hoy: lo aportado (aún sin valor apuntado)." })));
+    const kpis = `<div class="mini-kpis">${mk("Aportado", eur(r.aportado.total), r.aportado.extras + r.aportado.transferencias > 0 ? `${eur(r.aportado.mensual)} mensual · ${eur(C.r2(r.aportado.extras + r.aportado.transferencias))} extra` : r.empezado ? `Desde ${C.mesCorto(n.inicio)}` : `Empieza en ${C.mesCorto(n.inicio)}`)}${mk("Vale", r.valor ? eur(r.valor.valor) : "—", r.valor ? `El ${C.fechaCorta(r.valor.fecha)}${r.resultado != null ? ` · <span class="${cls(r.resultado)}">${eur(r.resultado, { signo: true })}${r.aportadoAlValor > 0 ? ` (${pctTxt(r.resultado / r.aportadoAlValor)})` : ""}</span>` : ""}` : "Apúntalo en la foto del día 5")}${fin ? mk(`En ${C.mesCorto(fin.mes)}`, `${C.compacto(fin.malo)}–${C.compacto(fin.bueno)} €`, `Normal ${eur(fin.medio)} · aportado ${eur(fin.aportado)}`) : ""}</div>`;
+    if (h.meses.length) S.mounts.push(() => grafica(id, (fig, svg, W, H) => dibujarBanda(fig, svg, W, H, { mes0: h.mes0, inicio: h.inicio, meses: h.meses.map((x) => Object.assign({ plan: x.aportado }, x)) }, { color: "var(--f-ninos)", aportado: "Lo aportado", hoy: r.valor ? "Hoy: lo que vale según la última foto de saldos." : "Hoy: lo aportado (aún sin valor apuntado)." })));
     const hist = n.aportaciones.map((a, i) => `<li><span>${i === 0 ? "Desde" : "Desde"} ${esc(C.mesLargo(a.desde))}</span><span class="num">${eur2(a.importe)}/mes</span></li>`).join("");
     const extrasN = n.extras.map((x) => ({ fecha: x.fecha, t: x.concepto, v: x.importe, act: "nino-extra", attrs: `data-id="${esc(n.id)}" data-x="${esc(x.id)}"`, s: "De fuera (regalo…)" }))
       .concat((S.datos.transferencias || []).filter((t) => t.destino === "nino:" + n.id).map((t) => ({ fecha: t.fecha, t: t.concepto || "Transferencia", v: t.importe, act: "trf-edit", attrs: `data-id="${esc(t.id)}"`, s: `Desde ${C.nombreCuentaT(t.origen, P, S.datos)}` })))
@@ -2482,7 +2522,7 @@
     const extrasHTML = extrasN.length ? `<div class="rows">${extrasN.map((x) => `<button class="row" data-act="${x.act}" ${x.attrs}><div><div class="row-t">${esc(x.t)}</div><div class="row-s">${C.fechaLarga(x.fecha)} · ${esc(x.s)}</div></div><span class="row-v delta-pos">+${eur2(x.v)}</span></button>`).join("")}</div>` : `<p class="note">Sin aportaciones extra todavía.</p>`;
     const sub = `${esc(n.entidad || "Cuenta")} · a nombre de ${esc(titular)} · ${eur(r.mensual)} al mes · ${n.horizonte} años, hasta ${C.mesCorto(r.fin)}`;
     return `<section class="card nino-card">${cardHead(esc(n.nombre), sub, `<button class="btn small" data-act="nino-edit" data-id="${esc(n.id)}" ${enViaje() ? "disabled" : ""}>Editar</button>`)}${kpis}
-      ${h.meses.length ? `<div class="fig" id="${id}" aria-label="Horquilla de la cuenta de ${esc(n.nombre)}"></div>${legend([{ n: "Caso normal", c: "var(--f-ninos)", cls: "line" }, { n: "Entre malo y bueno", c: "color-mix(in srgb, var(--f-ninos) 30%, transparent)" }, { n: "Lo aportado", c: "var(--ink-3)", cls: "dash" }])}<p class="note">${esc(NOMBRE_PERFIL[e.perfil] || "Bolsa global")}: ${String(e.rentabilidad).replace(".", ",")} % al año de media y ${String(e.volatilidad).replace(".", ",")} % de altibajos. Orientativo, no es una previsión.</p>` : ""}
+      ${h.meses.length ? `<div class="fig" id="${id}" aria-label="Rango de la cuenta de ${esc(n.nombre)}"></div>${legend([{ n: "Caso normal", c: "var(--f-ninos)", cls: "line" }, { n: "Entre malo y bueno", c: "color-mix(in srgb, var(--f-ninos) 30%, transparent)" }, { n: "Lo aportado", c: "var(--ink-3)", cls: "dash" }])}<p class="note">${esc(NOMBRE_PERFIL[e.perfil] || "Bolsa global")}: ${String(e.rentabilidad).replace(".", ",")} % al año de media y ${String(e.volatilidad).replace(".", ",")} % de altibajos. Orientativo, no es una previsión.</p>` : ""}
       ${fold(`Aportación mensual (${n.aportaciones.length === 1 ? "sin cambios" : `${n.aportaciones.length} importes`})`, `<ul class="lineas">${hist}</ul><p class="note">Si cambias el importe, se guarda desde qué mes: lo aportado sale bien aunque un mes fueran 30 € y el siguiente 50 €.</p>`)}
       ${fold(`Aportaciones extra (${extrasN.length})`, extrasHTML + `<div class="btn-row" style="margin-top:10px"><button class="btn small" data-act="nino-extra" data-id="${esc(n.id)}" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir aportación extra</button></div>`)}</section>`;
   }
@@ -2521,8 +2561,8 @@
       </div>
       <div class="field ${X.nuevo ? "hidden" : ""}" data-nino-desde-w><label for="nino-desde">El nuevo importe, desde</label><input id="nino-desde" class="input" type="month" data-nino="desde" value="${esc(X.desde)}"><p class="note">Los meses de antes se quedan con el importe que tenían.</p></div>
       <p class="note" data-nino-nota></p>
-      <div class="field"><label for="nino-hor">Horizonte (años)</label><input id="nino-hor" class="input num-in" inputmode="numeric" data-nino="horizonte" value="${esc(X.horizonte)}" style="max-width:120px"><p class="note">Hasta cuándo se dibuja la horquilla. No para las aportaciones.</p></div>
-      <div class="field"><span class="lbl">Tipo de inversión (para la horquilla)</span><div class="chips">${perfiles}</div></div>
+      <div class="field"><label for="nino-hor">Horizonte (años)</label><input id="nino-hor" class="input num-in" inputmode="numeric" data-nino="horizonte" value="${esc(X.horizonte)}" style="max-width:120px"><p class="note">Hasta cuándo se dibuja la gráfica. No para las aportaciones.</p></div>
+      <div class="field"><span class="lbl">Tipo de inversión (para calcular el rango)</span><div class="chips">${perfiles}</div></div>
       <div class="form-grid two ${X.perfil === "personal" ? "" : "hidden"}" data-nino-personal><div class="field"><label for="nino-ren">Rentabilidad media al año (%)</label><input id="nino-ren" class="input num-in" inputmode="decimal" data-nino="rentabilidad" value="${esc(X.rentabilidad)}"></div><div class="field"><label for="nino-vol">Altibajos al año (%)</label><input id="nino-vol" class="input num-in" inputmode="decimal" data-nino="volatilidad" value="${esc(X.volatilidad)}"></div></div>
       ${ex && ex.aportaciones.length > 1 ? `<div class="field"><span class="lbl">Historial de la aportación</span><ul class="lineas">${ex.aportaciones.map((a) => `<li><span>Desde ${esc(C.mesLargo(a.desde))}</span><span class="num">${eur2(a.importe)}/mes</span></li>`).join("")}</ul></div>` : ""}`;
   }
@@ -2533,7 +2573,7 @@
     const cambia = !X.nuevo && Math.abs(imp - X.importe0) >= 0.005;
     const w = $("[data-nino-desde-w]");
     if (w) w.classList.toggle("hidden", !cambia);
-    el.textContent = X.nuevo ? `Cada mes, ${eur2(imp)} desde la Cuenta común. Recuerda subir el gasto familiar del Anexo lo mismo.` : cambia ? `Pasa de ${eur2(X.importe0)} a ${eur2(imp)} al mes. Recuerda ajustar el gasto familiar del Anexo.` : "";
+    el.textContent = X.nuevo ? `Cada mes, ${eur2(imp)} desde la Cuenta común. Recuerda subir el gasto familiar de vuestras reglas lo mismo.` : cambia ? `Pasa de ${eur2(X.importe0)} a ${eur2(imp)} al mes. Recuerda ajustar el gasto familiar de vuestras reglas.` : "";
   }
   function guardarNino() {
     const X = S.nino;
@@ -2630,14 +2670,14 @@
     const delAnio = todas.filter((t) => +t.fecha.slice(0, 4) === anio);
     const suma = (tp) => C.r2(delAnio.filter((t) => C.tipoTransferencia(t) === tp).reduce((a, t) => a + t.importe, 0));
     const titular = todas.length ? `${delAnio.length} ${plural(delAnio.length, "transferencia", "transferencias")} en ${anio}` : "Apunta el dinero que movéis entre cuentas";
-    const lede = "Cuando pasáis dinero de una cuenta a otra fuera de las órdenes del día 3. Apuntadas, la app no las confunde con gasto ni con ahorro del día a día, y lo esperado al registrar cuadra.";
+    const lede = "Cuando pasáis dinero de una cuenta a otra fuera de las automáticas del día 3. Apuntadas, la app no las confunde con gasto ni con ahorro del día a día, y lo esperado en la foto de saldos cuadra.";
     const lista = todas.length ? `<div class="rows">${todas.map(filaTransferencia).join("")}</div>` : `<div class="empty"><div class="h3">Todavía no hay transferencias</div>Por ejemplo, si un mes vais justos y pasáis 200 € de Emergencia a ${BN.d}.</div>`;
-    const resumen = `<div class="mini-kpis"><div><span class="lbl">Ahorro extra en ${anio}</span><b class="num delta-pos">${eur2(C.r2(suma("ahorro") + delAnio.filter((t) => C.tipoTransferencia(t) === "ninos" && C.esOper(t.origen)).reduce((a, t) => a + t.importe, 0)))}</b><small>Del día a día a fondos o niños</small></div><div><span class="lbl">Sacado de los ahorros</span><b class="num ${suma("desvio") > 0 ? "delta-neg" : ""}">${eur2(suma("desvio"))}</b><small>De fondos al día a día</small></div></div>`;
+    const resumen = `<div class="mini-kpis"><div><span class="lbl">Ahorro extra en ${anio}</span><b class="num delta-pos">${eur2(C.r2(suma("ahorro") + delAnio.filter((t) => C.tipoTransferencia(t) === "ninos" && C.esOper(t.origen)).reduce((a, t) => a + t.importe, 0)))}</b><small>Del día a día a huchas o niños</small></div><div><span class="lbl">Sacado de los ahorros</span><b class="num ${suma("desvio") > 0 ? "delta-neg" : ""}">${eur2(suma("desvio"))}</b><small>De huchas al día a día</small></div></div>`;
     const puntos = Object.keys(C.TIPOS_TRANSF).map((k) => `<li><b>${C.TIPOS_TRANSF[k].nombre}</b>: ${C.TIPOS_TRANSF[k].ayuda.charAt(0).toLowerCase() + C.TIPOS_TRANSF[k].ayuda.slice(1)}.</li>`).join("");
-    return head("Extraordinarios", esc(titular), lede) + tabs +
+    return head("Movimientos", esc(titular), lede) + tabs +
       `<div class="fab-row" style="margin:0 0 16px"><button class="btn primary" data-act="trf-nueva" ${enViaje() ? "disabled" : ""}>${ico("plus")}Añadir transferencia</button></div>
       <div class="grid-2 lay-aside"><section class="card">${cardHead("Por fecha", `${todas.length} en total. Toca una para editarla.`)}${lista}</section>
-      <section class="card">${cardHead("Cómo cuentan", "La app lo decide según la cuenta de origen y la de destino")}${resumen}<ul class="puntos">${puntos}<li>Para pagar algo concreto (una avería) usad un gasto extraordinario.</li></ul></section></div>`;
+      <section class="card">${cardHead("Cómo cuentan", "La app lo decide según la cuenta de origen y la de destino")}${resumen}<ul class="puntos">${puntos}<li>Para pagar algo concreto (una avería) usad un gasto extra.</li></ul></section></div>`;
   }
   function filaTransferencia(t) {
     const P = S.A.params;
@@ -2650,7 +2690,7 @@
     const P = S.A.params;
     const prev = S.datos.estados.filter((e) => e.tipo !== "plan" && e.fecha < X.est.fecha).slice(-1)[0];
     const lista = C.transferenciasEntre(S.datos, prev ? prev.fecha : "0000", null);
-    return `<div class="cierre-trf"><h3 class="h3" style="margin:14px 0 2px">${ico("transf")}Transferencias entre cuentas</h3><p class="note">¿Habéis movido dinero entre cuentas fuera de las órdenes? Por ejemplo, de Emergencia a ${BN.d} porque ibais justos. Apuntadlo para que no cuente como gasto ni como ahorro del día a día.</p>${lista.length ? `<div class="rows">${lista.map(filaTransferencia).join("")}</div>` : ""}<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-act="trf-nueva">${ico("plus")}Apuntar transferencia</button></div></div>`;
+    return `<div class="cierre-trf"><h3 class="h3" style="margin:14px 0 2px">${ico("transf")}Transferencias entre cuentas</h3><p class="note">¿Habéis movido dinero entre cuentas fuera de las automáticas? Por ejemplo, de Emergencia a ${BN.d} porque ibais justos. Apuntadlo para que no cuente como gasto ni como ahorro del día a día.</p>${lista.length ? `<div class="rows">${lista.map(filaTransferencia).join("")}</div>` : ""}<div class="btn-row" style="margin-top:8px"><button type="button" class="btn small" data-act="trf-nueva">${ico("plus")}Apuntar transferencia</button></div></div>`;
   }
   /* ----- hoja de transferencia ----- */
   function abrirTransferencia(id, pre) {
@@ -2663,7 +2703,7 @@
   function opcionesCuentaT(sel, conNinos) {
     const P = S.A.params;
     const op = (k) => `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>${esc(C.nombreCuentaT(k, P, S.datos))}</option>`;
-    return `<optgroup label="Día a día (${BN.d})">${C.OPERATIVOS.map(op).join("")}</optgroup><optgroup label="Fondos">${C.FONDOS.map(op).join("")}</optgroup>${conNinos && (S.datos.ninos || []).length ? `<optgroup label="Niños">${S.datos.ninos.map((n) => op("nino:" + n.id)).join("")}</optgroup>` : ""}`;
+    return `<optgroup label="Día a día (${BN.d})">${C.OPERATIVOS.map(op).join("")}</optgroup><optgroup label="Huchas">${C.FONDOS.map(op).join("")}</optgroup>${conNinos && (S.datos.ninos || []).length ? `<optgroup label="Niños">${S.datos.ninos.map((n) => op("nino:" + n.id)).join("")}</optgroup>` : ""}`;
   }
   function htmlTransferencia() {
     const X = S.trf;
@@ -2723,7 +2763,7 @@
   /** Notas cortas: cuál de los dos límites manda en esa cuenta */
   function cgNotas(m, p) {
     const out = [];
-    if (m.libreCiclo < 0) out.push(`No llega para las domiciliaciones que faltan: faltan ${eur2(-m.libreCiclo)}.`);
+    if (m.libreCiclo < 0) out.push(`No llega para los recibos que faltan: faltan ${eur2(-m.libreCiclo)}.`);
     else if (m.manda === "caja") out.push(m.pendientesCiclo > 0 ? `De los ${eur2(m.saldo)} de la cuenta, ${eur2(m.pendientesCiclo)} ya son de recibos: quedan ${eur2(m.puedeGastar)} para gastar.` : `En la cuenta hay ${eur2(m.saldo)}: eso es lo que manda.`);
     else out.push(`En la cuenta hay de sobra (${eur2(m.saldo)}). Lo que manda es el tope: te quedan ${eur2(Math.max(0, m.quedaTope))}.`);
     if (p.anterior && p.anterior.reduccion) out.push("El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber.");
@@ -2740,7 +2780,7 @@
     const fila = (t, v, sub) => `<div class="nv-fila"><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="num">${eur2(v)}</span></div>`;
     return `<div class="cg-hero"><span class="cg-hero-t">Para gastar este ciclo</span><span class="cg-hero-n num">${eur2(m.puedeGastar)}</span><small>${esc(cgAlDia(m.porDia, m.puedeGastar, m.diasRestan, G))}</small></div>
       <div class="cg-bar" style="--c:${pct >= 100 ? "var(--bad)" : "var(--accent)"}" aria-hidden="true"><i style="width:${pct.toFixed(1)}%"></i></div>
-      <div class="cg-lin">${fila("Gastado desde el 5", m.gastado, `de un tope de ${eur2(p.tope)}`)}${fila("Domiciliaciones que faltan", m.pendientesCiclo, m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguna")}</div>
+      <div class="cg-lin">${fila("Gastado desde el 5", m.gastado, `de un tope de ${eur2(p.tope)}`)}${fila("Recibos que faltan", m.pendientesCiclo, m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguno")}</div>
       ${cgNotas(m, p).map((t) => `<p class="cg-nota">${esc(t)}</p>`).join("")}`;
   }
   /** La frase del motivo: por qué esa cuenta puede gastar lo que puede gastar */
@@ -2748,14 +2788,14 @@
     const libre = eur2(m.libreCiclo), tope = eur2(p.tope), queda = eur2(Math.max(0, m.quedaTope));
     switch (C.motivoCiclo(m)) {
       case "noLlega":
-        return `No llega ni para las domiciliaciones que faltan: faltan ${eur2(-m.libreCiclo)} en la cuenta.`;
+        return `No llega ni para los recibos que faltan: faltan ${eur2(-m.libreCiclo)} en la cuenta.`;
       case "topeAgotado":
         return `Ya está gastado todo el tope del ciclo (${eur2(m.gastado)} de ${tope}). El tope no deja la cuenta en rojo, así que no queda margen hasta el día 4.`;
       case "tope":
-        return `Manda el tope del ciclo: te quedan ${queda} de los ${tope}, y en la cuenta hay de sobra (${libre} libres después de las domiciliaciones).`;
+        return `Manda el tope del ciclo: te quedan ${queda} de los ${tope}, y en la cuenta hay de sobra (${libre} libres después de los recibos).`;
       default:
         return m.pendientesCiclo > 0
-          ? `Manda el dinero que hay en la cuenta: después de las domiciliaciones quedan ${libre}, menos que los ${queda} que te quedan del tope. Si gastaras el tope entero, la cuenta se quedaría en rojo.`
+          ? `Manda el dinero que hay en la cuenta: después de los recibos quedan ${libre}, menos que los ${queda} que te quedan del tope. Si gastaras el tope entero, la cuenta se quedaría en rojo.`
           : `Manda el dinero que hay en la cuenta (${libre}), menos que los ${queda} que te quedan del tope. Si gastaras el tope entero, la cuenta se quedaría en rojo.`;
     }
   }
@@ -2767,7 +2807,7 @@
     if (!m) return `<div class="cgx-cta" data-cgx="${k}">${cab()}<p class="cg-nota">No has apuntado lo que hay en esta cuenta este ciclo. Apúntalo y aquí saldrá lo que puedes gastar.</p></div>`;
     const [et, cls] = cgEtiqueta(m);
     const fila = (t, v, sub) => `<div class="nv-fila"><span>${esc(t)}${sub ? `<small>${esc(sub)}</small>` : ""}</span><span class="num">${eur2(v)}</span></div>`;
-    const dias = m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguna";
+    const dias = m.domiciliasDias.length ? `salen ${cgDiasTxt(m.domiciliasDias)}` : "no falta ninguno";
     const red = p.anterior && p.anterior.reduccion > 0
       ? `<p class="cg-nota">El tope de este ciclo es ${eur2(p.tope)} (${eur2(p.topeBase)} menos ${eur2(p.anterior.reduccion)}) porque la cuenta acabó el ciclo anterior debiendo ${eur2(p.anterior.rojo)}.</p>` : "";
     const atras = m.recibosAtrasados && m.recibosAtrasados.length
@@ -2777,8 +2817,8 @@
         ${fila("En la cuenta", m.saldo, `lo apuntaste el ${C.fechaCorta(m.fecha)}`)}
         <div class="nv-fila cgx-gasto"><span>Gastado hasta ahora</span><span class="num">${eur2(m.gastado)}</span></div>
         <p class="cgx-monto num">${esc(cgAparte(m))}</p>
-        <p class="cgx-sub">aparte, domiciliaciones ya pagadas</p>
-        ${fila("Domiciliaciones que faltan", -m.pendientesCiclo, dias)}
+        <p class="cgx-sub">aparte, recibos ya pagados</p>
+        ${fila("Recibos que faltan", -m.pendientesCiclo, dias)}
         ${fila("Queda en la cuenta", m.libreCiclo, "después de esos recibos")}
         ${fila("Queda del tope", Math.max(0, m.quedaTope), `de ${eur2(p.tope)} del ciclo`)}
       </div>
@@ -2792,8 +2832,8 @@
     const cuentas = C.OPERATIVOS.map((k) => cgBloqueDetalle(k, G.cuentas[k].med, G.presupuesto[k], G)).join("");
     const cobTotal = C.r2(C.OPERATIVOS.reduce((a, k) => a + ((G.cuentas[k].med && G.cuentas[k].med.cobrados) || 0), 0));
     return `<div class="cgx"><div class="cg-hero"><span class="cg-hero-n num">${eur2(T.puedeGastar)}</span><small>${esc(alDia)}</small></div>
-      <p class="cgx-tot">Entre las tres cuentas${T.pendientes > 0 ? `, ya descontados ${eur2(T.pendientes)} de domiciliaciones que faltan` : ""}.</p>
-      <p class="cgx-aparte">Gastado hasta ahora ${eur2(T.gastado)}${cobTotal > 0 ? `; aparte, ${eur2(cobTotal)} en domiciliaciones ya cobradas` : ", sin domiciliaciones cobradas todavía"}.</p>
+      <p class="cgx-tot">Entre las tres cuentas${T.pendientes > 0 ? `, ya descontados ${eur2(T.pendientes)} de recibos que faltan` : ""}.</p>
+      <p class="cgx-aparte">Gastado hasta ahora ${eur2(T.gastado)}${cobTotal > 0 ? `; aparte, ${eur2(cobTotal)} en recibos ya cobrados` : ", sin recibos cobrados todavía"}.</p>
       ${cuentas}
       <p class="note cg-ley" style="margin-top:12px">Gastado = solo lo del día a día; los recibos van en su línea. El tope nunca deja la cuenta en rojo.</p></div>`;
   }
@@ -2810,7 +2850,7 @@
     if (G.cambio) return `<section class="card cg-card"><p class="cg-hoy-t">Para gastar este ciclo</p><p class="sub" style="margin:4px 0 0">Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas. Vuelve después de la foto del día 5.</p></section>`;
     const T = G.total;
     const abre = G.hoy > G.finMes ? "" : ` data-act="cg-detalle" ${enViaje() ? "disabled" : ""}`;
-    if (T.puedeGastar == null) return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre.replace("cg-detalle", "cg-nuevo")}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-s">Apunta lo que hay en las tres cuentas para verlo.</span></button></section>`;
+    if (T.puedeGastar == null) return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre.replace("cg-detalle", "cg-nuevo")}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-s">Apunta lo que hay en las tres cuentas para verlo.</span><span class="cg-hoy-mas">Anotar ›</span></button></section>`;
     const alDia = cgAlDia(T.porDia, T.puedeGastar, G.diasRestanHoy, G);
     return `<section class="card cg-card" id="sec-ciclo"><button type="button" class="cg-hoy"${abre}><span class="cg-hoy-t">Para gastar este ciclo</span><span class="cg-hoy-n num">${eur2(T.puedeGastar)}</span><span class="cg-hoy-s">${esc(alDia)}</span>${T.pendientes > 0 ? `<span class="cg-hoy-s cg-hoy-r">Ya descontados ${eur2(T.pendientes)} de recibos</span>` : ""}<span class="cg-hoy-mas">Toca para ver cada cuenta ›</span></button></section>`;
   }
@@ -2819,14 +2859,14 @@
     const A = S.A;
     const pv = A.plan || {};
     const pu = pv.ultimo;
-    if (!pu) return `<section class="card cg-card" id="sec-frente-plan"><button type="button" class="cg-hoy" data-act="ir-plan"><span class="cg-hoy-t">Frente al plan</span><span class="cg-hoy-s">Con la segunda medición verás si vais por encima o por debajo de lo previsto.</span></button></section>`;
+    if (!pu) return `<section class="card cg-card" id="sec-frente-plan"><button type="button" class="cg-hoy" data-act="ir-plan"><span class="cg-hoy-t">Frente al plan</span><span class="cg-hoy-s">Con la segunda foto de saldos verás si vais por encima o por debajo de lo previsto.</span></button></section>`;
     const enPlan = Math.abs(pu.dif) < 50;
     const cls = enPlan ? "" : pu.dif < 0 ? "delta-neg" : "delta-pos";
     const donde = enPlan ? "En plan" : pu.dif < 0 ? "Por debajo de lo previsto" : "Por encima de lo previsto";
-    const desde = pv.puntos && pv.puntos[0] ? `desde el ${C.fechaCorta(pv.puntos[0].fecha)}` : "desde la primera medición";
+    const desde = pv.puntos && pv.puntos[0] ? `desde el ${C.fechaCorta(pv.puntos[0].fecha)}` : "desde la primera foto de saldos";
     return `<section class="card cg-card" id="sec-frente-plan"><button type="button" class="cg-hoy" data-act="ir-plan"><span class="cg-hoy-t">Frente al plan</span><span class="cg-hoy-n num ${cls}">${enPlan ? eur(0) : eur(pu.dif, { signo: true })}</span><span class="cg-hoy-s ${cls}">${esc(donde)}</span><span class="cg-hoy-s cg-hoy-r">Sin contar la bolsa · ${esc(desde)}</span><span class="cg-hoy-mas">Toca para ver la gráfica ›</span></button></section>`;
   }
-  const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar del Anexo; en la de cada uno, su dinero personal del Anexo. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí; un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente. Las domiciliaciones que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esas domiciliaciones: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
+  const CG_QUE = () => ["Para gastar este ciclo", `El ciclo va del día 5 al día 4 siguiente. Cada cuenta de ${BN.d} tiene su tope: en la Común, el gasto familiar de vuestras reglas; en la de cada uno, su dinero personal de vuestras reglas. «Gastado» es solo el gasto del día a día: ni los recibos ni las transferencias cuentan ahí; un recibo con fecha pasada solo cuenta como cobrado si la cuenta ha bajado lo suficiente para cubrirlo, y si no sigue pendiente. Los recibos que faltan van en su línea. Lo que se puede gastar es el MENOR de lo que queda del tope y de lo que hay en la cuenta menos esos recibos: así el tope nunca deja la cuenta en rojo. El dinero que entra los días 1 a 3 es del ciclo siguiente y no se cuenta. El tope baja solo si la cuenta acabó el ciclo anterior en números rojos, y baja exactamente lo que quedó a deber; si se gastó de más pero los ahorros la mantuvieron en positivo, el tope no se toca. El número de Hoy es lo de las tres cuentas juntas.`];
   /* ----- hoja para apuntar ----- */
   function abrirComoVoy(id, fecha) {
     if (bloqueadoPorViaje()) return;
@@ -2861,7 +2901,7 @@
     }).join("");
     // recibos que el banco puede cobrar con un día o dos de retraso
     const dudosos = ok ? B.recibos.filter((r) => r.fecha <= X.fecha && C.diasEntre(r.fecha, X.fecha) <= 2) : [];
-    const rec = dudosos.length ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Domiciliaciones de estos días</h3><p class="note" style="margin:0 0 6px">A veces el banco las cobra un día o dos tarde. Desmarca las que aún no veas en la cuenta.</p>${dudosos.map((r) => `<label class="chk"><input type="checkbox" data-cg-rec="${esc(r.id)}" ${X.noCobrados.includes(r.id) ? "" : "checked"}><span>${esc(r.concepto)} · ${eur2(r.importe)} <small>${esc(cgNombre(r.cuenta))}, día ${C.diaDe(r.fecha)}</small></span></label>`).join("")}</div>` : "";
+    const rec = dudosos.length ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">Recibos de estos días</h3><p class="note" style="margin:0 0 6px">A veces el banco los cobra un día o dos tarde. Desmarca los que aún no veas en la cuenta.</p>${dudosos.map((r) => `<label class="chk"><input type="checkbox" data-cg-rec="${esc(r.id)}" ${X.noCobrados.includes(r.id) ? "" : "checked"}><span>${esc(r.concepto)} · ${eur2(r.importe)} <small>${esc(cgNombre(r.cuenta))}, día ${C.diaDe(r.fecha)}</small></span></label>`).join("")}</div>` : "";
     const nom = ok && C.diaDe(X.fecha) >= 25 ? `<div class="reg-sec"><h3 class="h3" style="margin:14px 0 4px">¿Ha entrado ya la nómina?</h3><p class="note" style="margin:0 0 6px">Si ya está en la cuenta, la app la quita: es del ciclo siguiente.</p>${["A", "B"].map((m) => `<label class="chk"><input type="checkbox" data-cg-nom="${m}" ${X.nomina[m] ? "checked" : ""}><span>La de ${esc(N[m])} <small>${eur(B.nominaSig[m])} según las reglas</small></span></label>`).join("")}</div>` : "";
     const aviso = B.sinDatos ? "Hace falta al menos una foto de saldos." : B.cambio ? "Del día 1 al 4 se mezclan la nómina nueva y las transferencias automáticas: elige un día del 5 al último del mes." : X.fecha <= B.inicio ? `Elige un día posterior a la foto de saldos (${C.fechaCorta(B.inicio)}).` : X.fecha > B.finMes ? "Elige un día hasta el último del mes." : "";
     return `<p class="sub cg-intro">Apunta lo que hay hoy en cada cuenta. No es la foto de saldos.</p>
@@ -2897,31 +2937,31 @@
     if (!Object.keys(obj.cuentas).length) { const err = $("[data-cg-err]"); if (err) err.textContent = "Apunta al menos una cuenta."; return; }
     const nuevo = X.nuevo;
     cerrarSheet(true);
-    cambiar((d) => { d.controles = d.controles || []; const i = d.controles.findIndex((x) => x.id === obj.id); if (i >= 0) d.controles[i] = obj; else d.controles.push(obj); d.controles.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn)); }, nuevo ? "Apuntado cómo vais de gasto" : "Medición del gasto actualizada");
+    cambiar((d) => { d.controles = d.controles || []; const i = d.controles.findIndex((x) => x.id === obj.id); if (i >= 0) d.controles[i] = obj; else d.controles.push(obj); d.controles.sort((a, b) => (a.fecha + a.guardadoEn).localeCompare(b.fecha + b.guardadoEn)); }, nuevo ? "Apuntado cómo vais de gasto" : "Anotación del gasto actualizada");
   }
   function cardPlan() {
     const A = S.A;
     const pv = A.plan;
     const pu = pv.ultimo;
-    if (!pu) return `<section class="card" id="sec-plan">${cardHead("Real frente al plan", "Necesitas al menos dos mediciones en meses distintos.")}<div class="empty">Con la próxima medición verás aquí si vais por encima o por debajo de lo previsto.</div></section>`;
+    if (!pu) return `<section class="card" id="sec-plan">${cardHead("Real frente al plan", "Necesitas al menos dos fotos de saldos en meses distintos.")}<div class="empty">Con la próxima foto de saldos verás aquí si vais por encima o por debajo de lo previsto.</div></section>`;
     const tit = Math.abs(pu.dif) < 50 ? "Vais en plan" : `Vais ${eur(Math.abs(pu.dif))} por ${pu.dif < 0 ? "debajo" : "encima"} del plan`;
-    const sub = `Sin contar la bolsa: Inversión cuenta por lo aportado. Plan: lo previsto desde el ${C.fechaCorta(pv.puntos[0].fecha)}, sin extraordinarios.`;
+    const sub = `Sin contar la bolsa: Inversión cuenta por lo aportado. Plan: lo previsto desde el ${C.fechaCorta(pv.puntos[0].fecha)}, sin gastos extra.`;
     const cas = pv.cascada;
     const filaC = (t, v, s2, cls) => `<div class="cas-row ${cls || ""}"><span>${t}${s2 ? `<small>${s2}</small>` : ""}</span><span class="num ${cls === "tot" || cls === "ini" ? "" : v > 0.5 ? "delta-pos" : v < -0.5 ? "delta-neg" : ""}">${cls === "tot" || cls === "ini" ? eur(v) : eur(v, { signo: true })}</span></div>`;
     const cascada = cas ? `<div class="cascada" aria-label="De lo previsto a lo real">
         <h3 class="h3">De lo previsto a lo real</h3>
-        ${filaC("Plan", cas.plan, "Lo que tocaba según el Anexo", "ini")}
-        ${Math.abs(cas.gastos) >= 0.5 ? filaC("Gastos extraordinarios", -cas.gastos, "Pagados desde los fondos") : ""}
+        ${filaC("Plan", cas.plan, "Lo que tocaba según vuestras reglas", "ini")}
+        ${Math.abs(cas.gastos) >= 0.5 ? filaC("Gastos extra", -cas.gastos, "Pagado desde las huchas") : ""}
         ${Math.abs(cas.ingresos) >= 0.5 ? filaC("Ingresos extra", cas.ingresos, "Los que cuentan como mejora") : ""}
         ${Math.abs(cas.pendiente) >= 0.5 ? filaC("Pendiente de mover", -cas.pendiente, `Aún en las cuentas de ${BN.d}`) : ""}
-        ${Math.abs(cas.pagasSantander || 0) >= 0.5 ? filaC(`Pagas extra que se quedaron en ${BN.d}`, -cas.pagasSantander, "Lo que decidisteis no pasar a fondos") : ""}
-        ${Math.abs(cas.barrido) >= 0.5 ? filaC("Sobró del día a día", cas.barrido, "Excedentes movidos a los fondos") : ""}
-        ${(cas.ahorroExtra || 0) >= 0.5 ? filaC("Ahorro extra", cas.ahorroExtra, "Transferencias del día a día a los fondos") : ""}
-        ${(cas.desvios || 0) >= 0.5 ? filaC("Sacado de los ahorros", -cas.desvios, (cas.listaDesvios || []).slice(0, 2).map((t) => t.concepto || C.fechaCorta(t.fecha)).join(", ") || "Transferencias de los fondos al día a día") : ""}
+        ${Math.abs(cas.pagasSantander || 0) >= 0.5 ? filaC(`Pagas extra que se quedaron en ${BN.d}`, -cas.pagasSantander, "Lo que decidisteis no pasar a huchas") : ""}
+        ${Math.abs(cas.barrido) >= 0.5 ? filaC("Sobró del día a día", cas.barrido, "Lo que sobraba, movido a las huchas") : ""}
+        ${(cas.ahorroExtra || 0) >= 0.5 ? filaC("Ahorro extra", cas.ahorroExtra, "Transferencias del día a día a las huchas") : ""}
+        ${(cas.desvios || 0) >= 0.5 ? filaC("Sacado de los ahorros", -cas.desvios, (cas.listaDesvios || []).slice(0, 2).map((t) => t.concepto || C.fechaCorta(t.fecha)).join(", ") || "Transferencias de las huchas al día a día") : ""}
         ${Math.abs(cas.otros) >= 0.5 ? filaC("Otras diferencias", cas.otros, "Aportaciones distintas, redondeos…") : ""}
         ${filaC("Real sin la bolsa", cas.real, "", "tot")}
         ${cas.ingresosPlan >= 0.5 ? `<p class="note">El plan ya incluye ${eur(cas.ingresosPlan)} de ingresos extra «como nómina»: no os ponen por encima.</p>` : ""}
-        <p class="note">Aparte, la bolsa: <b class="${cas.mercado >= 0 ? "delta-pos" : "delta-neg"}">${eur(cas.mercado, { signo: true })}</b>. Con ella, los fondos valen ${eur(cas.valor)}. No penaliza ni suma frente al plan.</p></div>` : "";
+        <p class="note">Aparte, la bolsa: <b class="${cas.mercado >= 0 ? "delta-pos" : "delta-neg"}">${eur(cas.mercado, { signo: true })}</b>. Con ella, las huchas valen ${eur(cas.valor)}. No penaliza ni suma frente al plan.</p></div>` : "";
     const vP = ventanaMeses("g-plan", pv.puntos.map((p) => p.mes), { defecto: "todo" });
     const ptsP = pv.puntos.filter((p) => vP.en(p.mes));
     S.mounts.push(() => grafica("g-plan", (fig, svg, W, H) => dibujarPlan(fig, svg, W, H, ptsP)));
@@ -2935,7 +2975,7 @@
     const todos = A.sobrantes || [];
     const vS = ventanaMeses("sobrante", todos.map((x) => C.mesBaseDeFecha(x.desde)), { defecto: "1a", barras: true });
     const lista = todos.filter((x) => vS.en(C.mesBaseDeFecha(x.desde))).reverse();
-    if (!todos.length) return `<section class="card" id="sec-sobrante">${cardHead("Lo que sobra del día a día", `En las cuentas de ${BN.d}, entre mediciones`)}<div class="empty">Con dos mediciones en meses seguidos verás cuánto os sobra o gastáis de más cada mes, por cuenta.</div></section>`;
+    if (!todos.length) return `<section class="card" id="sec-sobrante">${cardHead("Lo que sobra del día a día", `En las cuentas de ${BN.d}, entre fotos de saldos`)}<div class="empty">Con dos fotos de saldos en meses seguidos verás cuánto os sobra o gastáis de más cada mes, por cuenta.</div></section>`;
     const cls = (v) => (v > 0.5 ? "delta-pos" : v < -0.5 ? "delta-neg" : "");
     const media = A.sobranteMedia;
     const sumaV = C.r2(lista.reduce((a, x) => a + x.total, 0));
@@ -2948,7 +2988,7 @@
       return `<div class="sob-row" data-tip="${esc(tip)}" tabindex="0"><span class="sob-m">${C.mesCorto(C.mesBaseDeFecha(x.desde)).split(" ")[0]} ’${C.mesBaseDeFecha(x.desde).slice(2, 4)}</span><span class="sob-bar"><i class="${x.total >= 0 ? "pos" : "neg"}" style="width:${w.toFixed(1)}%"></i></span><span class="num ${cls(x.total)}">${eur(x.total, { signo: true })}</span></div>`;
     }).join("");
     const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace(`${BN.d} `, ""))}</th>`).join("")}<th class="n">Total</th></tr></thead><tbody>${lista.map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${cls(x.cuentas[k])}">${eur(x.cuentas[k], { signo: true })}</td>`).join("")}<td class="n"><b class="${cls(x.total)}">${eur(x.total, { signo: true })}</b></td></tr>`).join("")}</tbody></table></div>`;
-    return `<section class="card" id="sec-sobrante">${cardHead(esc(tit), `Media de los últimos ${Math.min(3, lista.length)} ${plural(Math.min(3, lista.length), "mes", "meses")} en ${BN.d} Común y personales. Sin ingresos extra, gastos extraordinarios ni recibos que no son mensuales.`)}${controlPeriodo(vS)}<div class="sob">${filas}</div>${vS.r !== "todo" && lista.length > 1 ? `<p class="note">En este periodo: <b class="${cls(sumaV)}">${eur(sumaV, { signo: true })}</b> en total.</p>` : ""}${fold("Ver por cuenta", tabla, lista.length <= 3)}</section>`;
+    return `<section class="card" id="sec-sobrante">${cardHead(esc(tit), `Media de los últimos ${Math.min(3, lista.length)} ${plural(Math.min(3, lista.length), "mes", "meses")} en ${BN.d} Común y personales. Sin ingresos extra, gastos extra ni recibos que no son mensuales.`)}${controlPeriodo(vS)}<div class="sob">${filas}</div>${vS.r !== "todo" && lista.length > 1 ? `<p class="note">En este periodo: <b class="${cls(sumaV)}">${eur(sumaV, { signo: true })}</b> en total.</p>` : ""}${fold("Ver por cuenta", tabla, lista.length <= 3)}</section>`;
   }
   function cardAportaciones(rango) {
     const A = S.A;
@@ -2957,9 +2997,9 @@
     const cf = A.cambioFase;
     const primero = serie[0];
     const tot0 = primero ? C.GRUPOS.reduce((a, k) => a + primero.g[k], 0) : 0;
-    let tit = `${eur(tot0)} al mes a vuestros fondos`;
+    let tit = `${eur(tot0)} al mes a vuestras huchas`;
     let sub = "Así se reparte la capacidad de ahorro cada mes.";
-    if (cf) { tit = `En ${C.mesLargo(cf.mes)} empieza la ${C.nombreFase(cf.fase)}`; sub = `Hoy: ${eur(tot0)} al mes. Al cambiar de fase cambia el reparto.`; }
+    if (cf) { tit = `En ${C.mesLargo(cf.mes)} empieza la ${C.nombreFase(cf.fase)}`; sub = `Hoy: ${eur(tot0)} al mes. Al cambiar de etapa cambia el reparto.`; }
     S.mounts.push(() => grafica("g-apo", (fig, svg, W, H) => dibujarAportaciones(fig, svg, W, H, serie)));
     return `<section class="card">${cardHead(esc(tit), sub)}<div class="fig" id="g-apo" aria-label="Aportación mensual por fondo"></div>${legend(C.GRUPOS.map((k) => ({ n: GR[k].n, c: GR[k].c })))}</section>`;
   }
@@ -2973,7 +3013,7 @@
       const ev = (pagaT ? ` · paga extra` : "") + (p.eventos.length ? ` · ${p.eventos.map((e) => e.descripcion).join(", ")}` : "");
       return `<tr><td>${C.mesCorto(p.mes)}${esc(ev)}</td><td>${C.nombreFase(p.fase)}</td><td class="n">${eur(tot)}</td><td class="n">${eur(p.saldos.fondoEmergencia)}</td><td class="n"><b>${eur(C.totalFondos(p.saldos))}</b></td></tr>`;
     }).join("");
-    return `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th><th>Fase</th><th class="n">Aporta</th><th class="n">Emergencia</th><th class="n">Patrimonio</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th><th>Etapa</th><th class="n">Aporta</th><th class="n">Emergencia</th><th class="n">Patrimonio</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   /* ================= CONFIGURACIÓN ================= */
@@ -2982,17 +3022,17 @@
     { s: "Nóminas netas al mes", f: [["ingresos.miembroA", `Nómina de ${N.A}`], ["ingresos.miembroB", `Nómina de ${N.B}`]] },
     { s: "Gasto familiar", f: [["gastoFamiliar.total", "Gasto familiar mensual"]], nota: () => { const dc = C.domiciliadoCasa(S.datos, C.ymDe(hoyVista())); return `Con todos los recibos de casa. Los que pagáis desde la cuenta de cada uno salen solos de Ajustes › Recibos (ahora, al mes: ${N.A} ${eur2(dc.personalA)} y ${N.B} ${eur2(dc.personalB)}).`; } },
     { s: "Dinero personal", f: [["dineroPersonal.limiteMaximoMayorAportante", "Máximo (quien más gana)"], ["dineroPersonal.limiteMinimo", "Mínimo"]] },
-    { s: "Fondos personales", f: [["fondosPersonales.objetivoMiembroA", `Objetivo de ${N.A}`], ["fondosPersonales.objetivoMiembroB", `Objetivo de ${N.B}`], ["fondosPersonales.cuotaMensual", "Cuota al mes por persona"]] },
-    { s: "Fondo de emergencia", f: [["fondoEmergencia.mesesCobertura", "Meses de cobertura", "n"]] },
+    { s: "Colchones", f: [["fondosPersonales.objetivoMiembroA", `Objetivo de ${N.A}`], ["fondosPersonales.objetivoMiembroB", `Objetivo de ${N.B}`], ["fondosPersonales.cuotaMensual", "Cuota al mes por persona"]] },
+    { s: "Hucha de emergencia", f: [["fondoEmergencia.mesesCobertura", "Meses de cobertura", "n"]] },
     { s: "Límite de las cuentas del día a día", f: [["limitesOperativos.cuentaComun", "Cuenta común"], ["limitesOperativos.cuentaPersonal", "Cada cuenta personal"]], nota: () => { const dc = C.domiciliadoCasa(S.datos, C.ymDe(hoyVista())); return dc.personalA || dc.personalB ? `A la cuenta personal de cada uno se le suman sus recibos de casa (ese dinero está para los recibos, no sobra): ${N.A} +${eur2(dc.personalA)}, ${N.B} +${eur2(dc.personalB)}.` : ""; } },
-    { s: "Fase 1 · reparto de la capacidad de ahorro (%)", f: [["porcentajesCapacidadAhorro.fase1.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase1.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase1.inversion", "Inversión", "p"]], suma: "fase1" },
-    { s: "Fase 2 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase2.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase2.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase2.inversion", "Inversión", "p"]], suma: "fase2" },
-    { s: "Fase 3 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase3.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase3.inversion", "Inversión", "p"]], suma: "fase3" },
+    { s: "Etapa 1 · reparto de la capacidad de ahorro (%)", f: [["porcentajesCapacidadAhorro.fase1.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase1.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase1.inversion", "Inversión", "p"]], suma: "fase1" },
+    { s: "Etapa 2 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase2.emergencia", "Emergencia", "p"], ["porcentajesCapacidadAhorro.fase2.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase2.inversion", "Inversión", "p"]], suma: "fase2" },
+    { s: "Etapa 3 · reparto (%)", f: [["porcentajesCapacidadAhorro.fase3.objetivos", "Objetivos", "p"], ["porcentajesCapacidadAhorro.fase3.inversion", "Inversión", "p"]], suma: "fase3" },
   ];
   /* ---- reparto de la capacidad de ahorro por fase: % o €, Inversión se queda con el resto ---- */
   const CLAVES_FASE = { fase1: ["emergencia", "objetivos", "inversion"], fase2: ["emergencia", "objetivos", "inversion"], fase3: ["objetivos", "inversion"] };
   const NOMBRE_CLAVE = { emergencia: "Emergencia", objetivos: "Objetivos", inversion: "Inversión" };
-  const TITULO_FASE = { fase1: "Fase 1 · reparto de la capacidad de ahorro", fase2: "Fase 2 · reparto", fase3: "Fase 3 · reparto" };
+  const TITULO_FASE = { fase1: "Etapa 1 · reparto de la capacidad de ahorro", fase2: "Etapa 2 · reparto", fase3: "Etapa 3 · reparto" };
   function capacidadFase(P, f) {
     const dp = E.calcularDineroPersonal(P);
     let c = C.num(P.ingresos.miembroA) + C.num(P.ingresos.miembroB) - C.num(P.gastoFamiliar.total) - dp.total;
@@ -3013,7 +3053,7 @@
       return `<div class="field"><label for="anx-${f}-${k}">${NOMBRE_CLAVE[k]} (${modo === "p" ? "%" : "€/mes"})</label><input id="anx-${f}-${k}" class="input num-in" inputmode="decimal" data-anx-rep="${f}:${k}" value="${esc(val)}"><span class="note" data-anx-eq="${f}:${k}"></span></div>`;
     }).join("");
     return `<div class="rep-h"><legend class="h3">${TITULO_FASE[f]}</legend><div class="seg" role="group" aria-label="Escribir en"><button type="button" data-act="anx-modo" data-f="${f}" data-v="p" aria-pressed="${modo === "p"}">%</button><button type="button" data-act="anx-modo" data-f="${f}" data-v="e" aria-pressed="${modo === "e"}">€</button></div></div>
-      <p class="note" style="margin:0 0 8px">Capacidad de ahorro en esta fase: <b data-anx-cap="${f}">${eur(cap)}</b>/mes. ${NOMBRE_CLAVE[resto]} se queda con el resto, así siempre suma 100 %.</p>
+      <p class="note" style="margin:0 0 8px">Capacidad de ahorro en esta etapa: <b data-anx-cap="${f}">${eur(cap)}</b>/mes. ${NOMBRE_CLAVE[resto]} se queda con el resto, así siempre suma 100 %.</p>
       <div class="form-grid two">${campos}<div class="field"><span class="lbl">${NOMBRE_CLAVE[resto]} (el resto)</span><div class="input rep-resto" data-anx-resto="${f}"></div></div></div>
       <p class="note" data-anx-repnota="${f}"></p>`;
   }
@@ -3047,10 +3087,10 @@
     const pa = C.normPagas(prev.pagasExtra), pb = C.normPagas(cur.pagasExtra);
     [["miembroA", N.A], ["miembroB", N.B]].forEach(([k, n]) => { const a = pagasTxt(pa[k]), b = pagasTxt(pb[k]); if (a !== b) out.push(`Pagas extra de ${n}: ${a} → ${b}`); });
     if (pa.personalPct !== pb.personalPct) out.push(`Pagas · para cada uno: ${pa.personalPct} % → ${pb.personalPct} %`);
-    if (pa.reparto !== pb.reparto) out.push(`Pagas · reparto: ${pa.reparto === "porcentajes" ? "% de la fase" : "destino de la fase"} → ${pb.reparto === "porcentajes" ? "% de la fase" : "destino de la fase"}`);
+    if (pa.reparto !== pb.reparto) out.push(`Pagas · reparto: ${pa.reparto === "porcentajes" ? "% de la etapa" : "destino de la etapa"} → ${pb.reparto === "porcentajes" ? "% de la etapa" : "destino de la etapa"}`);
     ANEXO_CAMPOS(N).forEach((sec) => sec.f.forEach(([p, l, t]) => {
       const a = getP(prev, p), b = getP(cur, p);
-      if (String(a) !== String(b)) out.push(`${sec.s.startsWith("Fase") ? sec.s.split(" ·")[0] + " · " : ""}${l}: ${t === "t" ? a : C.eur(a, { sinUnidad: t === "p" || t === "n", dec: t === "p" ? 2 : 0 })} → ${t === "t" ? b : C.eur(b, { sinUnidad: t === "p" || t === "n", dec: t === "p" ? 2 : 0 })}`);
+      if (String(a) !== String(b)) out.push(`${sec.s.startsWith("Etapa") ? sec.s.split(" ·")[0] + " · " : ""}${l}: ${t === "t" ? a : C.eur(a, { sinUnidad: t === "p" || t === "n", dec: t === "p" ? 2 : 0 })} → ${t === "t" ? b : C.eur(b, { sinUnidad: t === "p" || t === "n", dec: t === "p" ? 2 : 0 })}`);
     }));
     return out;
   }
@@ -3065,8 +3105,8 @@
       <span>Nóminas</span><span>${eur(P.ingresos.miembroA)} + ${eur(P.ingresos.miembroB)}</span>
       <span>Gasto familiar</span><span>${eur(P.gastoFamiliar.total)}</span>
       <span>Dinero personal</span><span>${eur(dp.A)} · ${eur(dp.B)}</span>
-      <span>Fondos personales</span><span>${eur(P.fondosPersonales.objetivoMiembroA)} · ${eur(P.fondosPersonales.objetivoMiembroB)}</span>
-      <span>Cuota fondos personales</span><span>${eur(P.fondosPersonales.cuotaMensual)}/mes</span>
+      <span>Colchones</span><span>${eur(P.fondosPersonales.objetivoMiembroA)} · ${eur(P.fondosPersonales.objetivoMiembroB)}</span>
+      <span>Para los colchones, al mes</span><span>${eur(P.fondosPersonales.cuotaMensual)}/mes</span>
       <span>Emergencia</span><span>${P.fondoEmergencia.mesesCobertura} meses · ${eur(E.calcularObjetivoEmergencia(P))}</span>
       <span>Límites día a día</span><span>${eur(P.limitesOperativos.cuentaComun)} · ${eur(P.limitesOperativos.cuentaPersonal)}</span>
       <span>Pagas extra</span><span>${C.pagasAnuales(P).total ? `${eur(C.pagasAnuales(P).total)}/año` : "No"}</span></div>` : `<div class="empty">Sin versiones todavía.</div>`;
@@ -3077,8 +3117,8 @@
       const resumenDifs = idx === 0 ? "Primera versión" : difs.length ? `${difs.length} ${plural(difs.length, "cambio", "cambios")}: ${difs.slice(0, 2).map((t) => t.split(":")[0]).join(", ")}${difs.length > 2 ? "…" : ""}` : "Sin cambios de valores";
       return `<button class="row" data-act="anexo-ver" data-id="${esc(x.id)}"><div><div class="row-t">Desde el ${C.fechaLarga(x.vigenteDesde)}${vig ? ` <span class="tag" style="color:var(--accent)">Vigente</span>` : x.vigenteDesde > A.hoy ? ` <span class="tag">Futura</span>` : ""}</div><div class="row-s">${esc(x.motivo || "Sin motivo")} · ${esc(resumenDifs)}</div></div><span class="row-v muted">${ico("chev")}</span></button>`;
     }).join("");
-    const anexoCard = `<section class="card" id="sec-anexo">${cardHead(v ? `Anexo I vigente desde el ${C.fechaLarga(v.vigenteDesde)}` : "Anexo I sin configurar", v ? esc(v.motivo) : "Crea la primera versión")}${kv}
-      <div class="btn-row" style="margin-top:14px">${v ? `<button class="btn" data-act="anexo-ver" data-id="${esc(v.id)}">Ver la vigente</button>` : ""}<button class="btn primary" data-act="anexo-nueva">${ico("plus")}Nueva versión</button></div>
+    const anexoCard = `<section class="card" id="sec-anexo">${cardHead(v ? `Reglas en vigor desde el ${C.fechaLarga(v.vigenteDesde)}` : "Reglas sin apuntar", v ? esc(v.motivo) : "Crea la primera versión")}${kv}
+      <div class="btn-row" style="margin-top:14px">${v ? `<button class="btn" data-act="anexo-ver" data-id="${esc(v.id)}">Ver las de ahora</button>` : ""}<button class="btn primary" data-act="anexo-nueva">${ico("plus")}Nueva versión</button></div>
       ${d.anexo.length ? fold(`Versiones (${d.anexo.length}) · toca una para verla o corregirla`, `<div class="rows">${vers}</div>`) : ""}</section>`;
     // domiciliaciones
     const porCuenta = C.equivalenteMensual(d);
@@ -3101,7 +3141,7 @@
     const resumenDom = `${domFilt.length} ${plural(domFilt.length, "recibo", "recibos")} · ${eur2(mediaFilt)} al mes de media · ${eur(mediaFilt * 12)} al año`;
     const perPresentes = C.PERIODOS.filter((n) => d.domiciliaciones.some((x) => (x.cadaMeses || 1) === n) || FD.per.includes(String(n)));
     const filtrosDom = d.domiciliaciones.length > 1 ? cajaFiltros("dom", [
-      ["Buscar", `<input class="input" data-f-txt="dom.q" value="${esc(FD.q || "")}" placeholder="Nombre del recibo" aria-label="Buscar domiciliación" style="min-width:0;width:100%">`],
+      ["Buscar", `<input class="input" data-f-txt="dom.q" value="${esc(FD.q || "")}" placeholder="Nombre del recibo" aria-label="Buscar recibo" style="min-width:0;width:100%">`],
       ["Cada cuánto", perPresentes.map((n) => fChip("dom", "per", String(n), PERIODO_TXT[n], true)).join("")],
       ["Importe", fChip("dom", "imp", "todos", "Todos") + fChip("dom", "imp", "bajo", "Menos de 20 €") + fChip("dom", "imp", "medio", "De 20 a 100 €") + fChip("dom", "imp", "alto", "Más de 100 €")],
       ["Cuenta", C.OPERATIVOS.map((k) => fChip("dom", "cuentas", k, esc(C.nombreOperativa(k, P)), true)).join("")],
@@ -3134,28 +3174,27 @@
     const recChart = d.domiciliaciones.length ? `<div style="margin-top:16px"><h3 class="h3">${mx <= 0 ? "Sin recibos con estos filtros en los próximos 12 meses" : mx > mn * 1.15 ? `El mes más cargado es ${MESES_L[+mesMax.mes.slice(5, 7) - 1]}: ${eur(mx)}` : `Recibos estables: unos ${eur(mx)} al mes`}</h3><p class="sub">Próximos 12 meses, por cuenta de cargo${actDom ? " · con los filtros de arriba" : ""}</p><div class="fig short" id="g-rec" aria-label="Recibos de los próximos 12 meses"></div>${legend([{ n: "Cuenta común", c: GR.comun.c }, { n: "Cuentas personales", c: GR.personales.c }])}</div>` : "";
     const avisoDom = "";
     const margen = d.ajustes.margenAproximados != null ? d.ajustes.margenAproximados : 15;
-    const domCard = `<section class="card" id="sec-dom">${cardHead("Domiciliaciones", d.domiciliaciones.length ? `Media al mes: común ${eur2(porCuenta.comun)} · ${esc(N.A)} ${eur2(porCuenta.personalA)} · ${esc(N.B)} ${eur2(porCuenta.personalB)}` : "Recibos que se cargan en vuestras cuentas. Sirven para calcular excedentes y descubiertos.")}
-      ${bloqueMes}${d.domiciliaciones.length ? `<h3 class="h3" style="margin:4px 0 2px">${actDom ? "Domiciliaciones filtradas" : "Todas las domiciliaciones"}</h3>${filtrosDom}${domRows ? `<div class="rows">${domRows}</div>` : `<div class="empty">Ninguna con estos filtros.</div>`}` : ""}${avisoDom}${d.domiciliaciones.some((x) => x.importeTipo === "aproximado") ? `<p class="note">A los recibos aproximados se les suma un ${String(margen).replace(".", ",")}&nbsp;% al calcular excedentes y descubiertos. Lo cambias en Ajustes.</p>` : ""}${recChart}<div class="btn-row" style="margin-top:12px"><button class="btn" data-act="dom-nueva">${ico("plus")}Añadir domiciliación</button></div></section>`;
+    const domCard = `<section class="card" id="sec-dom">${cardHead("Recibos", d.domiciliaciones.length ? `Media al mes: común ${eur2(porCuenta.comun)} · ${esc(N.A)} ${eur2(porCuenta.personalA)} · ${esc(N.B)} ${eur2(porCuenta.personalB)}` : "Recibos que se cargan en vuestras cuentas. Sirven para calcular si sobra o falta dinero en cada cuenta.")}
+      ${bloqueMes}${d.domiciliaciones.length ? `<h3 class="h3" style="margin:4px 0 2px">${actDom ? "Recibos filtrados" : "Todos los recibos"}</h3>${filtrosDom}${domRows ? `<div class="rows">${domRows}</div>` : `<div class="empty">Ninguno con estos filtros.</div>`}` : ""}${avisoDom}${d.domiciliaciones.some((x) => x.importeTipo === "aproximado") ? `<p class="note">A los recibos aproximados se les suma un ${String(margen).replace(".", ",")}&nbsp;% al calcular si sobra o falta dinero en cada cuenta. Lo cambias en Ajustes, en «Avanzado».</p>` : ""}${recChart}<div class="btn-row" style="margin-top:12px"><button class="btn" data-act="dom-nueva">${ico("plus")}Añadir recibo</button></div></section>`;
     // órdenes permanentes
     const dcO = C.ordenesDesdeComun(d);
     const mapaO = A.vacio ? {} : A.ordenes.mapaVista || A.ordenes.mapa;
     if (!S.ordDraft) { S.ordDraft = {}; d.ordenesPermanentes.forEach((o) => (S.ordDraft[`${o.miembro}.${o.destino}`] = fmtIn(o.importe))); }
     const ordRows = C.MIEMBROS_ORDEN(dcO).map((m) => `<h3 class="h3" style="margin:12px 0 2px">${m === "C" ? `${BN.d} Común · día 3` : esc(N[m]) + (dcO ? " · día 2" : "")}</h3>${C.destinosDe(m, dcO).filter((dst) => dst.key !== "otroMiembro" || (!A.vacio && mapaO[`${m}.otroMiembro`]) || C.num(S.ordDraft[`${m}.otroMiembro`]) > 0).map((dst) => { const key = `${m}.${dst.key}`; const toca = mapaO[key] || 0; const puesta = S.ordDraft[key]; const difiere = !A.vacio && puesta != null && puesta !== "" && Math.round(C.num(puesta)) !== Math.round(toca); return `<div class="reg-row"><div class="reg-n">${esc(C.nombreDestino(dst.key, m, A.params))}</div><div class="reg-e">Toca ${eur(toca)}${difiere ? ` · ${deltaHTML(toca - C.num(puesta))}` : ""}</div><input class="input num-in" inputmode="decimal" data-ord="${key}" value="${esc(S.ordDraft[key] != null ? S.ordDraft[key] : "")}" placeholder="0" aria-label="${esc(m === "C" ? `${BN.d} Común` : N[m])} a ${esc(C.nombreDestino(dst.key, m, A.params))}"></div>`; }).join("")}`).join("");
-    const modoO = `<div class="field" style="margin-top:6px"><span class="lbl">Camino del dinero</span><div class="seg" role="group" aria-label="Camino del dinero"><button type="button" data-act="ord-modo" data-v="directo" aria-pressed="${!dcO}">Cada uno a cada fondo</button><button type="button" data-act="ord-modo" data-v="comun" aria-pressed="${dcO}">Todo por la Común</button></div><p class="note">${dcO ? `Día 2: cada uno pasa a la Común su parte del gasto y del ahorro. Día 3: la Común manda una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión). Día 4: se reparte dentro de ${BN.c}. A cada fondo llega lo mismo; solo cambia el camino.` : `Día 3: cada uno manda desde su cuenta personal a la Común, a ${BN.c} y a ${BN.m}.`}</p></div>`;
-    const ordCard = `<section class="card" id="sec-ordenes">${cardHead(dcO ? `Órdenes permanentes de ${BN.d}` : "Transferencias periódicas del día 3", dcO ? "Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo." : `Son las órdenes permanentes programadas en ${BN.d}: cada mes salen de la cuenta personal de cada uno hacia la común, ${BN.c} y ${BN.m}. Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo.`)}${modoO}${ordRows}
-      <div class="btn-row" style="margin-top:14px">${A.vacio ? "" : `<button class="btn" data-act="ord-copiar">Copiar las que tocan</button>`}<button class="btn primary" data-act="ord-guardar">Guardar órdenes</button></div></section>`;
-    const tema = S.ui.tema;
+    const modoO = `<div class="field" style="margin-top:6px"><span class="lbl">Camino del dinero</span><div class="seg" role="group" aria-label="Camino del dinero"><button type="button" data-act="ord-modo" data-v="directo" aria-pressed="${!dcO}">Cada uno a cada hucha</button><button type="button" data-act="ord-modo" data-v="comun" aria-pressed="${dcO}">Todo por la Común</button></div><p class="note">${dcO ? `Día 2: cada uno pasa a la Común su parte del gasto y del ahorro. Día 3: la Común manda una transferencia a ${BN.c} y dos a ${BN.m} (Objetivos e Inversión). Día 4: se reparte dentro de ${BN.c}. A cada hucha llega lo mismo; solo cambia el camino.` : `Día 3: cada uno manda desde su cuenta personal a la Común, a ${BN.c} y a ${BN.m}.`}</p></div>`;
+    const ordCard = `<section class="card" id="sec-ordenes">${cardHead(dcO ? `Transferencias automáticas de ${BN.d}` : "Transferencias automáticas del día 3", dcO ? "Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo." : `Son las que tenéis programadas en ${BN.d}: cada mes salen de la cuenta personal de cada uno hacia la común, ${BN.c} y ${BN.m}. Apunta el importe que tienen ahora y la app te avisará cuando haya que cambiarlo.`)}${modoO}${ordRows}
+      <div class="btn-row" style="margin-top:14px">${A.vacio ? "" : `<button class="btn" data-act="ord-copiar">Copiar las que tocan</button>`}<button class="btn primary" data-act="ord-guardar">Guardar transferencias</button></div></section>`;
     const ajCard = `<section class="card">${cardHead("Ajustes", "Se guardan en este navegador; los meses también van en la copia.")}
       <div class="form-grid two">
-        <div class="field"><label for="aj-meses">Meses a proyectar</label><select id="aj-meses" class="input" data-ajuste="meses">${[12, 24, 36, 48, 60, 120].map((n) => `<option value="${n}" ${d.ajustes.mesesAProyectar === n ? "selected" : ""}>${n} meses</option>`).join("")}</select></div>
+        <div class="field"><label for="aj-meses">Meses de previsión</label><select id="aj-meses" class="input" data-ajuste="meses">${[12, 24, 36, 48, 60, 120].map((n) => `<option value="${n}" ${d.ajustes.mesesAProyectar === n ? "selected" : ""}>${n} meses</option>`).join("")}</select></div>
         <div class="field"><label for="aj-quien">Quién guarda las copias</label><input id="aj-quien" class="input" data-ajuste="quien" value="${esc(S.ui.quien)}" placeholder="Ej.: Edu"></div>
         <div class="field"><label for="aj-margen">Margen para recibos aproximados (%)</label><input id="aj-margen" class="input num-in" inputmode="decimal" data-ajuste="margen" value="${esc(String(d.ajustes.margenAproximados != null ? d.ajustes.margenAproximados : 15).replace(".", ","))}"></div>
       </div>
-      <div class="field" style="margin-top:14px"><span class="lbl">Tema</span><div class="seg" role="group" aria-label="Tema">${[["oscuro", "Oscuro"], ["claro", "Claro"], ["sistema", "Sistema"]].map(([k, t]) => `<button data-act="tema" data-v="${k}" aria-pressed="${tema === k}">${t}</button>`).join("")}</div></div></section>`;
+      <div class="field" style="margin-top:14px"><span class="lbl">Claro u oscuro</span>${segTema()}</div></section>`;
     // diseño sencillo, entrando desde Ajustes: solo la sección elegida
     const solo = S.cfgSolo ? { "sec-anexo": anexoCard, "sec-dom": domCard, "sec-ordenes": ordCard, "sec-bancos": cardBancos(), "sec-escenario": cardEscenario() + ajCard }[S.cfgSolo] : null;
     if (solo) return `<div class="stack-l nv-col">${solo}</div>`;
-    return head("Configuración", "Las reglas de la familia", "Anexo I con versiones, recibos domiciliados y órdenes permanentes.") +
+    return head("Configuración", "Las reglas de la familia", "Vuestras reglas con sus versiones, los recibos y las transferencias automáticas.") +
       `<div class="grid-2 lay-cols"><div class="stack-l">${anexoCard}${domCard}</div><div class="stack-l">${ordCard}${cardBancos()}${cardEscenario()}${ajCard}</div></div>`;
   }
   /** Nombres de los bancos, interés de las huchas y titular de la Inversión (van en el archivo, en ajustes) */
@@ -3181,14 +3220,14 @@
   function cardEscenario() {
     const e = C.escenarioInversion(S.datos);
     const perf = C.PERFILES_INVERSION;
-    const opciones = Object.keys(perf).map((k) => `<button type="button" class="chip" data-act="esc-perfil" data-v="${k}" aria-pressed="${e.perfil === k}">${esc(perf[k].nombre.split(" (")[0])}<small>${String(perf[k].rentabilidad).replace(".", ",")} % al año · volatilidad ${perf[k].volatilidad} %</small></button>`).join("") + `<button type="button" class="chip" data-act="esc-perfil" data-v="personal" aria-pressed="${e.perfil === "personal"}">Personalizado<small>Tus propios supuestos</small></button>`;
-    return `<section class="card" id="sec-escenario">${cardHead("Inversión: supuestos para la horquilla", "Solo para el rango de Patrimonio y el riesgo de las metas. El plan no cuenta la bolsa.")}
+    const opciones = Object.keys(perf).map((k) => `<button type="button" class="chip" data-act="esc-perfil" data-v="${k}" aria-pressed="${e.perfil === k}">${esc(perf[k].nombre.split(" (")[0])}<small>${String(perf[k].rentabilidad).replace(".", ",")} % al año · sube y baja un ${perf[k].volatilidad} %</small></button>`).join("") + `<button type="button" class="chip" data-act="esc-perfil" data-v="personal" aria-pressed="${e.perfil === "personal"}">Personalizado<small>Tus propios supuestos</small></button>`;
+    return `<section class="card" id="sec-escenario">${cardHead("Inversión: supuestos para calcular el rango", "Solo para el rango de Patrimonio y el riesgo de las metas. El plan no cuenta la bolsa.")}
       <div class="chips">${opciones}</div>
       <div class="form-grid two" style="margin-top:12px">
         <div class="field"><label for="esc-r">Rentabilidad media anual (%)</label><input id="esc-r" class="input num-in" inputmode="decimal" data-esc="rentabilidad" value="${esc(String(e.rentabilidad).replace(".", ","))}" ${enViaje() ? "disabled" : ""}></div>
-        <div class="field"><label for="esc-v">Volatilidad anual (%)</label><input id="esc-v" class="input num-in" inputmode="decimal" data-esc="volatilidad" value="${esc(String(e.volatilidad).replace(".", ","))}" ${enViaje() ? "disabled" : ""}></div>
+        <div class="field"><label for="esc-v">Cuánto sube y baja en un año (volatilidad, %)</label><input id="esc-v" class="input num-in" inputmode="decimal" data-esc="volatilidad" value="${esc(String(e.volatilidad).replace(".", ","))}" ${enViaje() ? "disabled" : ""}></div>
       </div>
-      <p class="note">Para un indexado de bolsa mundial como el FTSE All-World: 100 % acciones, riesgo 4 de 7. Por defecto se supone un 6 % al año, por debajo de lo que ha dado estos años, y un 15 % de volatilidad, la de una bolsa global a largo plazo. Puede caer un 15–25 % en un año malo. Cambiar a mano los números pasa a «Personalizado».</p></section>`;
+      <p class="note">Para un indexado de bolsa mundial como el FTSE All-World: 100 % acciones, riesgo 4 de 7. Por defecto se supone un 6 % al año, por debajo de lo que ha dado estos años, y un 15 % de subidas y bajadas (volatilidad), la de una bolsa global a largo plazo. Puede caer un 15–25 % en un año malo. Cambiar a mano los números pasa a «Personalizado».</p></section>`;
   }
 
   function verVersion(id) {
@@ -3203,10 +3242,10 @@
     const secs = ANEXO_CAMPOS(N).map((sec) => {
       const cap = sec.suma ? capacidadFase(P, sec.suma) : 0;
       const tit = sec.suma ? `${sec.s.replace(" (%)", "")} · ${eur(cap)}/mes` : sec.s;
-      return `<div><h3 class="h3" style="margin-bottom:4px">${esc(tit)}</h3>${sec.nota && sec.nota() ? `<p class="note" style="margin:0 0 4px">${esc(sec.nota())}</p>` : ""}<div class="kv">${sec.f.map(([p, l, t]) => `<span>${esc(l)}</span><span>${fmtV(t, getP(P, p))}${t === "p" && sec.suma ? ` · <b>${eur(Math.round((cap * C.num(getP(P, p))) / 100))}</b>` : ""}</span>`).join("")}</div>${sec.suma === "fase1" ? `<p class="note" style="margin-top:4px">En fase 1 la capacidad descuenta ${eur(2 * C.num(P.fondosPersonales.cuotaMensual))} que van a los fondos personales.</p>` : ""}</div>`;
+      return `<div><h3 class="h3" style="margin-bottom:4px">${esc(tit)}</h3>${sec.nota && sec.nota() ? `<p class="note" style="margin:0 0 4px">${esc(sec.nota())}</p>` : ""}<div class="kv">${sec.f.map(([p, l, t]) => `<span>${esc(l)}</span><span>${fmtV(t, getP(P, p))}${t === "p" && sec.suma ? ` · <b>${eur(Math.round((cap * C.num(getP(P, p))) / 100))}</b>` : ""}</span>`).join("")}</div>${sec.suma === "fase1" ? `<p class="note" style="margin-top:4px">En la etapa 1 la capacidad descuenta ${eur(2 * C.num(P.fondosPersonales.cuotaMensual))} que van a los colchones.</p>` : ""}</div>`;
     }).join("");
     const pe = C.normPagas(P.pagasExtra);
-    const secPagas = `<div><h3 class="h3" style="margin-bottom:4px">Pagas extra</h3><div class="kv"><span>${esc(N.A)}</span><span>${esc(pagasTxt(pe.miembroA))}</span><span>${esc(N.B)}</span><span>${esc(pagasTxt(pe.miembroB))}</span><span>Se queda cada uno</span><span>${String(pe.personalPct).replace(".", ",")}&nbsp;%</span><span>El resto va a</span><span>${pe.reparto === "porcentajes" ? "% de la fase" : "Destino de la fase"}</span></div></div>`;
+    const secPagas = `<div><h3 class="h3" style="margin-bottom:4px">Pagas extra</h3><div class="kv"><span>${esc(N.A)}</span><span>${esc(pagasTxt(pe.miembroA))}</span><span>${esc(N.B)}</span><span>${esc(pagasTxt(pe.miembroB))}</span><span>Se queda cada uno</span><span>${String(pe.personalPct).replace(".", ",")}&nbsp;%</span><span>El resto va a</span><span>${pe.reparto === "porcentajes" ? "% de la etapa" : "Destino de la etapa"}</span></div></div>`;
     const dp = E.calcularDineroPersonal(P);
     const vig = C.versionEnFecha(d, S.A.hoy);
     const estado = vig && vig.id === x.id ? "Vigente" : x.vigenteDesde > S.A.hoy ? "Futura" : "Anterior";
@@ -3232,11 +3271,11 @@
     S.anx.modo = { fase1: "p", fase2: "p", fase3: "p" };
     const secs = ANEXO_CAMPOS(N).map((sec) => sec.suma ? `<fieldset style="border:0;padding:0;margin:0" class="field" data-anx-fase="${sec.suma}">${repartoHTML(sec.suma)}</fieldset>` : `<fieldset style="border:0;padding:0;margin:0" class="field"><legend class="h3" style="margin-bottom:8px">${esc(sec.s)}</legend><div class="form-grid two">${sec.f.map(([p, l, t]) => `<div class="field"><label for="anx-${p}">${esc(l)}</label><input id="anx-${p}" class="input ${t === "t" ? "" : "num-in"}" ${t === "t" ? "" : 'inputmode="decimal"'} data-anx="${p}" data-t="${t || "e"}" value="${esc(t === "t" ? getP(base, p) : String(getP(base, p)).replace(".", ","))}"></div>`).join("")}</div>${sec.suma ? `<p class="note" data-anx-suma="${sec.suma}"></p>` : ""}${sec.nota && sec.nota() ? `<p class="note">${esc(sec.nota())}</p>` : ""}</fieldset>`).join("");
     abrirSheet({
-      titulo: editando ? "Corregir versión del Anexo I" : "Nueva versión del Anexo I",
-      cuerpo: `<p class="note">${editando ? "Corriges esta versión en su sitio: el plan, la proyección y los avisos se recalculan con ella. Si las reglas han cambiado a partir de una fecha, mejor crea una versión nueva." : "Se guarda como una versión nueva. Las anteriores se conservan para el histórico y el plan."}</p>
+      titulo: editando ? "Corregir estas reglas" : "Nueva versión de las reglas",
+      cuerpo: `<p class="note">${editando ? "Corriges esta versión en su sitio: el plan, la previsión y los avisos se recalculan con ella. Si las reglas han cambiado a partir de una fecha, mejor crea una versión nueva." : "Se guarda como una versión nueva. Las anteriores se conservan para el histórico y el plan."}</p>
         <div class="form-grid two"><div class="field"><label for="anx-vig">Vigente desde *</label><input id="anx-vig" class="input" type="date" data-anx-vig value="${esc(S.anx.vigenteDesde)}"></div><div class="field"><label for="anx-mot">Motivo *</label><input id="anx-mot" class="input" data-anx-mot value="${esc(S.anx.motivo)}" placeholder="Ej.: subida de sueldo" maxlength="80"></div></div>
         ${secs}
-        <fieldset style="border:0;padding:0;margin:0" class="field"><legend class="h3" style="margin-bottom:4px">Pagas extra</legend><p class="note" style="margin:0 0 8px">Solo si no van prorrateadas en la nómina. Pon el mes del día 5 en que ya la tenéis en la cuenta: si llega con la nómina del 1 de diciembre, diciembre; si llega el 20 de diciembre, enero. Ese mes se espera nómina + paga y al registrar elegís cómo la repartisteis.</p><div data-anx-pagas></div></fieldset>
+        <fieldset style="border:0;padding:0;margin:0" class="field"><legend class="h3" style="margin-bottom:4px">Pagas extra</legend><p class="note" style="margin:0 0 8px">Solo si no van prorrateadas en la nómina. Pon el mes del día 5 en que ya la tenéis en la cuenta: si llega con la nómina del 1 de diciembre, diciembre; si llega el 20 de diciembre, enero. Ese mes se espera nómina + paga y en la foto de saldos elegís cómo la repartisteis.</p><div data-anx-pagas></div></fieldset>
         <div class="callout" data-anx-prev></div>`,
       pie: `<span class="err" data-anx-err style="flex:1 1 180px"></span><button class="btn primary" data-act="anexo-guardar">${editando ? "Guardar cambios" : "Guardar versión"}</button>`,
       onClose: () => (S.anx = null),
@@ -3257,8 +3296,8 @@
     };
     box.innerHTML = `<div class="stack-l">${persona("A")}${persona("B")}
       <div class="form-grid two"><div class="field"><label for="pg-pct">Cada uno se queda para sí (%)</label><input id="pg-pct" class="input num-in" inputmode="decimal" data-pg-pct value="${esc(String(pe.personalPct).replace(".", ","))}"></div>
-      <div class="field"><span class="lbl">El resto va a</span><div class="seg block" role="group"><button type="button" data-act="pg-reparto" data-v="fase" aria-pressed="${pe.reparto !== "porcentajes"}">Destino de la fase</button><button type="button" data-act="pg-reparto" data-v="porcentajes" aria-pressed="${pe.reparto === "porcentajes"}">% de la fase</button></div></div></div>
-      <p class="note">${pe.reparto === "porcentajes" ? "Se reparte como la capacidad de ahorro de la fase en curso." : "Como un excedente: Fase 1 → emergencia, Fase 2 → Objetivos, Fase 3 → Inversión."}</p></div>`;
+      <div class="field"><span class="lbl">El resto va a</span><div class="seg block" role="group"><button type="button" data-act="pg-reparto" data-v="fase" aria-pressed="${pe.reparto !== "porcentajes"}">Destino de la etapa</button><button type="button" data-act="pg-reparto" data-v="porcentajes" aria-pressed="${pe.reparto === "porcentajes"}">% de la etapa</button></div></div></div>
+      <p class="note">${pe.reparto === "porcentajes" ? "Se reparte como la capacidad de ahorro de la etapa en curso." : "Como lo que sobra: Etapa 1 → emergencia, Etapa 2 → Objetivos, Etapa 3 → Inversión."}</p></div>`;
   }
   function validarAnexo(ajustado) {
     const X = S.anx;
@@ -3268,7 +3307,7 @@
     ["fase1", "fase2", "fase3"].forEach((f) => {
       const o = X.vals.porcentajesCapacidadAhorro[f];
       const ks = CLAVES_FASE[f];
-      if (o[ks[ks.length - 1]] < 0) errs.push(`En la ${f.replace("fase", "fase ")} los % pasan de 100.`);
+      if (o[ks[ks.length - 1]] < 0) errs.push(`En la ${f.replace("fase", "etapa ")} los % pasan de 100.`);
     });
     if (!X.vigenteDesde) errs.push("Falta la fecha de vigencia.");
     if (!X.motivo.trim()) errs.push("Falta el motivo.");
@@ -3297,7 +3336,7 @@
       const i = editId ? d.anexo.findIndex((a) => a.id === editId) : -1;
       if (i >= 0) d.anexo[i] = Object.assign({}, d.anexo[i], nueva); else d.anexo.push(nueva);
       d.anexo.sort((a, b) => (a.vigenteDesde + a.guardadoEn).localeCompare(b.vigenteDesde + b.guardadoEn));
-    }, editId ? "Versión corregida" : "Nueva versión del Anexo guardada");
+    }, editId ? "Versión corregida" : "Reglas nuevas guardadas");
   }
 
   function abrirDom(id, pre) {
@@ -3307,7 +3346,7 @@
     const P = S.A.params;
     const D = S.dom;
     abrirSheet({
-      titulo: ex ? "Editar domiciliación" : "Nueva domiciliación",
+      titulo: ex ? "Editar recibo" : "Nuevo recibo",
       cuerpo: `<div class="field"><label for="dom-c">Concepto</label><input id="dom-c" class="input" data-dom="concepto" value="${esc(D.concepto)}" placeholder="Ej.: luz" maxlength="60"></div>
         <div class="form-grid two"><div class="field"><label for="dom-i">Importe de cada recibo</label><input id="dom-i" class="input num-in" inputmode="decimal" data-dom="importe" value="${esc(D.importe)}" placeholder="0"></div><div class="field"><label for="dom-d">Día del mes</label><input id="dom-d" class="input num-in" inputmode="numeric" data-dom="dia" value="${esc(D.dia)}"></div></div>
         <div class="field"><span class="lbl">El importe es</span><div class="seg block" role="group"><button type="button" data-act="dom-tipo" data-v="fijo" aria-pressed="${D.importeTipo === "fijo"}">Fijo</button><button type="button" data-act="dom-tipo" data-v="aproximado" aria-pressed="${D.importeTipo === "aproximado"}">Aproximado (luz, gas…)</button></div></div>
@@ -3350,22 +3389,22 @@
     const ult = LS.get(K.copia);
     const estado = S.modo === "ejemplo" ? "Modo ejemplo: los cambios van a una copia aparte." : S.sinCopiar ? `Hay cambios sin guardar en archivo${ult ? ` desde la última copia (${new Date(ult).toLocaleDateString("es-ES")})` : ""}.` : ult ? `Última copia: ${new Date(ult).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" })}.` : "Todavía no has guardado una copia desde esta app.";
     const titular = S.modo === "ejemplo" ? "Estás en el ejemplo" : S.sinCopiar ? "Guarda una copia" : "Tus datos están al día";
-    const resumen = `<div class="kv"><span>Mediciones</span><span>${n.estados}</span><span>Versiones del Anexo</span><span>${n.anexo}</span><span>Gastos extraordinarios</span><span>${n.imprevistos}</span><span>Domiciliaciones</span><span>${n.domiciliaciones}</span><span>Órdenes apuntadas</span><span>${n.ordenes}</span><span>Metas</span><span>${n.metas}</span><span>Ingresos extra</span><span>${n.ingresos}</span><span>Borrados (lápidas)</span><span>${n.borrados}</span></div>`;
-    const copiar = `<section class="card">${cardHead("Guardar una copia", puedeDescargar() ? "Descarga el archivo .json con la fecha y la hora en el nombre, así cada copia dice de cuándo es. En el iPhone se abre el menú para guardarlo en Archivos. Si prefieres, cópialo y pégalo en un archivo." : "Esta vista no permite descargar. Copia el JSON y pégalo en un archivo .json (por ejemplo, en Archivos o en Notas).")}
+    const resumen = `<div class="kv"><span>Fotos de saldos</span><span>${n.estados}</span><span>Versiones de las reglas</span><span>${n.anexo}</span><span>Gastos extra</span><span>${n.imprevistos}</span><span>Recibos</span><span>${n.domiciliaciones}</span><span>Transferencias apuntadas</span><span>${n.ordenes}</span><span>Metas</span><span>${n.metas}</span><span>Ingresos extra</span><span>${n.ingresos}</span><span>Borrados</span><span>${n.borrados}</span></div>`;
+    const copiar = `<section class="card">${cardHead("Guardar una copia", puedeDescargar() ? "Descarga el archivo .json con la fecha y la hora en el nombre, así cada copia dice de cuándo es. En el iPhone se abre el menú para guardarlo en Archivos. Si prefieres, cópialo y pégalo en un archivo." : "Esta vista no permite descargar. Copia el contenido y pégalo en un archivo .json (por ejemplo, en Archivos o en Notas).")}
       <div class="btn-row">${puedeDescargar() ? `<button class="btn primary" data-act="descargar">${ico("download")}Descargar .json</button>` : ""}<button class="btn ${puedeDescargar() ? "" : "primary"}" data-act="copiar">${ico("copy")}Copiar contenido</button></div>
-      ${fold("Ver el JSON", `<textarea class="input" readonly data-json-ver aria-label="Contenido JSON">${esc(JSON.stringify(C.serializar(d, S.ui.quien || undefined), null, 2))}</textarea><p class="note">Mismo formato sff-datos v3. Una versión antigua de la app lo abre e ignora los campos nuevos.</p>`)}</section>`;
+      ${fold("Ver el contenido", `<textarea class="input" readonly data-json-ver aria-label="Contenido de la copia">${esc(JSON.stringify(C.serializar(d, S.ui.quien || undefined), null, 2))}</textarea><p class="note">Es el mismo formato de siempre: una versión antigua de la app también lo abre.</p>`)}</section>`;
     const imp = S.importar;
     let prev = "";
     if (imp && imp.error) prev = `<p class="err">${esc(imp.error)}</p>`;
     else if (imp && imp.datos) {
       const c = C.contar(imp.datos);
       const f = C.fusionar(S.datos, imp.datos).resumen;
-      prev = `<div class="callout accent"><b>${esc(imp.nombre || "Contenido pegado")}</b><br>${c.estados} mediciones · ${c.anexo} versiones · ${c.imprevistos} gastos extraordinarios · ${c.metas} metas · ${c.ingresos} ingresos extra · ${c.borrados} lápidas${imp.notas.length ? `<br>${esc(imp.notas.join(" "))}` : ""}${imp.datos.extra && imp.datos.extra.ejemplo ? "<br>Este archivo es el ejemplo ficticio." : ""}<br>Fusionar añadiría ${f.nuevos}, actualizaría ${f.actualizados} y quitaría ${f.borrados}.</div>
-        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="fusionar">Fusionar por id</button><button class="btn danger" data-act="sustituir" data-2step="Sí, sustituir todo">Sustituir mis datos</button><button class="btn ghost" data-act="importar-cancelar">Cancelar</button></div>`;
+      prev = `<div class="callout accent"><b>${esc(imp.nombre || "Contenido pegado")}</b><br>${c.estados} fotos de saldos · ${c.anexo} versiones · ${c.imprevistos} gastos extra · ${c.metas} metas · ${c.ingresos} ingresos extra · ${c.borrados} borrados${imp.notas.length ? `<br>${esc(imp.notas.join(" "))}` : ""}${imp.datos.extra && imp.datos.extra.ejemplo ? "<br>Este archivo es el ejemplo ficticio." : ""}<br>Juntarlos añadiría ${f.nuevos}, actualizaría ${f.actualizados} y quitaría ${f.borrados}.</div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="fusionar">Juntarlos con los míos</button><button class="btn danger" data-act="sustituir" data-2step="Sí, sustituir todo">Sustituir mis datos</button><button class="btn ghost" data-act="importar-cancelar">Cancelar</button></div>`;
     }
-    const cargar = `<section class="card">${cardHead("Cargar una copia", "Abre un archivo .json o pega su contenido. Puedes sustituir o fusionar por id.")}
+    const cargar = `<section class="card">${cardHead("Cargar una copia", "Abre un archivo .json o pega su contenido. Puedes sustituir tus datos o juntarlos.")}
       <div class="stack-l"><label class="btn" style="justify-self:start">${ico("upload")}Abrir archivo<input type="file" accept=".json,application/json,text/plain" data-file class="hidden"></label>
-      <div class="field"><label for="pegar">O pega el JSON</label><textarea id="pegar" class="input" data-pegar placeholder='{"formato":"sff-datos", …}'>${esc(S.pegado || "")}</textarea></div>
+      <div class="field"><label for="pegar">O pega el contenido</label><textarea id="pegar" class="input" data-pegar placeholder='{"formato":"sff-datos", …}'>${esc(S.pegado || "")}</textarea></div>
       <div class="btn-row"><button class="btn" data-act="revisar">Revisar lo pegado</button></div>${prev}</div></section>`;
     const otros = `${cardEjemplos()}<section class="card">${cardHead(S.modo === "ejemplo" ? "Salir del ejemplo" : "Empezar de cero", "")}
       <div class="rows">
@@ -3384,7 +3423,7 @@
     const pila = pilaDeshacer();
     const hora = (t) => new Date(t).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
     const cambiosCard = `<section class="card" id="sec-cambios">${cardHead("Últimos cambios", pila.length ? "Guardados en este navegador. «Deshacer» deja los datos como estaban justo antes de ese cambio (y quita los posteriores)." : "Aquí aparecerán los últimos cambios para poder deshacerlos.")}${pila.length ? `<div class="rows">${pila.map((x, i) => ({ x, i })).reverse().map(({ x, i }, n) => `<div class="row"><div><div class="row-t">${esc(x.desc)}</div><div class="row-s">${hora(x.t)}</div></div><button type="button" class="btn small" data-act="deshacer-hasta" data-i="${i}" data-2step="${n ? "Deshacer hasta aquí" : "Confirmar"}" ${enViaje() ? "disabled" : ""}>Deshacer</button></div>`).join("")}</div>` : ""}</section>`;
-    const histCard = `<section class="card">${cardHead("Historial de mediciones", `${d.estados.length} en total${aM === "todos" ? "" : `, ${deAnio.length} en ${aM}`}. Toca una para ver el detalle, corregirla o borrarla.`)}${navM}${hist ? `<div class="rows">${hist}</div>` : `<div class="empty">Sin mediciones.</div>`}</section>`;
+    const histCard = `<section class="card">${cardHead("Historial de fotos de saldos", `${d.estados.length} en total${aM === "todos" ? "" : `, ${deAnio.length} en ${aM}`}. Toca una para ver el detalle, corregirla o borrarla.`)}${navM}${hist ? `<div class="rows">${hist}</div>` : `<div class="empty">Sin fotos de saldos.</div>`}</section>`;
     const notas = S.notasCarga.length && S.modo === "real" ? `<p class="note">${esc(S.notasCarga.join(" "))}</p>` : "";
     return head("Datos y copias", titular, estado) + `<div class="grid-2 lay-cols"><div class="stack-l"><section class="card">${cardHead("Lo que hay guardado", S.almacen ? "En este navegador." : "Solo en memoria: este navegador no guarda.")}${resumen}${notas}</section>${copiar}${cambiosCard}${otros}</div><div class="stack-l">${cargar}${histCard}</div></div>`;
   }
@@ -3416,7 +3455,7 @@
     abrirSheet({
       titulo: `Abrir ${nombre}`,
       cuerpo: `<p class="callout warn"><b>En esta app hay datos que no están en el archivo.</b> Si lo abres tal cual, se perderán los cambios que no hayas descargado.</p>
-        <p class="note">El archivo tiene ${c.estados} mediciones, ${c.imprevistos} gastos extraordinarios, ${c.metas} metas y ${c.ingresos} ingresos extra.</p>`,
+        <p class="note">El archivo tiene ${c.estados} fotos de saldos, ${c.imprevistos} gastos extra, ${c.metas} metas y ${c.ingresos} ingresos extra.</p>`,
       pie: `<button class="btn" data-act="rapido-sustituir" data-2step="Sí, perder mis cambios">Abrir tal cual</button><span style="flex:1"></span><button class="btn primary" data-act="rapido-fusionar">Juntar con lo de la app</button>`,
       onClose: () => (S.rapido = null),
     });
@@ -3670,9 +3709,9 @@
         keys.forEach((k, j) => { if (p.g[k] > 0) h += `<circle cx="${x}" cy="${yOf(cum[i][j][1])}" r="4.5" style="fill:${GR[k].c};stroke:var(--card)" stroke-width="2"/>`; });
         hov.innerHTML = h;
         const notas = [];
-        p.imprevistos.forEach((im) => notas.push(`${im.tipo === "simulado" ? "▲ Simulado" : "Ocurrido"}: ${im.descripcion} (${C.eur2(im.importe)})`));
+        p.imprevistos.forEach((im) => notas.push(`${im.tipo === "simulado" ? "▲ Previsto" : "Ocurrido"}: ${im.descripcion} (${C.eur2(im.importe)})`));
         if (p.fase) notas.unshift(C.nombreFase(p.fase));
-        llenarTip(t, `${C.mesLargo(p.mes)}${p.proy ? " · proyección" : " · medido"}`, keys.slice().reverse().map((k) => ({ n: GR[k].n, v: eur(p.g[k]), c: GR[k].c })), ["Total", eur(p.total)], notas);
+        llenarTip(t, `${C.mesLargo(p.mes)}${p.proy ? " · previsión" : " · medido"}`, keys.slice().reverse().map((k) => ({ n: GR[k].n, v: eur(p.g[k]), c: GR[k].c })), ["Total", eur(p.total)], notas);
         ponerTip(fig, t, x, y);
       },
     };
@@ -3711,7 +3750,7 @@
         if (i < 0) { hov.innerHTML = ""; t.classList.remove("on"); return; }
         const p = pts[i], x = xOf(i);
         hov.innerHTML = `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ih}" style="stroke:var(--ink-2)" stroke-width="1"/><circle cx="${x}" cy="${yOf(p.plan)}" r="4" style="fill:var(--ink-3);stroke:var(--card)" stroke-width="2"/><circle cx="${x}" cy="${yOf(p.real)}" r="5" style="fill:var(--accent);stroke:var(--card)" stroke-width="2"/>`;
-        const notas = p.imprevistosMes.map((im) => `Gasto extraordinario: ${im.descripcion} (${C.eur2(im.importe)})`);
+        const notas = p.imprevistosMes.map((im) => `Gasto extra: ${im.descripcion} (${C.eur2(im.importe)})`);
         llenarTip(t, `${C.mesLargo(p.mes)} · medido el ${C.fechaCorta(p.fecha)}`, [{ n: "Real sin la bolsa", v: eur(p.real), c: "var(--accent)" }, { n: "Plan", v: eur(p.plan), c: "var(--ink-3)", dash: true }], ["Diferencia", eur(p.dif, { signo: true })], notas.concat(Math.abs(p.mercado) >= 1 ? [`Aparte, la bolsa: ${eur(p.mercado, { signo: true })}`] : []));
         ponerTip(fig, t, x, y);
       },
@@ -3832,7 +3871,7 @@
     const todosG = (A.sobrantes || []).filter((x) => x.disponible);
     const vG = ventanaMeses("g-gasto", todosG.map((x) => C.mesBaseDeFecha(x.desde)), { defecto: "6m", barras: true });
     const serie = todosG.filter((x) => vG.en(C.mesBaseDeFecha(x.desde)));
-    if (!serie.length) return `<section class="card">${cardHead(`¿Os llega el dinero de ${BN.d}?`, "Por mes y cuenta: lo que había para gastar y lo que gastasteis")}<div class="empty">Con dos mediciones en meses seguidos verás aquí, cuenta a cuenta, si gastáis más o menos de lo disponible.</div></section>`;
+    if (!serie.length) return `<section class="card">${cardHead(`¿Os llega el dinero de ${BN.d}?`, "Por mes y cuenta: lo que había para gastar y lo que gastasteis")}<div class="empty">Con dos fotos de saldos en meses seguidos verás aquí, cuenta a cuenta, si gastáis más o menos de lo disponible.</div></section>`;
     const ult = serie[serie.length - 1];
     const pasan = C.OPERATIVOS.filter((k) => ult.gastado[k] > ult.disponible[k] + 0.5);
     const P = A.params;
@@ -3840,7 +3879,7 @@
     S.mounts.push(() => grafica("g-gasto", (fig, svg, W, H) => dibujarGastoCuentas(fig, svg, W, H, serie)));
     const ini = `C = Común · ${esc((P.familia.nombreMiembroA || "A")[0])} = ${esc(P.familia.nombreMiembroA)} · ${esc((P.familia.nombreMiembroB || "B")[0])} = ${esc(P.familia.nombreMiembroB)}`;
     const tabla = `<div class="scroll"><table class="tbl"><thead><tr><th>Mes</th>${C.OPERATIVOS.map((k) => `<th class="n">${esc(C.nombreOperativa(k, P).replace(`${BN.d} `, ""))}</th>`).join("")}</tr></thead><tbody>${serie.slice().reverse().map((x) => `<tr><td>${C.mesCorto(C.mesBaseDeFecha(x.desde))}</td>${C.OPERATIVOS.map((k) => `<td class="n ${x.gastado[k] > x.disponible[k] + 0.5 ? "delta-neg" : ""}">${eur(x.gastado[k])} / ${eur(x.disponible[k])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
-    return `<section class="card">${cardHead(esc(tit), "Por mes y cuenta: lo disponible (gris) y lo gastado. Verde si cabe, rojo si se pasa.")}${controlPeriodo(vG)}<div class="fig" id="g-gasto" aria-label="Gasto frente a lo disponible por mes y cuenta de ${BN.d}"></div>${legend([{ n: "Disponible", c: "var(--disp-swatch)" }, { n: "Gastado, cabe", c: "var(--good)" }, { n: "Gastado, se pasa", c: "var(--bad)" }])}<p class="note">${ini}. Sin ingresos extra, pagas ni gastos extraordinarios.</p>${fold("Ver los datos", tabla)}</section>`;
+    return `<section class="card">${cardHead(esc(tit), "Por mes y cuenta: lo disponible (gris) y lo gastado. Verde si cabe, rojo si se pasa.")}${controlPeriodo(vG)}<div class="fig" id="g-gasto" aria-label="Gasto frente a lo disponible por mes y cuenta de ${BN.d}"></div>${legend([{ n: "Disponible", c: "var(--disp-swatch)" }, { n: "Gastado, cabe", c: "var(--good)" }, { n: "Gastado, se pasa", c: "var(--bad)" }])}<p class="note">${ini}. Sin ingresos extra, pagas ni gastos extra.</p>${fold("Ver los datos", tabla)}</section>`;
   }
   function dibujarBanda(fig, svg, W, H, b, o) {
     o = o || {};
@@ -3876,7 +3915,7 @@
         if (i < 0) { hov.innerHTML = ""; t.classList.remove("on"); return; }
         const p = pts[i], x = xOf(i);
         hov.innerHTML = `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${m.t + ih}" style="stroke:var(--ink-2)" stroke-width="1"/><circle cx="${x}" cy="${yOf(p.medio)}" r="4" style="fill:${col};stroke:var(--card)" stroke-width="2"/>`;
-        llenarTip(t, C.mesLargo(p.mes), [{ n: "Escenario bueno", v: eur(p.bueno), c: col }, { n: "Escenario medio", v: eur(p.medio), c: col }, { n: "Escenario malo", v: eur(p.malo), c: col }, { n: o.aportado || "Lo aportado (plan, sin bolsa)", v: eur(p.plan), c: "var(--ink-3)", dash: true }], null, i ? [`Malo y bueno: 1 de cada 10 caminos sale peor o mejor.`] : [o.hoy || "Hoy: valor de la última medición."]);
+        llenarTip(t, C.mesLargo(p.mes), [{ n: "Caso bueno", v: eur(p.bueno), c: col }, { n: "Caso medio", v: eur(p.medio), c: col }, { n: "Caso malo", v: eur(p.malo), c: col }, { n: o.aportado || "Lo aportado (plan, sin bolsa)", v: eur(p.plan), c: "var(--ink-3)", dash: true }], null, i ? [`Malo y bueno: 1 de cada 10 caminos sale peor o mejor.`] : [o.hoy || "Hoy: valor de la última foto de saldos."]);
         ponerTip(fig, t, x, y);
       },
     };
@@ -3889,9 +3928,9 @@
     const e = b.escenario;
     S.mounts.push(() => grafica("g-banda", (fig, svg, W, H) => dibujarBanda(fig, svg, W, H, b)));
     const tit = `En ${C.mesLargo(fin.mes)}, Inversión podría valer entre ${eur(fin.malo)} y ${eur(fin.bueno)}`;
-    const sub = `Escenario medio ${eur(fin.medio)}; lo aportado según el plan, ${eur(fin.plan)}. Supone ${String(e.rentabilidad).replace(".", ",")} % al año de media y ${String(e.volatilidad).replace(".", ",")} % de volatilidad (${esc(e.nombre.split(" (")[0].toLowerCase())}).`;
-    return `<section class="card" id="sec-banda">${cardHead(esc(tit), sub)}<div class="fig" id="g-banda" aria-label="Horquilla del valor de Inversión mes a mes"></div>${legend([{ n: "Escenario medio", c: "var(--f-inversion)", cls: "line" }, { n: "Entre malo y bueno", c: "color-mix(in srgb, var(--f-inversion) 30%, transparent)" }, { n: "Lo aportado (plan)", c: "var(--ink-3)", cls: "dash" }])}
-      <p class="note">Va aparte: el plan y «frente al plan» siguen sin contar la bolsa. Se recalcula en cada medición desde lo que vale la cuenta. No es una previsión: es un rango orientativo con ${e.porDefecto ? "los supuestos por defecto" : "tus supuestos"}, que puedes cambiar en Configuración.</p></section>`;
+    const sub = `Caso medio ${eur(fin.medio)}; lo aportado según el plan, ${eur(fin.plan)}. Supone ${String(e.rentabilidad).replace(".", ",")} % al año de media y ${String(e.volatilidad).replace(".", ",")} % de subidas y bajadas (${esc(e.nombre.split(" (")[0].toLowerCase())}).`;
+    return `<section class="card" id="sec-banda">${cardHead(esc(tit), sub)}<div class="fig" id="g-banda" aria-label="Entre qué valores podría estar de Inversión mes a mes"></div>${legend([{ n: "Caso medio", c: "var(--f-inversion)", cls: "line" }, { n: "Entre malo y bueno", c: "color-mix(in srgb, var(--f-inversion) 30%, transparent)" }, { n: "Lo aportado (plan)", c: "var(--ink-3)", cls: "dash" }])}
+      <p class="note">Va aparte: el plan y «frente al plan» siguen sin contar la bolsa. Se recalcula en cada foto de saldos desde lo que vale la cuenta. No es una previsión: es un rango orientativo con ${e.porDefecto ? "los supuestos por defecto" : "tus supuestos"}, que puedes cambiar en Ajustes, en «Avanzado».</p></section>`;
   }
   function dibujarAportaciones(fig, svg, W, H, serie) {
     const cats = serie.map((p) => ({ mes: p.mes, fase: p.fase, vals: p.g, pagas: p.pagas }));
@@ -3918,9 +3957,9 @@
       label: (c, i, nar) => (nar ? C.mesSolo(c.mes).slice(0, 1).toUpperCase() : C.mesSolo(c.mes)),
       tip: (c) => {
         const filas = [];
-        c.items.forEach((im) => im.origen.forEach((o) => filas.push({ n: `${C.nombreCuenta(o.cuenta, P)}${im.tipo === "simulado" ? " (sim.)" : ""}`, v: C.eur2(o.importe), c: COLOR_CUENTA[o.cuenta] })));
+        c.items.forEach((im) => im.origen.forEach((o) => filas.push({ n: `${C.nombreCuenta(o.cuenta, P)}${im.tipo === "simulado" ? " (previsto)" : ""}`, v: C.eur2(o.importe), c: COLOR_CUENTA[o.cuenta] })));
         const tot = c.items.reduce((a, im) => a + im.importe, 0);
-        return { cab: C.mesLargo(c.mes), filas: filas.length ? filas : [{ n: "Sin gastos extraordinarios", v: "", c: "var(--line-2)" }], total: filas.length ? ["Total", C.eur2(tot)] : null, notas: c.items.map((im) => `${im.tipo === "simulado" ? "Simulado" : "Ocurrido"}: ${im.descripcion}`) };
+        return { cab: C.mesLargo(c.mes), filas: filas.length ? filas : [{ n: "Sin gastos extra", v: "", c: "var(--line-2)" }], total: filas.length ? ["Total", C.eur2(tot)] : null, notas: c.items.map((im) => `${im.tipo === "simulado" ? "Previsto" : "Ocurrido"}: ${im.descripcion}`) };
       },
     });
   }
@@ -4002,8 +4041,8 @@
     if (st.prevFocus && st.prevFocus.focus && doc.contains(st.prevFocus)) { try { st.prevFocus.focus({ preventScroll: true }); } catch (e) { /* sin foco */ } }
   }
   function abrirMas() {
-    const item = (r, ic, t, s) => `<a class="more-item" href="#${r}" data-act="ir" data-r="${r}" ${S.ruta === r ? 'aria-current="page"' : ""}>${ico(ic)}<span>${t}<small>${s}</small></span>${S.ruta === r ? `<span class="tag ok-t" style="margin-left:auto">Aquí</span>` : ""}</a>`;
-    abrirSheet({ titulo: "Más", cuerpo: `<div class="more-list">${MAS.includes(S.ruta) ? "" : ""}${item("metas", "metas", "Metas", "Vacaciones, coche, casa… y la cuenta de Objetivos")}${item("ninos", "ninos", "Niños", "Sus cuentas de inversión, aparte de la familia")}${item("patrimonio", "patrimonio", "Patrimonio", "Lo que tenéis, la proyección y la bolsa")}${item("ahorro", "ahorro", "Ahorro", "Lo que entra, lo que ahorráis y el plan")}${item("configuracion", "configuracion", "Configuración", "Anexo I, domiciliaciones y órdenes")}${item("datos", "datos", "Datos y copias", "Copiar, cargar, ejemplo e historial")}</div>` });
+    const item = (r, ic, t, s) => opcion(ic, `data-act="ir" data-r="${r}"`, t, S.ruta === r ? "Estás aquí" : s);
+    abrirSheet({ titulo: "Más", cuerpo: `<div class="more-list">${item("metas", "metas", "Metas", "Vacaciones, coche, casa… y la cuenta de Objetivos")}${item("ninos", "ninos", "Niños", "Sus cuentas de inversión, aparte de la familia")}${item("patrimonio", "patrimonio", "Patrimonio", "Lo que tenéis, la previsión y la bolsa")}${item("ahorro", "ahorro", "Ahorro", "Lo que entra, lo que ahorráis y el plan")}${item("configuracion", "configuracion", "Configuración", "Reglas, recibos y transferencias")}${item("datos", "datos", "Datos y copias", "Copiar, cargar, ejemplo e historial")}</div>` });
   }
 
   /* ================= TOAST ================= */
@@ -4080,11 +4119,11 @@
     "reg-ing": () => abrirIngreso(null, { fecha: S.reg ? S.reg.fecha : hoyVista(), desdeRegistro: true }),
     // un solo botón: primero se elige si es gasto o ingreso
     "reg-extra": () => abrirSheet({
-      titulo: "Añadir extraordinario",
+      titulo: "Añadir un movimiento",
       cuerpo: `<p class="note" style="margin-top:0">Lo que no es nómina ni gasto del día a día. Lo esperado se ajusta al guardarlo.</p>
-        <div class="elegir-x"><button type="button" class="chip" data-act="reg-extra-gasto">${ico("imprevistos")}<span>Gasto extraordinario<small>Una avería, un viaje, el dentista… pagado desde un fondo o la Común</small></span></button>
+        <div class="elegir-x"><button type="button" class="chip" data-act="reg-extra-gasto">${ico("imprevistos")}<span>Gasto extra<small>Una avería, un viaje, el dentista… pagado desde una hucha o la Común</small></span></button>
         <button type="button" class="chip" data-act="reg-extra-ingreso">${ico("extra")}<span>Ingreso extra<small>Una devolución, una venta, un regalo, un bonus…</small></span></button>
-        <button type="button" class="chip" data-act="reg-extra-trf">${ico("transf")}<span>Transferencia entre cuentas<small>Dinero que pasáis de una cuenta a otra fuera de las órdenes del día 3</small></span></button></div>`,
+        <button type="button" class="chip" data-act="reg-extra-trf">${ico("transf")}<span>Transferencia entre cuentas<small>Dinero que pasáis de una cuenta a otra fuera de las automáticas del día 3</small></span></button></div>`,
       pie: "",
     }),
     "reg-extra-gasto": () => { cerrarSheet(true); abrirImprevisto(null, { fecha: S.reg ? S.reg.fecha : hoyVista() }); },
@@ -4142,7 +4181,7 @@
     "cg-edit": (el) => { const id = el.getAttribute("data-id"); if (id) abrirComoVoy(id); },
     "cg-guardar": () => guardarComoVoy(),
     "cg-que": () => { const q = CG_QUE(); abrirSheet({ titulo: q[0], cuerpo: `<p class="lede" style="margin:0">${q[1]}</p>` }); },
-    "cg-borrar": (el) => { if (!armar(el)) return; const id = S.cg.id; cerrarSheet(true); cambiar((d) => { d.controles = (d.controles || []).filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Medición del gasto borrada"); },
+    "cg-borrar": (el) => { if (!armar(el)) return; const id = S.cg.id; cerrarSheet(true); cambiar((d) => { d.controles = (d.controles || []).filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Anotación del gasto borrada"); },
     "trf-nueva": () => abrirTransferencia(null, { fecha: S.reg ? S.reg.fecha : hoyVista() }),
     "trf-edit": (el) => abrirTransferencia(el.getAttribute("data-id")),
     "trf-guardar": () => guardarTransferencia(),
@@ -4158,7 +4197,7 @@
     "imp-persona": (el) => { S.imp.persona = el.getAttribute("data-v"); $$("[data-act=imp-persona]").forEach((b) => b.setAttribute("aria-pressed", b === el)); proponer(); pintarOrigen(); },
     "org-del": (el) => { S.imp.origen.splice(Number(el.getAttribute("data-i")), 1); pintarOrigen(); },
     "imp-guardar": () => guardarImp(),
-    "imp-borrar": (el) => { if (!armar(el)) return; const id = S.imp.id; cerrarSheet(true); cambiar((d) => { d.imprevistos = d.imprevistos.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Gasto extraordinario borrado"); },
+    "imp-borrar": (el) => { if (!armar(el)) return; const id = S.imp.id; cerrarSheet(true); cambiar((d) => { d.imprevistos = d.imprevistos.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Gasto extra borrado"); },
     anio: (el) => { const y = Number(el.getAttribute("data-y")); if (y) { S.ui.anio = y; render(); } },
     rango: (el) => { S.ui.rango = el.getAttribute("data-v"); guardarUI(); render(); },
     "f-tog": (el) => { const [k, c] = el.getAttribute("data-f").split("."); const F = filtro(k); const v = el.getAttribute("data-v"); F[c] = F[c].includes(v) ? F[c].filter((x) => x !== v) : F[c].concat([v]); guardarUI(); render(); },
@@ -4172,7 +4211,7 @@
     "ord-marcar": () => {
       const mapa = S.A.ordenes.mapaVista || S.A.ordenes.mapa;
       S.ordDraft = null;
-      cambiar((d) => guardarOrdenes(d, (key) => mapa[key] || 0), "Órdenes apuntadas como puestas");
+      cambiar((d) => guardarOrdenes(d, (key) => mapa[key] || 0), "Transferencias apuntadas como puestas");
     },
     "ord-modo": (el) => {
       const aComun = el.getAttribute("data-v") === "comun";
@@ -4183,14 +4222,14 @@
         d.ajustes.ordenesDesdeComun = aComun;
         // las órdenes guardadas se pasan al nuevo camino sumando; al volver, hay que apuntarlas otra vez
         guardarOrdenes(d, (key) => (conv ? conv[key] || 0 : 0), !conv);
-      }, aComun ? "Órdenes por la Común: revisa los importes" : "Órdenes directas: apunta las que tengáis");
+      }, aComun ? "Transferencias por la Común: revisa los importes" : "Transferencias directas: apunta las que tengáis");
     },
-    "ord-copiar": () => { const mapa = S.A.ordenes.mapaVista || S.A.ordenes.mapa; $$("[data-ord]").forEach((i) => { const k = i.getAttribute("data-ord"); i.value = fmtIn(mapa[k] || 0); S.ordDraft[k] = i.value; }); toast("Copiadas. Pulsa Guardar órdenes"); },
+    "ord-copiar": () => { const mapa = S.A.ordenes.mapaVista || S.A.ordenes.mapa; $$("[data-ord]").forEach((i) => { const k = i.getAttribute("data-ord"); i.value = fmtIn(mapa[k] || 0); S.ordDraft[k] = i.value; }); toast("Copiadas. Pulsa Guardar transferencias"); },
     "ord-guardar": () => {
       const dr = S.ordDraft || {};
       const now = C.nowISO();
       void now;
-      cambiar((d) => guardarOrdenes(d, (key) => C.r2(C.num(dr[key]))), "Órdenes guardadas");
+      cambiar((d) => guardarOrdenes(d, (key) => C.r2(C.num(dr[key]))), "Transferencias guardadas");
     },
     // anexo
     "anexo-nueva": () => abrirAnexo({}),
@@ -4216,9 +4255,9 @@
       if (ymValido(D.hasta)) obj.hasta = D.hasta.trim();
       if (obj.desde && obj.hasta && obj.hasta < obj.desde) { toast("La fecha de fin es anterior al inicio"); return; }
       cerrarSheet(true);
-      cambiar((d) => { const i = d.domiciliaciones.findIndex((x) => x.id === obj.id); if (i >= 0) d.domiciliaciones[i] = obj; else d.domiciliaciones.push(obj); d.domiciliaciones.sort((a, b) => a.dia - b.dia); }, "Domiciliación guardada");
+      cambiar((d) => { const i = d.domiciliaciones.findIndex((x) => x.id === obj.id); if (i >= 0) d.domiciliaciones[i] = obj; else d.domiciliaciones.push(obj); d.domiciliaciones.sort((a, b) => a.dia - b.dia); }, "Recibo guardado");
     },
-    "dom-borrar": (el) => { if (!armar(el)) return; const id = S.dom.id; cerrarSheet(true); cambiar((d) => { d.domiciliaciones = d.domiciliaciones.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Domiciliación borrada"); },
+    "dom-borrar": (el) => { if (!armar(el)) return; const id = S.dom.id; cerrarSheet(true); cambiar((d) => { d.domiciliaciones = d.domiciliaciones.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Recibo borrado"); },
     "ysi-atajo": (el) => ysiAtajo(el.getAttribute("data-v")),
     "ysi-borrar": () => { S.ysi = ysiVacio(); render(); },
     "ysi-ver": () => { const el = $("#sec-ysi-res"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); },
@@ -4239,6 +4278,7 @@
         ir("asistente");
       }
     },
+    estilo: (el) => { S.ui.estilo = el.getAttribute("data-v"); guardarUI(); aplicarTema(); const y = window.scrollY; render(); window.scrollTo(0, y); },
     tema: (el) => { S.ui.tema = el.getAttribute("data-v"); guardarUI(); aplicarTema(); render(); },
     // datos
     copiar: () => copiar(),
@@ -4289,7 +4329,7 @@
       pintarShell();
     },
     "inicial-ignorar": () => { LS.set("sff4.inicialVisto", GUARDADO_INICIAL); pintarShell(); render(); },
-    fusionar: () => { const r = C.fusionar(S.datos, S.importar.datos); if (S.modo === "real" && S.importar.archivo) recordarArchivo(S.importar.datos, S.importar.nombre); S.importar = null; S.pegado = ""; S.ordDraft = null; cambiar((d) => Object.assign(d, r.datos), `Fusionado: ${r.resumen.nuevos} nuevos, ${r.resumen.actualizados} actualizados`); },
+    fusionar: () => { const r = C.fusionar(S.datos, S.importar.datos); if (S.modo === "real" && S.importar.archivo) recordarArchivo(S.importar.datos, S.importar.nombre); S.importar = null; S.pegado = ""; S.ordDraft = null; cambiar((d) => Object.assign(d, r.datos), `Juntados: ${r.resumen.nuevos} nuevos, ${r.resumen.actualizados} actualizados`); },
     sustituir: (el) => { if (bloqueadoPorViaje()) return; if (!armar(el)) return; const nd = S.importar.datos; if (S.modo === "real" && S.importar.archivo) recordarArchivo(nd, S.importar.nombre); S.importar = null; S.pegado = ""; S.ordDraft = null; S.reg = null; S.regRes = null; S.datos = nd; persistir(); recalcular(); pintarShell(); render(); toast("Datos sustituidos"); },
     "ejemplo-on": (el) => { const id = el && el.getAttribute("data-id"); if (id) { S.ejId = id; LS.set(K.ejId, id); } S.viaje = null; S.datosGuard = null; S.modo = "ejemplo"; LS.set(K.modo, "ejemplo"); S.datos = leerSlot("ejemplo"); resetVista(); toast(`Ejemplo: ${ejemploActual().nombre}`); },
     "ejemplo-elegir": () => { S.irA = "sec-ejemplos"; if (S.ruta === "datos") { render(); irAncla(); } else ir("datos"); },
@@ -4309,7 +4349,7 @@
     "anexo-ver": (el) => verVersion(el.getAttribute("data-id")),
     "anexo-editar": (el) => abrirAnexo({ editId: el.getAttribute("data-id") }),
     "anexo-duplicar": (el) => abrirAnexo({ baseId: el.getAttribute("data-id") }),
-    "est-borrar": (el) => { if (!armar(el)) return; const id = el.getAttribute("data-id"); cerrarSheet(true); cambiar((d) => { d.estados = d.estados.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Medición borrada"); },
+    "est-borrar": (el) => { if (!armar(el)) return; const id = el.getAttribute("data-id"); cerrarSheet(true); cambiar((d) => { d.estados = d.estados.filter((x) => x.id !== id); if (!d.borrados.includes(id)) d.borrados.push(id); }, "Foto de saldos borrada"); },
   };
   /* ================= asistente (chat con Gemini) =================
    * Funciona solo donde el navegador puede llamar a Google (la PWA de Netlify); en el artifact está bloqueado.
@@ -4359,7 +4399,7 @@
 
   const iaGuardarChat = () => { const m = IA.msgs.slice(-40); if (!LS.set(IA_K.chat, JSON.stringify(m))) LS.set(IA_K.chat, JSON.stringify(m.slice(-10))); };
   const IA_EJEMPLOS = {
-    app: ["¿Qué tengo que hacer cada mes y en qué orden?", "¿Cómo creo la cuenta de un niño?", "¿Dónde cambio un aumento de sueldo?", "¿Qué es el fondo de emergencia y cuándo se llena?"],
+    app: ["¿Qué tengo que hacer cada mes y en qué orden?", "¿Cómo creo la cuenta de un niño?", "¿Dónde cambio un aumento de sueldo?", "¿Qué es la hucha de emergencia y cuándo se llena?"],
     datos: ["¿Cuándo llegaremos a 65.000 € de patrimonio?", "¿Cuál es nuestra media de ahorro mensual?", "¿Llegamos a todas las metas?", "¿Cuánto tendremos en 2031?"],
   };
 
@@ -4416,7 +4456,9 @@
       `Eres el asistente del «Sistema Financiero Familiar», una aplicación web casera de finanzas familiares. La usan ${nA} y ${nB}. Hoy es ${C.hoyISO()}.`,
       "Reglas:",
       "- Responde siempre en español de España, con lenguaje llano, frases cortas y sin anglicismos. Se lee en un móvil: ve al grano, empieza por la respuesta y usa listas cortas solo si ayudan. Cifras con formato español (1.234 €).",
-      "- Para dudas de uso, básate solo en la GUÍA DE LA APLICACIÓN de abajo. Indica la pantalla y los pasos exactos (por ejemplo: «Más → Configuración → Anexo I → Nueva versión»). Si la guía no lo cubre, dilo claramente; no inventes pantallas, botones ni funciones.",
+      "- Para dudas de uso, básate solo en la GUÍA DE LA APLICACIÓN de abajo. Indica la pantalla y los pasos exactos (por ejemplo: «Ajustes → Nuestras reglas → Nueva versión»). Si la guía no lo cubre, dilo claramente; no inventes pantallas, botones ni funciones.",
+      "- Usa los nombres que ven en la app: huchas (antes «fondos»), colchón de cada uno (antes «fondo personal»), hucha de emergencia, nuestras reglas (antes «Anexo I»), etapa (antes «fase»), foto de saldos (antes «medición»), lo que sobra (antes «excedente»), transferencias automáticas (antes «órdenes permanentes»), recibos (antes «domiciliaciones»), gasto previsto (antes «simulado») y previsión (antes «proyección»). En los datos (JSON) siguen los nombres de antes: tradúcelos. Si preguntan con el nombre antiguo, entiéndelo.",
+      "- En Ajustes → Aspecto cada uno elige en su móvil cuánto ver (sencilla o completa), claro, oscuro o automático, y el estilo: Menta, Papel, Mar, Barro o Nítido (letra más grande y más contraste).",
       "- No des recomendaciones de inversión como si fueras un asesor. Puedes explicar cómo funciona la app y qué dicen sus cálculos.",
     ];
     partes.push(syActivo() ? "- En este móvil está activado el «Guardado automático»: lo que cambian se guarda al pulsar «Guardar cambios» (arriba), que enseña la lista de cambios (cada uno con el valor de antes y el de ahora; «Ver detalle» abre todos los campos; las transferencias automáticas salen juntas) y deja descartar cada uno, pidiendo confirmar; al llegar cambios del otro móvil sale «Ha llegado N cambios» y «Ver» abre la misma lista (queda guardada: tarjeta en Hoy hasta «Ya los he visto» y, siempre, Ajustes › Guardado automático › «Últimos cambios del otro móvil»); se sube cifrado y el otro móvil lo recibe al abrir la app. Lo que no se guarda se queda solo en ese móvil (sirve para simular). El archivo de iCloud es solo copia de seguridad mensual." : "- En este móvil no está activado el «Guardado automático»: los datos se pasan con el archivo de iCloud (descargar y abrir). Se puede activar en Ajustes → Guardado automático.");
@@ -4426,8 +4468,8 @@
     if (conDatos) {
       partes.push(
         "- Con los datos solo tienes la parte conceptual de la guía. Si preguntan cómo se hace algo en la app y la guía no lo cubre, sugiere desactivar «Consultar mis datos» para esa pregunta.",
-        "- Tienes sus DATOS: un RESUMEN CALCULADO por la propia app y el ARCHIVO JSON completo. Para cifras usa primero el resumen calculado: ya incluye proyecciones mes a mes y año a año, medias de ahorro, metas y niños. No rehagas proyecciones por tu cuenta. Si necesitas una cuenta sencilla (restar, dividir), hazla y enséñala en una línea.",
-        "- Cuando la respuesta salga de una proyección, dilo («según el plan actual…») y, si hay bolsa de por medio, da la horquilla (caso malo, normal y bueno) en vez de un único número.",
+        "- Tienes sus DATOS: un RESUMEN CALCULADO por la propia app y el ARCHIVO JSON completo. Para cifras usa primero el resumen calculado: ya incluye la previsión mes a mes y año a año, medias de ahorro, metas y niños. No rehagas la previsión por tu cuenta. Si necesitas una cuenta sencilla (restar, dividir), hazla y enséñala en una línea.",
+        "- Cuando la respuesta salga de la previsión, dilo («según el plan actual…») y, si hay bolsa de por medio, da el rango (caso malo, normal y bueno) en vez de un único número.",
         "- Si un dato no está en el resumen ni en el JSON, dilo. No te lo inventes.",
         S.modo === "ejemplo" ? "- Ojo: ahora mismo la app muestra una FAMILIA DE EJEMPLO ficticia, no sus datos reales. Recuérdalo si preguntan por sus cifras." : "",
       );
@@ -4533,7 +4575,7 @@
       if (fin === "MAX_TOKENS") resp.txt += "\n\n(La respuesta se ha cortado por largo. Pídeme que siga.)";
     } catch (e) {
       if (e.name === "AbortError") { resp.txt = resp.txt ? resp.txt + "\n\n(Parado.)" : "(Parado.)"; }
-      else { resp.error = true; resp.txt = e.ia ? e.message : "No hay conexión con Google. Si estás en el artifact privado, el asistente no funciona ahí: ábrelo en la app de Netlify."; resp.aviso = ""; }
+      else { resp.error = true; resp.txt = e.ia ? e.message : "No hay conexión con Google. En la vista previa privada el asistente no funciona: abrid la app instalada."; resp.aviso = ""; }
     } finally {
       IA.cargando = false; IA.ctrl = null; delete resp.aviso;
       iaGuardarChat();
@@ -4822,7 +4864,7 @@
     if (t.hasAttribute("data-esc")) { const k = t.getAttribute("data-esc"); const cur = C.escenarioInversion(S.datos); const n = C.num(t.value); if (!isFinite(n) || String(t.value).trim() === "") return; cambiar((d) => (d.ajustes.escenarioInversion = Object.assign({ perfil: "personal", rentabilidad: cur.rentabilidad, volatilidad: cur.volatilidad }, { perfil: "personal", [k]: Math.max(k === "volatilidad" ? 0 : -20, Math.min(30, n)) })), "Supuestos de inversión actualizados"); return; }
     if (t.getAttribute("data-ajuste") === "techo") { const raw = String(t.value).trim(); const n = raw === "" ? null : C.r2(C.num(raw)); cambiar((d) => (d.ajustes.techoObjetivos = n > 0 ? n : null), n > 0 ? `Techo de Objetivos: ${eur(n)}` : "Objetivos sin techo"); return; }
     if (t.getAttribute("data-ajuste") === "margen") { const n = Math.min(100, Math.max(0, C.num(t.value))); cambiar((d) => (d.ajustes.margenAproximados = n), `Margen de recibos aproximados: ${String(n).replace(".", ",")} %`); return; }
-    if (t.getAttribute("data-ajuste") === "meses") { const n = Number(t.value); cambiar((d) => (d.ajustes.mesesAProyectar = n), `Proyección a ${n} meses`); return; }
+    if (t.getAttribute("data-ajuste") === "meses") { const n = Number(t.value); cambiar((d) => (d.ajustes.mesesAProyectar = n), `Previsión a ${n} meses`); return; }
     if (t.hasAttribute("data-file-rapido") && t.files && t.files[0]) {
       const file = t.files[0];
       const fr = new FileReader();
@@ -4922,12 +4964,13 @@
     const hito = A.proximoHito;
     // lo que ya dice «Lo que toca ahora» no se repite en los avisos
     const avisos = (A.avisos || []).filter((a) => a.nivel !== "ok" && !(toca && a.ruta === "registrar"));
-    const maxAv = completa() ? 6 : 3;
-    const tocaHTML = toca ? `<section class="card nv-toca"><p class="kicker">Lo que toca ahora</p><h2 class="h2">${esc(toca.t)}</h2><p class="sub">${esc(toca.s)}</p>${toca.btn}${/cerrar|Cerrar/.test(toca.t) ? "" : `<button type="button" class="btn small nv-sec" data-act="ir" data-r="registrar">Anotar los saldos de hoy</button>`}</section>` : "";
-    const cifras = `<div class="nv-cifras"><div class="card"><span class="lbl">Ahorrado en las huchas</span><b class="num">${eur(A.patrimonio)}</b></div><div class="card"><span class="lbl">Ahorráis cada mes</span><b class="num">${eur(A.capacidad)}</b></div></div>`;
+    const tocaHTML = toca ? `<section class="card nv-toca hoy-toca"><p class="kicker">Lo que toca ahora</p><h2 class="h2">${esc(toca.t)}</h2><p class="sub">${esc(toca.s)}</p>${toca.btn}${/cerrar|Cerrar/.test(toca.t) ? "" : `<button type="button" class="btn small nv-sec" data-act="ir" data-r="registrar">Anotar los saldos de hoy</button>`}</section>` : "";
+    const cifras = `<div class="nv-cifras"><div class="card"><span class="lbl">Tenéis en las huchas</span><b class="num">${eur(A.patrimonio)}</b></div><div class="card"><span class="lbl">Ahorráis cada mes</span><b class="num">${eur(A.capacidad)}</b></div></div>`;
     const barraEt = fi.meta ? `<div class="nv-fila"><span>${fi.n === 2 || (fi.n === 1 && A.objetivoEmergencia) ? "Hucha de emergencia" : "Colchones"}</span><b class="num">${eur(fi.n === 1 ? A.ini.saldos.fondoEmergencia : fi.actual)} de ${eur(fi.n === 1 ? A.objetivoEmergencia : fi.meta)}</b></div>${meter(fi.n === 1 ? (A.objetivoEmergencia ? A.ini.saldos.fondoEmergencia / A.objetivoEmergencia : 0) : fi.progreso, fi.n === 3 ? GR.personales.c : GR.emergencia.c)}` : "";
     const etapa = `<section class="card"><div class="nv-fila"><span class="kicker" style="margin:0">Etapa ${et.n} de 3</span>${hito ? `<span class="sub" style="margin:0">${esc(hito.nombre)}: ${esc(C.mesLargo(hito.mes))}</span>` : ""}</div><h2 class="h2">${esc(et.t)}</h2>${barraEt}${A.fase === E.FASES.FASE3 ? "" : `<p class="sub">La hucha de emergencia cubre ${fmt1(A.cobertura)} meses de vuestros gastos; la meta son ${A.coberturaObjetivo}.</p>`}${queBtn("etapas")}</section>`;
-    const av = avisos.length ? `<section class="card">${cardHead("Avisos", `${avisos.length} ${plural(avisos.length, "aviso", "avisos")}`)}<div class="avisos">${avisos.slice(0, maxAv).map((a, i) => avisoHTML(a, i, maxAv)).join("")}</div>${avisos.length > maxAv ? `<p class="sub">Y ${avisos.length - maxAv} más en la vista completa.</p>` : ""}</section>` : "";
+    // cada aviso, plegado con su título: se ven todos de un vistazo y se abre el que interese
+    const maxAv = completa() ? 8 : 4;
+    const av = avisos.length ? `<section class="card hoy-avisos">${cardHead("Avisos", `${avisos.length} para revisar. Tocad uno para ver qué hacer.`)}<div>${avisos.slice(0, maxAv).map(avisoPlegado).join("")}</div>${avisos.length > maxAv + 1 ? nvFold(`Ver los otros ${avisos.length - maxAv}`, avisos.slice(maxAv).map((a, i) => avisoPlegado(a, i + maxAv)).join("")) : avisos.slice(maxAv).map((a, i) => avisoPlegado(a, i + maxAv)).join("")}</section>` : "";
     const extra = completa() ? `<section class="card">${cardHead("Todo de un vistazo", "El resumen detallado de siempre: plan frente a real, bolsa, recibos, lo que sobró…")}<button type="button" class="btn" data-act="ir" data-r="resumen">Ver el resumen completo</button></section>` : "";
     const ymH = C.ymDe(A.hoy);
     const recH = S.datos.domiciliaciones.length ? C.recibosMes(S.datos, ymH) : [];
@@ -4940,8 +4983,10 @@
     const recSig = S.datos.domiciliaciones.length ? totRec(ymSig) : 0;
     const recMedia = S.datos.domiciliaciones.length ? C.r2(Array.from({ length: 12 }, (_, i) => totRec(C.addMonths(ymH, i))).reduce((a, x) => a + x, 0) / 12) : 0;
     const recSigAlto = recSig > recMedia + 0.5;
-    const recibosCard = S.datos.domiciliaciones.length ? `<button type="button" class="card nv-recibos" data-act="hoy-recibos" data-mes="${ymH}"><div class="nv-fila"><span class="kicker" style="margin:0">Recibos domiciliados · ${esc(C.mesLargo(ymH).split(" de ")[0])}</span>${ico("chev")}</div><div class="nv-fila"><b class="num h2" style="margin:0">${recAprox ? "≈ " : ""}${eur(recTot)}</b><span class="sub" style="margin:0">${recPend > 0 ? `quedan ${recAprox ? "≈ " : ""}${eur(recPend)}` : "ya cobrados todos"}</span></div><div class="nv-rec-sig">En ${esc(C.mesLargo(ymSig).split(" de ")[0])}: <b class="num ${recSigAlto ? "delta-neg" : ""}">${eur(recSig)}</b> · la media es ${eur(recMedia)} al mes</div></button>` : "";
-    return head(`Hola, ${esc(N.A)} y ${esc(N.B)}`, toca ? "Esto es lo que toca hoy" : "Así estáis", "") + `<div class="stack-l nv-col">${avHoyHTML()}${syLlegadosHoyHTML()}${tocaHTML}${cardCiclo(true)}${cardFrentePlan()}${cifras}${recibosCard}${etapa}${av}${cardGastoCuentas()}${extra}</div>`;
+    const recibosCard = S.datos.domiciliaciones.length ? `<button type="button" class="card nv-recibos" data-act="hoy-recibos" data-mes="${ymH}"><div class="nv-fila"><span class="kicker" style="margin:0">Recibos · ${esc(C.mesLargo(ymH).split(" de ")[0])}</span>${ico("chev")}</div><div class="nv-fila"><b class="num h2" style="margin:0">${recAprox ? "≈ " : ""}${eur(recTot)}</b><span class="sub" style="margin:0">${recPend > 0 ? `quedan ${recAprox ? "≈ " : ""}${eur(recPend)}` : "ya cobrados todos"}</span></div><div class="nv-rec-sig">En ${esc(C.mesLargo(ymSig).split(" de ")[0])}: <b class="num ${recSigAlto ? "delta-neg" : ""}">${eur(recSig)}</b> · la media es ${eur(recMedia)} al mes</div></button>` : "";
+    const caja = (cls, html) => (html ? `<div class="stack-l ${cls}">${html}</div>` : "");
+    // móvil: una columna (toca → para gastar y plan → avisos → cifras, recibos y etapa → gasto por cuenta). Ordenador: dos.
+    return head("", `Hola, ${esc(N.A)} y ${esc(N.B)}`, `${capital(DIAS_L[new Date(`${A.hoy}T12:00:00Z`).getUTCDay()])}, ${C.fechaLarga(A.hoy)}`) + `<div class="hoy-lay"><div class="hoy-col">${avHoyHTML()}${syLlegadosHoyHTML()}${tocaHTML}<div class="hoy-dos">${cardCiclo(true)}${cardFrentePlan()}</div>${av}${caja("hoy-fin", cardGastoCuentas())}</div><div class="hoy-col">${caja("hoy-lado", cifras + recibosCard + etapa)}${caja("hoy-fin", extra)}</div></div>`;
   }
 
   /* ---------- Guía de cada pantalla (botón «?» de arriba) ---------- */
@@ -4956,13 +5001,13 @@
     hoy: () => [
       [".page-head", "Hoy", "Lo primero al abrir la app: lo que toca y cómo vais."],
       [".nv-toca", "Lo que toca ahora", "El siguiente paso del mes, con su botón. Cuando no hay nada que hacer, no sale."],
-      [".cg-card", "Para gastar este ciclo", "Cuánto podéis gastar hasta el día 5 en las cuentas del día a día, sin comeros las domiciliaciones que faltan. Sale de lo que anotáis en «¿Cómo voy?» y de la foto del día 5."],
+      [".cg-card", "Para gastar este ciclo", "Cuánto podéis gastar hasta el día 5 en las cuentas del día a día, sin gastar lo de los recibos que faltan. Sale de lo que anotáis en «¿Cómo voy?» y de la foto del día 5."],
       [".nv-cifras", "Vuestros números", "Lo que tenéis en las huchas y lo que ahorráis cada mes con vuestras reglas."],
-      [".nv-recibos", "Recibos domiciliados", "Lo que se cobra este mes y lo que queda. Debajo, el mes que viene: en rojo si pasa de la media. Tocad para ver la lista."],
-      [() => guCard("Etapa"), "La etapa del ahorro", "En qué fase está vuestro ahorro y cuánto falta para la siguiente."],
+      [".nv-recibos", "Recibos", "Lo que se cobra este mes y lo que queda. Debajo, el mes que viene: en rojo si pasa de la media. Tocad para ver la lista."],
+      [() => guCard("Etapa"), "La etapa del ahorro", "En qué etapa está vuestro ahorro y cuánto falta para la siguiente."],
       [() => guCard("Avisos"), "Avisos", "Lo que conviene revisar: transferencias que cambian, recibos que no son de cada mes… Cada aviso dice qué hacer."],
       [() => ($("#g-gasto") ? $("#g-gasto").closest(".card") : guCard("¿Os llega")), "¿Os llega el dinero?", "Mes a mes y cuenta a cuenta: lo que había para gastar y lo gastado. Verde si cupo, rojo si os pasasteis. Sale cuando hay dos fotos de saldos seguidas."],
-      [() => (guVisible($(".tabbar")) ? $(".tabbar") : $(".side")), "Para moveros", "Hoy, Mi mes, el botón + para apuntar lo que pase y Ahorros. Los ajustes, en la rueda de arriba."],
+      [() => (guVisible($(".tabbar")) ? $(".tabbar") : $(".side")), "Para moveros", "Hoy, Mi mes, el botón + para apuntar lo que pase y Ahorros y Ajustes."],
       [() => [...$$(".pill-ia")].find(guVisible), "El asistente", "Preguntadle cómo se hace algo o por vuestras cifras."],
       [() => [...$$(".pill-guia")].find(guVisible), "Esta guía", "Está en todas las pantallas: tocad el interrogante cuando tengáis dudas."],
     ],
@@ -4980,12 +5025,12 @@
       [() => $("#view .cal-d.hoy") || $("#view .cal-d"), "Tocad un día", "Veis lo que pasa y lo podéis cambiar. Abajo, «Añadir algo este día»: «¿Cómo voy?», un recibo, un gasto, un ingreso o una transferencia. El día 5 os lleva al cierre."],
       [".cal-ley-d", "Qué significa cada marca", "La leyenda, plegada. Tocad para abrirla."],
       ['.mm-lay [data-r="registrar"]', "Foto de saldos", "La foto completa de todas las cuentas y huchas, la del día 5."],
-      [() => guCard("Tus órdenes") || guCard("Transferencias"), "Transferencias automáticas", "Las que hace el banco cada mes, y si hay que cambiar alguna."],
+      [() => guCard("Tus transferencias") || guCard("Transferencias"), "Transferencias automáticas", "Las que hace el banco cada mes, y si hay que cambiar alguna."],
     ],
     ahorros: () => [[".nv-chips", "Ahorros", "Cinco apartados: huchas, metas, niños, evolución y movimientos."]],
     ajustes: () => [
-      [".page-head", "Ajustes", "Vuestras reglas y cómo funciona la app."],
-      [".nv-toca", "¿Cuánto queréis ver?", "Sencilla, lo justo. Completa, con gráficas, resúmenes y el viaje en el tiempo."],
+      [".page-head", "Ajustes", "Vuestras reglas y cómo queréis ver la app."],
+      ["#sec-aspecto", "Aspecto", "Cuánto queréis ver (sencilla o completa), claro u oscuro y cinco estilos. Cada uno elige el suyo en su móvil."],
       [() => guCard("Lo de la familia"), "Lo de la familia", "Vuestras reglas, recibos, transferencias automáticas, bancos, «¿Y si…?» y copias."],
       [() => guCard("Este móvil"), "Este móvil", "Guardado automático, avisos y Face ID. Solo para este móvil."],
       [() => guCard("Ayuda"), "Ayuda", "Repetir la bienvenida, el asistente y los ajustes avanzados."],
@@ -4993,7 +5038,7 @@
     registrar: () => [
       [".page-head", "Foto de saldos", "Una vez al mes, el día 5: lo que hay en cada cuenta y hucha. La app lo compara con lo esperado."],
       [".reg-main", "Los saldos", "Escribid lo que hay hoy en cada banco. Al lado sale lo esperado."],
-      [".reg-aside", "Lo apuntado en el periodo", "Gastos, ingresos y transferencias que explican las diferencias."],
+      [".reg-aside", "Lo apuntado desde la última foto", "Gastos, ingresos y transferencias que explican las diferencias."],
     ],
     cierre: () => [
       [".page-head", "Cierre del mes", "Unos diez minutos el día 5."],
@@ -5352,13 +5397,14 @@
     const A = S.A;
     const ym = f.slice(0, 7), dia = C.diaDe(f);
     const futuro = ym > C.ymDe(A.hoy);
-    const op = (v, t, s) => `<button type="button" class="more-item" data-act="cal-add-op" data-v="${v}" data-f="${f}">${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
+    const IC = { comovoy: "ritmo", recibo: "recibo", gasto: "sale", ingreso: "entra", periodico: "luego", trf: "transf" };
+    const op = (v, t, s) => opcion(IC[v], `data-act="cal-add-op" data-v="${v}" data-f="${f}"`, t, s);
     const cg = calCgOk(f);
     const yaCg = (S.datos.controles || []).some((x) => x.fecha === f);
-    const opCg = cg.ok ? op("comovoy", yaCg ? "¿Cómo voy? Corregir el día a día" : "¿Cómo voy? Saldos del día a día", `Lo que había en las cuentas de ${BN.d} ese día, para ver si gastáis de más`) : `<div class="more-item cal-no">${ico("info")}<span>¿Cómo voy? Saldos del día a día<small>${esc(cg.por)}</small></span></div>`;
+    const opCg = cg.ok ? op("comovoy", yaCg ? "¿Cómo voy? Corregir el día a día" : "¿Cómo voy? Saldos del día a día", `Lo que había en las cuentas de ${BN.d} ese día, para ver si gastáis de más`) : `<div class="more-item cal-no"><span class="mi-ico">${ico("ritmo")}</span><span>¿Cómo voy? Saldos del día a día<small>${esc(cg.por)}</small></span></div>`;
     abrirSheet({ titulo: `¿Qué añadís el ${dia} de ${MESES_L[+ym.slice(5, 7) - 1]}?`, cuerpo: `<div class="more-list">
       ${opCg}
-      ${op("recibo", "Un recibo domiciliado", `Se cobra el día ${dia}, cada mes o cada varios meses`)}
+      ${op("recibo", "Un recibo", `Se cobra el día ${dia}, cada mes o cada varios meses`)}
       ${op("gasto", futuro ? "Un gasto previsto" : "Un gasto que no es del día a día", futuro ? `Saldrá debajo del nombre del mes: los previstos van por meses` : "Una avería, un regalo caro, un viaje")}
       ${op("ingreso", futuro ? "Un ingreso previsto" : "Un ingreso que no es nómina", futuro ? "Por ejemplo, la devolución de Hacienda" : "Hacienda, una venta, un regalo")}
       ${op("periodico", "Un ingreso que se repite", `Una prestación o un alquiler que entra el día ${dia}`)}
@@ -5395,7 +5441,7 @@
   function hoyTocaHTML(cal) {
     const A = S.A, hoy = A.hoy, dH = C.diaDe(hoy);
     const pend = mesesSinCerrar();
-    const caja = (t, s, btn) => `<section class="card mm-toca"><div><span class="kicker" style="margin:0">Hoy toca</span><b>${t}</b>${s ? `<small>${s}</small>` : ""}</div>${btn}</section>`;
+    const caja = (t, s, btn) => `<section class="card nv-toca mm-toca"><div><span class="kicker" style="margin:0">Hoy toca</span><b>${t}</b>${s ? `<small>${s}</small>` : ""}</div>${btn}</section>`;
     if (pend.length) return caja(`Cerrar ${esc(nombreMes(pend[0]))}`, "Quedó sin cerrar.", `<button type="button" class="btn small primary" data-act="cierre-mes" data-m="${esc(pend[0])}">Cerrar</button>`);
     const sig = cal.items.find((it) => !it.hecho && Number.isInteger(it.k));
     if (sig && sig.f <= hoy && sig.k === 4) return caja("Repartir el ahorro en sus huchas", `Lo que ha llegado a ${BN.c} el día 3.`, `<button type="button" class="btn small primary" data-act="cal-dia" data-f="${sig.f}">Ver cómo</button>`);
@@ -5419,11 +5465,11 @@
     if (A.vacio) return vVacio();
     const cal = calendarioMes();
     const pend = mesesSinCerrar();
-    const pendHTML = pend.length ? `<p class="note">${ico("alert")}<span>${capital(nombreMes(pend[0]))} quedó sin cerrar.</span><button type="button" class="btn small" data-act="cierre-mes" data-m="${esc(pend[0])}">Cerrarlo</button></p>` : "";
+    const pendHTML = pend.length ? `<div class="banner" style="margin:0">${ico("alert")}<span>${capital(nombreMes(pend[0]))} quedó sin cerrar.</span><button type="button" class="btn small" data-act="cierre-mes" data-m="${esc(pend[0])}">Cerrarlo</button></div>` : "";
     const calCard = `<div class="stack-l">${hoyTocaHTML(cal)}<section class="card cal-card">${calHTML()}</section></div>`;
-    const foto = enViaje() ? "" : `<button type="button" class="btn primary block" data-act="ir" data-r="registrar">${ico("registrar")}Anotar los saldos de hoy</button>`;
+    const foto = enViaje() ? "" : `<button type="button" class="btn block" data-act="ir" data-r="registrar">${ico("foto")}Anotar los saldos de hoy</button>`;
     const lado = `<div class="stack-l">${pendHTML}${foto}${cardOrdenes()}${queBtn("mes", "¿Por qué este orden?")}</div>`;
-    return head("Mi mes", esc(siguienteTxt(cal)), "") + `<div class="mm-lay">${calCard}${lado}</div>`;
+    return head("", "Mi mes", `${esc(siguienteTxt(cal))}.`) + `<div class="mm-lay">${calCard}${lado}</div>`;
   }
 
   /* ---------- Ahorros ---------- */
@@ -5447,7 +5493,7 @@
       ${fila("Inversión", "Bolsa, a largo plazo", inv.valor, `metido ${eur(inv.aportado)}`, null, GR.inversion.c, inv.conocido && Math.abs(inv.resultado) >= 1 ? `${inv.resultado > 0 ? "Gana" : "Pierde"} ${eur(Math.abs(inv.resultado))}${irpf}` : "")}
       ${queBtn("huchas", "¿Por qué hay cinco huchas?")}</section>
       <section class="card"><div class="nv-fila"><span><b>Cuentas para gastar</b><small>${BN.d}: común y personales, en la última foto</small></span><b class="num">${eur(A.operativasTotal)}</b></div><p class="sub">No cuentan como ahorro. Si pasan de su límite, lo que sobra va a una hucha.</p>${queBtn("sobra", "¿Qué pasa con lo que sobra?")}</section>`;
-    return head("Ahorros", `${eur(A.patrimonio)} en vuestras huchas`, "") + `<div class="stack-l nv-col">${card}${completa() ? cardFondos() : ""}</div>`;
+    return head("Tenéis en las huchas", `<span class="num">${eur(A.patrimonio)}</span>`, "") + `<div class="stack-l nv-col">${card}${completa() ? cardFondos() : ""}</div>`;
   }
   function vEvolucion() {
     const A = S.A;
@@ -5539,6 +5585,8 @@
     render();
   }
 
+  /** En el móvil, la pestaña elegida de Ahorros siempre a la vista (no caben todas) */
+  function verPestana() { const b = $('.nv-chips [aria-selected="true"]'); if (b) b.parentNode.scrollLeft = b.offsetLeft - (b.parentNode.clientWidth - b.offsetWidth) / 2; }
   function vAhorros() {
     const tab = AH_TABS.some((t) => t[0] === S.ui.ahTab) ? S.ui.ahTab : "huchas";
     const chips = `<div class="nv-chips" role="tablist" aria-label="Ahorros">${AH_TABS.map(([k, t]) => `<button type="button" role="tab" aria-selected="${k === tab}" data-act="nv-ah" data-v="${k}">${t}</button>`).join("")}</div>`;
@@ -5548,29 +5596,42 @@
 
   /* ---------- Ajustes ---------- */
   function vAjustes() {
-    const v = completa() ? "completa" : "sencilla";
     // desde Ajustes, cada opción se abre sola y con «‹ Ajustes» arriba (data-act="aj-ir")
-    const item = (act, r, t, s) => `<button type="button" class="more-item" data-act="${act === "nv-cfg" || act === "ir" ? "aj-ir" : act}" ${r ? `data-r="${r}"` : ""} ${act === "nv-cfg" ? 'data-cfg="1"' : ""}>${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
-    const vista = `<section class="card nv-toca">${cardHead("¿Cuánto quieres ver?", "")}<div class="seg block" role="group" aria-label="Vista"><button type="button" data-act="nv-vista" data-v="sencilla" aria-pressed="${v === "sencilla"}">Sencilla</button><button type="button" data-act="nv-vista" data-v="completa" aria-pressed="${v === "completa"}">Completa</button></div><p class="sub">Sencilla: lo de cada día y cada mes. Completa: además previsiones de bolsa, plan frente a real, protección de metas, historial y ver otros meses. Se elige en cada móvil; los datos son los mismos.</p></section>`;
-    const familia = `<section class="card"><p class="kicker">Lo de la familia</p><div class="more-list">
-      ${item("nv-cfg", "sec-anexo", "Nuestras reglas", "Sueldos, gasto de casa, dinero de cada uno, metas de las huchas, pagas extra")}
-      ${item("nv-regla", "", "Ha cambiado algo (sueldo, gasto de casa…)", "Te guía para crear la versión nueva de las reglas")}
-      ${item("nv-cfg", "sec-dom", "Recibos", "Lo que se cobra en cada cuenta")}
-      ${item("nv-cfg", "sec-ordenes", "Transferencias automáticas", `Las que hace ${BN.d} cada mes y el camino del dinero`)}
-      ${item("nv-cfg", "sec-bancos", "Bancos, intereses e impuestos", "Nombres de vuestros bancos, interés de las huchas y de quién es la inversión")}
-      ${item("ir", "ysi", "¿Y si…?", "Probad un cambio (sueldo, coche, avería) sin tocar vuestros datos")}
-      ${item("ir", "datos", "Copias y dispositivos", "Guardar en iCloud, abrir en otro móvil, deshacer, historial de fotos, ejemplos")}</div></section>`;
-    const ayuda = `<section class="card"><p class="kicker">Ayuda y avanzado</p><div class="more-list">
-      ${item("nv-bienvenida", "", "Repetir la bienvenida", "Cinco pantallas para entender la app")}
-      ${item("ir", "asistente", "Asistente", "Pregúntale cómo se hace algo o por vuestras cifras")}
-      ${item("nv-cfg", "sec-escenario", "Avanzado", "Supuestos de la bolsa, meses de previsión, margen de recibos, tema")}</div></section>`;
+    const item = (icono, act, r, t, s) => opcion(icono, `data-act="${act === "nv-cfg" || act === "ir" ? "aj-ir" : act}" ${r ? `data-r="${r}"` : ""} ${act === "nv-cfg" ? 'data-cfg="1"' : ""}`, t, s);
+    const lista = (t, filas) => `<section class="card${t.startsWith("Ayuda") ? " aj-fin" : ""}"><h2 class="lista-t">${t}</h2><div class="more-list">${filas.join("")}</div></section>`;
+    const est = (on, t) => `<span class="mi-est${on ? ` ${on}` : ""}">${t}</span>`;
+    const familia = lista("Lo de la familia", [
+      item("reglas", "nv-cfg", "sec-anexo", "Nuestras reglas", "Sueldos, gasto de casa, dinero de cada uno, lo que debe tener cada hucha y pagas extra"),
+      item("registrar", "nv-regla", "", "Ha cambiado algo (sueldo, gasto de casa…)", "Os guía para apuntar el cambio desde la fecha que digáis"),
+      item("recibo", "nv-cfg", "sec-dom", "Recibos", "Lo que se cobra solo en cada cuenta"),
+      item("transf", "nv-cfg", "sec-ordenes", "Transferencias automáticas", `Las que hace ${BN.d} cada mes y el camino del dinero`),
+      item("banco", "nv-cfg", "sec-bancos", "Bancos, intereses e impuestos", "Cómo se llaman vuestros bancos, qué interés dan y de quién es la inversión"),
+      item("idea", "ir", "ysi", "¿Y si…?", "Probad un cambio (sueldo, coche, avería) sin tocar vuestros datos"),
+      item("copia", "ir", "datos", "Copias y dispositivos", "Guardar en iCloud, abrir en otro móvil, deshacer, fotos de saldos anteriores y ejemplos")]);
     const sy = syCfg(), av = avCfg(), bq = bloqueoGuardado();
-    const movil = `<section class="card"><p class="kicker">Este móvil</p><div class="more-list">
-      ${item("ir", "aj-guardado", "Guardado automático", sy ? (S.sinCopiar ? "Activado · hay cambios sin guardar" : "Activado · todo guardado") : "Sin activar · los dos móviles al día, cifrado")}
-      ${item("ir", "aj-avisos", "Avisos en el móvil", av ? `Activados · ${esc(avNombre(av.persona))}` : "Sin activar · recibos, pasos del mes, cambios del otro")}
-      ${item("ir", "aj-bloqueo", "Bloquear con Face ID", bq ? "Activado" : "Sin activar")}</div></section>`;
-    return head("Ajustes", "Vuestras reglas y la app", "") + `<div class="stack-l nv-col">${vista}${familia}${movil}${ayuda}</div>`;
+    const movil = lista("Este móvil", [
+      item("nube", "ir", "aj-guardado", "Guardado automático", sy ? (S.sinCopiar ? est("ojo", "Activado · hay cambios sin guardar") : est("on", "Activado · todo guardado")) : est("", "Sin activar · los dos móviles al día, cifrado")),
+      item("campana", "ir", "aj-avisos", "Avisos en el móvil", av ? est("on", `Activados · ${esc(avNombre(av.persona))}`) : est("", "Sin activar · recibos, pasos del mes, cambios del otro")),
+      item("lock", "ir", "aj-bloqueo", "Bloquear con Face ID", bq ? est("on", "Activado") : est("", "Sin activar"))]);
+    const ayuda = lista("Ayuda y avanzado", [
+      item("ia", "ir", "asistente", "Asistente", "Pregúntale cómo se hace algo o por vuestras cifras"),
+      item("mano", "nv-bienvenida", "", "Repetir la bienvenida", "Cinco pantallas para entender la app"),
+      item("configuracion", "nv-cfg", "sec-escenario", "Avanzado", "Cómo se calcula la bolsa, meses de previsión y margen de los recibos")]);
+    return head("", "Ajustes", "Vuestras reglas y cómo queréis ver la app. Lo de aspecto se elige en cada móvil.") + `<div class="hoy-lay aj-lay"><div class="hoy-col">${familia}${movil}</div><div class="hoy-col">${cardAspecto()}${ayuda}</div></div>`;
   }
+  /** Aspecto: cuánto se ve, claro u oscuro y el estilo. Se guarda en este móvil (S.ui), no en los datos */
+  function cardAspecto() {
+    const v = completa() ? "completa" : "sencilla";
+    const modo = root.getAttribute("data-sff");
+    const act = estiloActual();
+    const muestra = (k) => `<span class="est-m" data-estilo="${k}" data-sff="${modo}" aria-hidden="true"><b>1.250 €</b><i class="m-t"><i class="m-l"></i><i class="m-b"></i></i></span>`;
+    return `<section class="card aj-primero" id="sec-aspecto"><h2 class="lista-t">Aspecto</h2>
+      <div class="stack-l"><div class="field"><span class="lbl">¿Cuánto queréis ver?</span><div class="seg block" role="group" aria-label="¿Cuánto queréis ver?"><button type="button" data-act="nv-vista" data-v="sencilla" aria-pressed="${v === "sencilla"}">Sencilla</button><button type="button" data-act="nv-vista" data-v="completa" aria-pressed="${v === "completa"}">Completa</button></div>
+        <p class="note" style="margin:0">${v === "sencilla" ? "Sencilla: lo de cada día y cada mes. Con la completa veis además la previsión de la bolsa, el resumen detallado, cómo proteger las metas y otros meses." : "Completa: todo a la vista. Con la sencilla se queda solo lo de cada día y cada mes."} Los datos son los mismos.</p></div>
+      <div class="field"><span class="lbl">Claro u oscuro</span>${segTema()}</div>
+      <div class="field"><span class="lbl">Estilo</span><div class="est-l" role="group" aria-label="Estilo">${ESTILOS.map(([k, t, d]) => `<button type="button" class="est" data-act="estilo" data-v="${k}" aria-pressed="${act === k}">${muestra(k)}<span class="est-n">${t}${act === k ? ico("check") : ""}</span><small>${d}</small></button>`).join("")}</div></div></div></section>`;
+  }
+  const segTema = () => `<div class="seg block" role="group" aria-label="Claro u oscuro">${[["claro", "Claro"], ["oscuro", "Oscuro"], ["sistema", "Automático"]].map(([k, t]) => `<button type="button" data-act="tema" data-v="${k}" aria-pressed="${S.ui.tema === k}">${t}</button>`).join("")}</div>${S.ui.tema === "sistema" ? `<p class="note" style="margin:0">Automático: como lo tenga puesto el móvil.</p>` : ""}`;
   /** Una opción de Ajustes en su propia pantalla, con vuelta a la lista */
   function vAjusteSub(titulo, card) {
     void titulo;
@@ -5580,16 +5641,17 @@
   /* ---------- Apuntar (+) ---------- */
   function abrirApuntar() {
     if (S.A.vacio) { ir("hoy"); return; }
-    const op = (act, t, s, extra) => `<button type="button" class="more-item" data-act="${act}" ${extra || ""}>${ico("chev")}<span>${t}<small>${s}</small></span></button>`;
+    const IC = { foto: "foto", comovoy: "ritmo", gasto: "sale", ingreso: "entra", trf: "transf", meta: "metas", nino: "ninos", prever: "luego" };
+    const op = (v, t, s) => opcion(IC[v], `data-act="nv-ap" data-v="${v}"`, t, s);
     abrirSheet({ titulo: "¿Qué ha pasado?", cuerpo: `<div class="more-list">
-      ${op("nv-ap", "Anotar los saldos de hoy", "La foto de saldos: lo que hay en cada hucha y cada cuenta", 'data-v="foto"')}
-      ${op("nv-ap", "¿Cómo voy de gasto?", `Lo que hay hoy en las cuentas de ${BN.d}, para ver si gastáis de más`, 'data-v="comovoy"')}
-      ${op("nv-ap", "He pagado algo que no es del día a día", "Una avería, un regalo caro, un viaje", 'data-v="gasto"')}
-      ${op("nv-ap", "Ha entrado dinero que no es nómina", "Hacienda, una venta, un regalo, un bonus", 'data-v="ingreso"')}
-      ${op("nv-ap", "He movido dinero entre nuestras cuentas", `Por ejemplo, de Emergencia a ${BN.d}`, 'data-v="trf"')}
-      ${op("nv-ap", "Hemos pagado una meta", "Vacaciones, reforma…", 'data-v="meta"')}
-      ${op("nv-ap", "Dinero para los niños", "Una aportación extra a su cuenta", 'data-v="nino"')}
-      ${op("nv-ap", "Quiero prever algo que pasará", "Un gasto o un ingreso futuro, para verlo en el plan", 'data-v="prever"')}</div>` });
+      ${op("foto", "Anotar los saldos de hoy", "La foto de saldos: lo que hay en cada hucha y cada cuenta")}
+      ${op("comovoy", "¿Cómo voy de gasto?", `Lo que hay hoy en las cuentas de ${BN.d}, para ver si gastáis de más`)}
+      ${op("gasto", "He pagado algo que no es del día a día", "Una avería, un regalo caro, un viaje")}
+      ${op("ingreso", "Ha entrado dinero que no es nómina", "Hacienda, una venta, un regalo, un bonus")}
+      ${op("trf", "He movido dinero entre nuestras cuentas", `Por ejemplo, de Emergencia a ${BN.d}`)}
+      ${op("meta", "Hemos pagado una meta", "Vacaciones, reforma…")}
+      ${op("nino", "Dinero para los niños", "Una aportación extra a su cuenta")}
+      ${op("prever", "Quiero prever algo que pasará", "Un gasto o un ingreso futuro, para verlo en el plan")}</div>` });
   }
   function apuntar(v) {
     const A = S.A;
@@ -5599,13 +5661,13 @@
     if (v === "ingreso") return abrirIngreso(null);
     if (v === "trf") return abrirTransferencia(null, { fecha: hoyVista() });
     if (v === "nino") { if (!(S.datos.ninos || []).length) { cerrarSheet(); toast("Primero cread la cuenta del niño en Ahorros › Niños"); S.ui.ahTab = "ninos"; ir("ahorros"); return; } return abrirExtraNino(null, null); }
-    if (v === "prever") return abrirSheet({ titulo: "¿Qué quieres prever?", cuerpo: `<div class="more-list"><button type="button" class="more-item" data-act="nv-ap" data-v="gasto-prev">${ico("chev")}<span>Un gasto futuro<small>Para ver cómo afecta a las huchas</small></span></button><button type="button" class="more-item" data-act="nv-ap" data-v="ingreso-prev">${ico("chev")}<span>Un ingreso futuro<small>Por ejemplo, la devolución de Hacienda</small></span></button></div>` });
+    if (v === "prever") return abrirSheet({ titulo: "¿Qué quieres prever?", cuerpo: `<div class="more-list">${opcion("sale", 'data-act="nv-ap" data-v="gasto-prev"', "Un gasto futuro", "Para ver cómo afecta a las huchas")}${opcion("entra", 'data-act="nv-ap" data-v="ingreso-prev"', "Un ingreso futuro", "Por ejemplo, la devolución de Hacienda")}</div>` });
     if (v === "gasto-prev") { abrirImprevisto(null); if (S.imp) { S.imp.tipo = "simulado"; const b = $('[data-act="imp-tipo"][data-v="simulado"]'); if (b) b.click(); } return; }
     if (v === "ingreso-prev") return abrirIngreso(null, { tipo: "previsto" });
     if (v === "meta") {
       const its = (A.metas ? A.metas.vencidas.concat(A.metas.instancias) : []).slice(0, 8);
       if (!its.length) { cerrarSheet(); toast("No hay metas pendientes"); return; }
-      return abrirSheet({ titulo: "¿Qué meta habéis pagado?", cuerpo: `<div class="more-list">${its.map((it) => `<button type="button" class="more-item" data-act="meta-pagar" data-id="${esc(it.meta.id)}" data-clave="${esc(it.clave)}" data-mes="${esc(it.mes)}">${ico("chev")}<span>${esc(it.meta.nombre)}<small>${esc(C.mesLargo(it.mes))} · ${eur(it.meta.importe)}</small></span></button>`).join("")}</div>` });
+      return abrirSheet({ titulo: "¿Qué meta habéis pagado?", cuerpo: `<div class="more-list">${its.map((it) => `${opcion("metas", `data-act="meta-pagar" data-id="${esc(it.meta.id)}" data-clave="${esc(it.clave)}" data-mes="${esc(it.mes)}"`, esc(it.meta.nombre), `${esc(C.mesLargo(it.mes))} · ${eur(it.meta.importe)}`)}`).join("")}</div>` });
     }
   }
 
@@ -5615,7 +5677,7 @@
     ["Tres etapas, en orden", "Primero se llenan los colchones y la hucha de emergencia. Cuando están llenos, el ahorro va a metas e inversión. La app cambia de etapa sola y os avisa."],
     ["Cada mes, un calendario", "En «Mi mes» está el mes en un calendario: cada día con lo que pasa. Casi todo lo hace el banco solo; vosotros repartís el día 4 y el día 5 hacéis la foto de saldos y cerráis el mes. Unos 10 minutos."],
     ["¿Ha pasado algo? Pulsad +", "Un gasto que no es del día a día, dinero que entra y no es nómina, una transferencia entre vuestras cuentas o el pago de una meta. Se elige una frase y la app sabe dónde guardarlo."],
-    syActivo() ? ["Guardar cambios", "Cuando cambiéis algo, arriba sale «Guardar cambios»: veis la lista, descartáis lo que no queráis y se guarda cifrado; el otro móvil lo tiene al abrir la app. Lo que no guardéis se queda solo en ese móvil. Una vez al mes, guardad también la copia en iCloud. En Ajustes elegís la vista sencilla o la completa."] : ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís la vista sencilla o la completa."],
+    syActivo() ? ["Guardar cambios", "Cuando cambiéis algo, arriba sale «Guardar cambios»: veis la lista, descartáis lo que no queráis y se guarda cifrado; el otro móvil lo tiene al abrir la app. Lo que no guardéis se queda solo en ese móvil. Una vez al mes, guardad también la copia en iCloud. En Ajustes elegís cuánto queréis ver y el estilo."] : ["La copia, en iCloud", "Los datos viven en cada móvil. Al cerrar el mes, guardad la copia (botón de la flecha hacia abajo) en iCloud. Para verlo en otro móvil, abrid esa copia. En Ajustes elegís cuánto queréis ver y el estilo."],
   ];
   function abrirBienvenida(i) {
     i = Math.max(0, Math.min(BV_().length - 1, i || 0));
@@ -5630,7 +5692,7 @@
   const REGLAS = [["sueldoA", "El sueldo de A", "ingresos.miembroA"], ["sueldoB", "El sueldo de B", "ingresos.miembroB"], ["casa", "Lo que gastamos en casa", "gastoFamiliar.total"], ["personal", "El dinero que se queda cada uno", "dineroPersonal.limiteMaximoMayorAportante"], ["pagas", "Las pagas extra", null], ["otra", "Otra cosa", null]];
   function abrirRegla() {
     const N = S.A.nombres;
-    abrirSheet({ titulo: "¿Qué ha cambiado?", cuerpo: `<p class="sub" style="margin:0 0 10px">Se crea una versión nueva de vuestras reglas desde la fecha que digáis. Lo anterior se conserva.</p><div class="more-list">${REGLAS.map(([k, t]) => `<button type="button" class="more-item" data-act="nv-regla-op" data-v="${k}">${ico("chev")}<span>${esc(t.replace("de A", `de ${N.A}`).replace("de B", `de ${N.B}`))}</span></button>`).join("")}</div>` });
+    abrirSheet({ titulo: "¿Qué ha cambiado?", cuerpo: `<p class="sub" style="margin:0 0 10px">Se crea una versión nueva de vuestras reglas desde la fecha que digáis. Lo anterior se conserva.</p><div class="more-list">${REGLAS.map(([k, t]) => opcion({ sueldoA: "nomina", sueldoB: "nomina", casa: "resumen", personal: "ahorro", pagas: "entra", otra: "registrar" }[k], `data-act="nv-regla-op" data-v="${k}"`, esc(t.replace("de A", `de ${N.A}`).replace("de B", `de ${N.B}`)))).join("")}</div>` });
   }
   function reglaOp(k) {
     const N = S.A.nombres;
@@ -5732,7 +5794,7 @@
       if (!el) return;
       if (b) el.innerHTML = `<p class="sub">Activado el ${esc(C.fechaCorta(b.creado.slice(0, 10)))}. Al abrir la app (o al volver tras un minuto fuera) pide Face ID; si falla, el código del iPhone.</p><button type="button" class="btn" data-act="bloq-quitar">Quitar el bloqueo</button>`;
       else if (ok) el.innerHTML = `<p class="sub">Al abrir la app pedirá Face ID (o el código del iPhone). Se activa en cada móvil por separado.</p><button type="button" class="btn primary" data-act="bloq-activar">Activar</button>`;
-      else el.innerHTML = `<p class="sub">${enMarco() ? "Aquí (artifact) no se puede. Actívalo en la app instalada desde Netlify." : "Este dispositivo o navegador no ofrece Face ID / Touch ID para webs."}</p>`;
+      else el.innerHTML = `<p class="sub">${enMarco() ? "En la vista previa no se puede. Actívalo en la app instalada." : "Este dispositivo o navegador no ofrece Face ID / Touch ID para webs."}</p>`;
     });
     return `<section class="card">${cardHead("Bloquear con Face ID", "Para que nadie cotillee si coge tu móvil desbloqueado")}<div id="${id}"><p class="sub">Comprobando…</p></div><p class="note" style="margin-top:10px">${ico("info")}<span>Es una cortina de privacidad: los datos del navegador no se cifran.</span></p></section>`;
   }
@@ -6249,7 +6311,7 @@
     const cab = cardHead("Avisos en el móvil", "Cada uno elige los suyos y a qué hora");
     if (!avPosible() || !avSoportado()) {
       const p = avPrefsVista();
-      const motivo = !avPosible() ? "Vista previa: aquí no llegan avisos. Se activan en la app instalada desde Netlify." : avIOS() && !avInstalada() ? "En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: Compartir › Añadir a pantalla de inicio, y ábrela desde ese icono." : "Este navegador no permite avisos. Así serían:";
+      const motivo = !avPosible() ? "Vista previa: aquí no llegan avisos. Se activan en la app instalada." : avIOS() && !avInstalada() ? "En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: Compartir › Añadir a pantalla de inicio, y ábrela desde ese icono." : "Este navegador no permite avisos. Así serían:";
       return `<section class="card">${cab}<p class="callout">${esc(motivo)}</p>${avListaPrefs(p)}${avHorasHTML(p)}
         ${nvFold("Cómo se ve en Hoy cuando te faltan cambios", avHoyEjemplo(), false)}</section>`;
     }
@@ -6740,7 +6802,7 @@
     const n = C.contar(d);
     abrirSheet({
       titulo: `Versión ${v}`,
-      cuerpo: `<div class="kv"><span>Guardada</span><span>${esc(d.guardadoEn ? C.fechaCorta(d.guardadoEn.slice(0, 10)) : "—")}</span><span>Última foto de saldos</span><span>${ult ? esc(C.fechaCorta(ult.fecha)) : "—"}</span><span>Fotos de saldos</span><span>${n.estados}</span><span>Gastos extraordinarios</span><span>${n.imprevistos}</span><span>Metas</span><span>${n.metas}</span><span>Versiones del Anexo</span><span>${n.anexo}</span></div>
+      cuerpo: `<div class="kv"><span>Guardada</span><span>${esc(d.guardadoEn ? C.fechaCorta(d.guardadoEn.slice(0, 10)) : "—")}</span><span>Última foto de saldos</span><span>${ult ? esc(C.fechaCorta(ult.fecha)) : "—"}</span><span>Fotos de saldos</span><span>${n.estados}</span><span>Gastos extra</span><span>${n.imprevistos}</span><span>Metas</span><span>${n.metas}</span><span>Versiones de las reglas</span><span>${n.anexo}</span></div>
         <p class="note">Al volver a esta versión, lo apuntado después se quita en los dos móviles. Se puede deshacer con «Deshacer».</p>`,
       pie: `<button type="button" class="btn" data-act="cerrar-sheet">Cancelar</button><button type="button" class="btn primary" data-act="sy-restaurar" data-2step="Sí, volver a esta">Volver a esta versión</button>`,
       onClose: () => (S.syVersion = null),
@@ -6776,7 +6838,7 @@
   }
   function cardSync() {
     const cab = cardHead("Guardado automático", "Los dos móviles al día, sin descargar ni abrir el archivo");
-    if (!syPosible()) return `<section class="card" id="sec-sync">${cab}<p class="callout">Solo en la app instalada desde Netlify. Aquí se guarda con el archivo de siempre (Copias y dispositivos).</p></section>`;
+    if (!syPosible()) return `<section class="card" id="sec-sync">${cab}<p class="callout">Solo en la app instalada. Aquí se guarda con el archivo de siempre (Copias y dispositivos).</p></section>`;
     const cfg = syCfg();
     if (!cfg) {
       const cod = S.syCodigo || (avCfg() || {}).codigo || "";
@@ -6789,10 +6851,10 @@
     return `<section class="card" id="sec-sync">${cab}<div id="sy-estado">${syEstadoHTML()}</div>
       ${["llaveVieja", "llaveMala"].includes(SY.estado) ? `<div class="btn-row" style="margin-top:10px"><button type="button" class="btn primary" data-act="sy-unirse">Unirme con la llave nueva</button></div>` : ""}
       <div class="more-list" style="margin-top:10px">
-        <button type="button" class="more-item" data-act="sy-ensenar">${ico("chev")}<span>Enseñar la llave<small>QR para el otro móvil (o uno nuevo)</small></span></button>
-        <button type="button" class="more-item" data-act="sy-hoja">${ico("chev")}<span>Hoja de recuperación<small>Imagen con el QR y las letras, para imprimir o guardar</small></span></button>
-        ${(SY.llegados || []).length ? `<button type="button" class="more-item" data-act="sy-ver-llegados">${ico("chev")}<span>Últimos cambios del otro móvil<small>${SY.llegados.length} ${plural(SY.llegados.length, "cambio", "cambios")} · ${esc(syCuando())}</small></span></button>` : ""}
-        <button type="button" class="more-item" data-act="sy-versiones">${ico("chev")}<span>Versiones anteriores<small>Las 30 últimas copias guardadas</small></span></button>
+        ${opcion("lock", 'data-act="sy-ensenar"', "Enseñar la llave", "QR para el otro móvil (o uno nuevo)")}
+        ${opcion("download", 'data-act="sy-hoja"', "Hoja de recuperación", "Imagen con el QR y las letras, para imprimir o guardar")}
+        ${(SY.llegados || []).length ? opcion("entra", 'data-act="sy-ver-llegados"', "Últimos cambios del otro móvil", `${SY.llegados.length} ${plural(SY.llegados.length, "cambio", "cambios")} · ${esc(syCuando())}`) : ""}
+        ${opcion("luego", 'data-act="sy-versiones"', "Versiones anteriores", "Las 30 últimas copias guardadas")}
       </div>
       <div class="btn-row" style="margin-top:12px">${S.sinCopiar ? `<button type="button" class="btn small primary" data-act="guardar-cambios">Guardar cambios</button>` : ""}<button type="button" class="btn small" data-act="sy-cambiar" data-2step="Sí, cambiar la llave">Cambiar la llave</button><button type="button" class="btn small ghost" data-act="sy-quitar" data-2step="Sí, quitar en este móvil">Quitar en este móvil</button></div>
       <p class="note">Si perdéis un móvil: «Cambiar la llave» en el otro y escanead la nueva. La hoja antigua deja de servir.</p></section>`;
