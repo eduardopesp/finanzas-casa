@@ -23,9 +23,9 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     // Ajustes como lista
     await ir('ajustes');
     ok(!(await p.isVisible('#sec-sync')) && !(await p.isVisible('[data-act="av-activar"]')), `[${tag}] Ajustes sin tarjetas abiertas`);
-    const items = await p.$$eval('.more-item', (xs) => xs.map((x) => x.querySelector('span').childNodes[0].textContent.trim()));
+    const items = await p.$$eval('.more-item', (xs) => xs.map((x) => x.querySelector('span:not(.mi-ico)').childNodes[0].textContent.trim()));
     ok(['Guardado automático', 'Avisos en el móvil', 'Bloquear con Face ID'].every((t) => items.includes(t)), `[${tag}] entradas de Este móvil`, items.join(' | '));
-    ok(await p.isVisible('[data-act="nv-vista"]'), `[${tag}] «¿Cuánto quieres ver?» sigue arriba`);
+    ok(await p.isVisible('[data-act="nv-vista"]'), `[${tag}] «¿Cuánto queréis ver?» sigue a la vista`);
     await p.screenshot({ path: `${OUT}/aj-${tag}-lista.png`, fullPage: true });
     for (const [r, sel] of [['aj-avisos', 'text=Avisos en el móvil'], ['aj-bloqueo', 'text=Bloquear con Face ID'], ['aj-guardado', '#sec-sync']]) {
       await p.click(`.more-item[data-r="${r}"]`); await p.waitForTimeout(350);
@@ -39,7 +39,7 @@ const ok = (c, t, x) => { console.log((c ? 'OK   ' : 'FALLO') + ' ' + t + (x !==
     const pills = await p.$$eval('.top [data-pills] > *, .side [data-pills] > *', (xs) => xs.map((x) => x.getAttribute('data-act') || x.tagName));
     ok(!pills.some((x) => x === 'LABEL' || x === 'descargar' || x === 'copia-menu') , `[${tag}] arriba sin abrir ni descargar`, pills);
     // cada opción de Ajustes se abre sola y con «‹ Ajustes»
-    for (const [r, txt] of [['sec-dom', 'Domiciliaciones'], ['sec-anexo', 'Anexo'], ['sec-ordenes', 'rdenes'], ['sec-bancos', 'Bancos, intereses'], ['sec-escenario', 'Inversión: supuestos'], ['datos', 'Datos'], ['ysi', '¿Y si'], ['asistente', 'Asistente']]) {
+    for (const [r, txt] of [['sec-dom', 'Recibos'], ['sec-anexo', 'Reglas'], ['sec-ordenes', 'ransferencias automáticas'], ['sec-bancos', 'Bancos, intereses'], ['sec-escenario', 'Inversión: supuestos'], ['datos', 'Datos'], ['ysi', '¿Y si'], ['asistente', 'Asistente']]) {
       await ir('ajustes');
       await p.click(`.more-item[data-r="${r}"]`); await p.waitForTimeout(400);
       const n = await p.locator('#view section.card').count();

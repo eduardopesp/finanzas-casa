@@ -27,7 +27,7 @@ const mark = `<span class="brand-mark"><svg viewBox="0 0 24 24" width="18" heigh
 const nav = (r, i, t) => `<a class="nav-a" href="#${r}" data-nav="${r}" data-act="ir" data-r="${r}">${ico(i)}<span>${t}</span></a>`;
 const tab = (r, i, t) => `<a class="tab" href="#${r}" data-nav="${r}" data-act="ir" data-r="${r}"><span class="ico-wrap">${ico(i)}</span>${t}</a>`;
 const html = `<!DOCTYPE html>
-<html lang="es" data-sff="dark">
+<html lang="es" data-sff="dark" data-estilo="menta">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -58,13 +58,13 @@ ${rd('src/styles.css')}
   </aside>
   <main>
     <header class="top">
-      <a class="brand" href="#hoy" data-act="ir" data-r="hoy">${mark}<span><span class="brand-name" data-familia></span><span class="brand-sub" style="display:block">Sistema financiero</span></span></a>
+      <a class="brand" href="#hoy" data-act="ir" data-r="hoy">${mark}<span><span class="brand-name" data-familia></span></span></a>
       <span class="sp"></span><span data-pills></span>
     </header>
     <div class="view" id="view"></div>
   </main>
   <nav class="tabbar nv4" aria-label="Navegación">
-    ${tab('hoy','resumen','Hoy')}${tab('mimes','mes','Mi mes')}<button class="tab nv-plus" type="button" data-act="apuntar" aria-label="Apuntar algo que ha pasado"><span class="ico-wrap">${ico('plus')}</span>Apuntar</button>${tab('ahorros','evolucion','Ahorros')}
+    ${tab('hoy','resumen','Hoy')}${tab('mimes','mes','Mi mes')}<button class="tab nv-plus" type="button" data-act="apuntar" aria-label="Apuntar algo que ha pasado"><span class="ico-wrap">${ico('plus')}</span>Apuntar</button>${tab('ahorros','evolucion','Ahorros')}${tab('ajustes','configuracion','Ajustes')}
   </nav>
 </div>
 <div id="sheet-root"></div>

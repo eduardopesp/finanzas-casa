@@ -8,7 +8,7 @@ eval(base + `
   OK(/Para «Entrada de un piso» \\(sep 2029\\)/.test(kInv) && /hacen falta 20/.test(kInv), 'KPI de inversión: horquilla para la meta del piso', kInv);
   const prop = await txt(page, '.aviso [data-act=prot-aplicar]') !== null;
   const avTxt = await page.evaluate(() => { const b = document.querySelector('.aviso [data-act=prot-aplicar]'); return b ? b.closest('.aviso').innerText.replace(/\\s+/g, ' ') : null; });
-  OK(prop && /Ventana de 5 años/.test(avTxt) && /vended unos 182 €/.test(avTxt), 'Resumen propone proteger el piso', avTxt);
+  OK(prop && /empezar 5 años antes/.test(avTxt) && /vended unos 182 €/.test(avTxt), 'Resumen propone proteger el piso', avTxt);
   await shot(page, 'prot_resumen');
   await ruta(page, 'metas');
   const card = await page.evaluate(() => Array.from(document.querySelectorAll('.meta-card')).map((c) => c.innerText.replace(/\\s+/g, ' ')).find((t) => /Entrada de un piso/.test(t)));
